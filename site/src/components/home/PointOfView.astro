@@ -1,0 +1,337 @@
+---
+/**
+ * Home Section 03: a concise point of view (brief section 3.2 "from complexity to clarity").
+ * Split composition: fourteen fragmented process marks on the left, the same fourteen on a strict
+ * grid on the right, joined into one left-to-right flow. With motion allowed, the right-hand marks
+ * start scattered and settle into their grid cells as the section scrolls past (script below).
+ * The finished, static state (no JS, reduced motion, print) is the full split composition.
+ *
+ * The geometry is generated here, once and deterministically, so the markup is the same in every
+ * state. Copy: src/content/en/home-v2/story.json (pointOfView). Visual is decorative: aria-hidden.
+ */
+import story from '../../content/en/home-v2/story.json';
+
+type Kind = 'rect' | 'line' | 'dot';
+interface Mark {
+  kind: Kind;
+  cx: number;
+  cy: number;
+  /** Width and height in the SVG's user units. A dot uses w as its diameter. */
+  w: number;
+  h: number;
+  /** Rotation in degrees about the mark's centre. */
+  rot: number;
+  /** Start offset (order marks only): the scattered position the mark settles from. */
+  dx: number;
+  dy: number;
+  dr: number;
+}
+interface Drawing {
+  viewBox: string;
+  fragments: Mark[];
+  order: Mark[];
+  /** Orthogonal joins that connect the order marks into one flow (one path, 1px). */
+  joins: string;
+  /** The Rhodamine "question" line through the middle. */
+  accent: string;
+  node: { cx: number; cy: number; r: number };
+}
+
+/** Small deterministic generator: the same drawing on every build and every page load. */
+function seeded(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+const FRAGMENT_KINDS: Kind[] = ['rect', 'line', 'dot', 'rect', 'rect', 'line', 'rect', 'dot', 'rect', 'line', 'rect', 'line', 'dot', 'rect'];
+const ORDER_BOTTOM_KINDS: Kind[] = ['line', 'dot', 'line', 'dot', 'line', 'dot', 'line'];
+
+function sized(kind: Kind, wide: boolean): { w: number; h: number } {
+  if (kind === 'rect') return wide ? { w: 34, h: 22 } : { w: 26, h: 18 };
+  if (kind === 'line') return wide ? { w: 40, h: 0 } : { w: 26, h: 0 };
+  return wide ? { w: 6, h: 6 } : { w: 5, h: 5 };
+}
+
+/** Wide (tablet and desktop): 1600 x 600, a 16:6 composition. */
+function wideDrawing(): Drawing {
+  const rand = seeded(20261202);
+  const jitter = (amount: number) => (rand() * 2 - 1) * amount;
+  const fragments: Mark[] = FRAGMENT_KINDS.map((kind, i) => {
+    const col = i % 7;
+    const row = Math.floor(i / 7);
+    const { w, h } = sized(kind, true);
+    return {
+      kind,
+      cx: 110 + col * 78 + jitter(20),
+      cy: (row === 0 ? 160 : 420) + jitter(34),
+      w,
+      h,
+      rot: jitter(30),
+      dx: 0,
+      dy: 0,
+      dr: 0,
+    };
+  });
+  const order: Mark[] = Array.from({ length: 14 }, (_, i) => {
+    const col = i % 7;
+    const top = i < 7;
+    const kind: Kind = top ? 'rect' : ORDER_BOTTOM_KINDS[col];
+    const { w, h } = sized(kind, true);
+    return {
+      kind,
+      cx: 960 + col * 90,
+      cy: top ? 200 : 400,
+      w,
+      h,
+      rot: 0,
+      dx: jitter(110),
+      dy: jitter(90),
+      dr: jitter(40),
+    };
+  });
+  const joins = order
+    .map((m) => (m.cy < 300 ? `M${m.cx} ${m.cy + 13}V300` : `M${m.cx} 300V${m.cy - 12}`))
+    .join('') + 'M960 300H1540';
+  return {
+    viewBox: '0 0 1600 600',
+    fragments,
+    order,
+    joins,
+    accent: 'M800 60V540',
+    node: { cx: 1540, cy: 300, r: 6 },
+  };
+}
+
+/** Stacked (phones): 400 x 740. Fragments above, the accent line across, the ordered flow below. */
+function stackDrawing(): Drawing {
+  const rand = seeded(7220);
+  const jitter = (amount: number) => (rand() * 2 - 1) * amount;
+  const fragments: Mark[] = FRAGMENT_KINDS.map((kind, i) => {
+    const col = i % 7;
+    const row = Math.floor(i / 7);
+    const { w, h } = sized(kind, false);
+    return {
+      kind,
+      cx: 52 + col * 50 + jitter(9),
+      cy: (row === 0 ? 96 : 240) + jitter(14),
+      w,
+      h,
+      rot: jitter(30),
+      dx: 0,
+      dy: 0,
+      dr: 0,
+    };
+  });
+  const order: Mark[] = Array.from({ length: 14 }, (_, i) => {
+    const col = i % 7;
+    const top = i < 7;
+    const kind: Kind = top ? 'rect' : ORDER_BOTTOM_KINDS[col];
+    const { w, h } = sized(kind, false);
+    return {
+      kind,
+      cx: 46 + col * 50,
+      cy: top ? 470 : 650,
+      w,
+      h,
+      rot: 0,
+      dx: jitter(40),
+      dy: jitter(40),
+      dr: jitter(30),
+    };
+  });
+  const joins = order
+    .map((m) => (m.cy < 560 ? `M${m.cx} ${m.cy + 9}V560` : `M${m.cx} 560V${m.cy - 8}`))
+    .join('') + 'M46 560H372';
+  return {
+    viewBox: '0 0 400 740',
+    fragments,
+    order,
+    joins,
+    accent: 'M20 380H380',
+    node: { cx: 376, cy: 560, r: 5 },
+  };
+}
+
+const wide = wideDrawing();
+const stack = stackDrawing();
+const { heading, questions, resolution } = story.pointOfView;
+---
+<section class="section point-of-view" id="point-of-view" aria-labelledby="point-of-view-title">
+  <div class="frame">
+    <div class="grid12 point-of-view__grid">
+      <h2 id="point-of-view-title" class="type-display point-of-view__heading" data-reveal="line">{heading}</h2>
+
+      <div class="point-of-view__figure" aria-hidden="true">
+        {[
+          { drawing: wide, variant: 'wide' },
+          { drawing: stack, variant: 'stack' },
+        ].map(({ drawing, variant }) => (
+          <svg class={`point-of-view__svg point-of-view__svg--${variant}`} viewBox={drawing.viewBox} focusable="false" aria-hidden="true">
+            <g class="point-of-view__fragments">
+              {drawing.fragments.map((m) => (
+                <Fragment>
+                  {m.kind === 'rect' && (
+                    <rect class="pov__el pov__el--frag" x={m.cx - m.w / 2} y={m.cy - m.h / 2} width={m.w} height={m.h} transform={`rotate(${m.rot.toFixed(2)} ${m.cx.toFixed(2)} ${m.cy.toFixed(2)})`} />
+                  )}
+                  {m.kind === 'line' && (
+                    <line class="pov__el pov__el--frag" x1={m.cx - m.w / 2} y1={m.cy} x2={m.cx + m.w / 2} y2={m.cy} transform={`rotate(${m.rot.toFixed(2)} ${m.cx.toFixed(2)} ${m.cy.toFixed(2)})`} />
+                  )}
+                  {m.kind === 'dot' && <circle class="pov__el pov__el--frag pov__el--dot" cx={m.cx} cy={m.cy} r={m.w / 2} />}
+                </Fragment>
+              ))}
+            </g>
+            <path class="pov__accent" d={drawing.accent} />
+            <path class="pov__join" d={drawing.joins} />
+            <g class="point-of-view__order">
+              {drawing.order.map((m) => (
+                <Fragment>
+                  {m.kind === 'rect' && (
+                    <rect class="pov__el pov__el--order" x={m.cx - m.w / 2} y={m.cy - m.h / 2} width={m.w} height={m.h} data-dx={m.dx.toFixed(1)} data-dy={m.dy.toFixed(1)} data-dr={m.dr.toFixed(1)} />
+                  )}
+                  {m.kind === 'line' && (
+                    <line class="pov__el pov__el--order" x1={m.cx - m.w / 2} y1={m.cy} x2={m.cx + m.w / 2} y2={m.cy} data-dx={m.dx.toFixed(1)} data-dy={m.dy.toFixed(1)} data-dr={m.dr.toFixed(1)} />
+                  )}
+                  {m.kind === 'dot' && (
+                    <circle class="pov__el pov__el--order pov__el--dot" cx={m.cx} cy={m.cy} r={m.w / 2} data-dx={m.dx.toFixed(1)} data-dy={m.dy.toFixed(1)} data-dr={m.dr.toFixed(1)} />
+                  )}
+                </Fragment>
+              ))}
+            </g>
+            <circle class="pov__node" cx={drawing.node.cx} cy={drawing.node.cy} r={drawing.node.r} />
+          </svg>
+        ))}
+      </div>
+
+      <ul class="point-of-view__questions">
+        {questions.map((question) => (
+          <li><p class="type-heading">{question}</p></li>
+        ))}
+      </ul>
+
+      <p class="type-lead point-of-view__resolution">{resolution}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .point-of-view__grid {
+    row-gap: var(--s-6);
+  }
+  .point-of-view__heading {
+    grid-column: 1 / -1;
+  }
+
+  .point-of-view__figure {
+    grid-column: 1 / -1;
+    margin-block: var(--s-2) var(--s-4);
+  }
+  .point-of-view__svg {
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+  /* One drawing per breakpoint. Both exist in the markup; the wrong one is hidden. */
+  .point-of-view__svg--stack { display: block; }
+  .point-of-view__svg--wide { display: none; }
+  @media (min-width: 48rem) {
+    .point-of-view__svg--stack { display: none; }
+    .point-of-view__svg--wide { display: block; }
+  }
+
+  /* Marks are 1 CSS pixel however the drawing scales. */
+  .point-of-view__svg :global(.pov__el),
+  .point-of-view__svg :global(.pov__join),
+  .point-of-view__svg :global(.pov__accent) {
+    fill: none;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .point-of-view__svg :global(.pov__el--frag) { stroke: var(--rule-strong); }
+  .point-of-view__svg :global(.pov__el--frag.pov__el--dot) { fill: var(--rule-strong); stroke: none; }
+  .point-of-view__svg :global(.pov__el--order) { stroke: var(--fg); }
+  .point-of-view__svg :global(.pov__el--order.pov__el--dot) { fill: var(--fg); stroke: none; }
+  .point-of-view__svg :global(.pov__join) { stroke: var(--fg); }
+  .point-of-view__svg :global(.pov__accent) { stroke: var(--signal); }
+  .point-of-view__svg :global(.pov__node) { fill: var(--signal); stroke: none; }
+
+  .point-of-view__questions {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .point-of-view__questions li {
+    padding-block: var(--s-3);
+    border-block-start: var(--hairline) solid var(--rule-strong);
+  }
+  .point-of-view__questions li:last-child {
+    border-block-end: var(--hairline) solid var(--rule-strong);
+  }
+  .point-of-view__questions p {
+    max-inline-size: none;
+  }
+
+  .point-of-view__resolution {
+    grid-column: 1 / -1;
+    margin-block-start: var(--s-4);
+    color: var(--fg);
+  }
+
+  @media (min-width: 48rem) {
+    .point-of-view__heading {
+      grid-column: 1 / span 10;
+    }
+    .point-of-view__figure {
+      grid-column: 1 / -1;
+    }
+    .point-of-view__questions {
+      grid-column: 1 / span 9;
+    }
+    .point-of-view__resolution {
+      grid-column: 7 / span 6;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  // The split settles only with motion allowed. Otherwise the markup above is the finished state.
+  const section = document.getElementById('point-of-view');
+  if (section) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.matchMedia().add(
+      {
+        wide: '(min-width: 48rem) and (prefers-reduced-motion: no-preference)',
+        stack: '(max-width: 47.99rem) and (prefers-reduced-motion: no-preference)',
+      },
+      (context) => {
+        const variant = context.conditions?.wide ? 'wide' : 'stack';
+        const svg = section.querySelector<SVGSVGElement>(`.point-of-view__svg--${variant}`);
+        if (!svg) return;
+        const marks = svg.querySelectorAll<SVGGraphicsElement>('.pov__el--order');
+        const joins = svg.querySelectorAll<SVGPathElement>('.pov__join');
+        const timeline = gsap.timeline({
+          scrollTrigger: { trigger: section, start: 'top 80%', end: 'center 45%', scrub: true },
+        });
+        // Each mark starts scattered (its data-dx/dy/dr offset) and seats into its grid cell.
+        timeline.fromTo(
+          marks,
+          {
+            x: (_index: number, element: Element) => Number((element as HTMLElement | SVGElement).dataset.dx),
+            y: (_index: number, element: Element) => Number((element as HTMLElement | SVGElement).dataset.dy),
+            rotation: (_index: number, element: Element) => Number((element as HTMLElement | SVGElement).dataset.dr),
+          },
+          { x: 0, y: 0, rotation: 0, ease: 'none', duration: 1, stagger: 0.05 },
+          0,
+        );
+        // The orthogonal joins draw in once the order has mostly emerged.
+        timeline.fromTo(joins, { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.4 }, 0.6);
+      },
+    );
+  }
+</script>
