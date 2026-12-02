@@ -1,0 +1,53 @@
+{
+  "$source": "docs/website/MASTER_BRIEF.md section 6, Sections 05 and 06. Edit the brief first, then this file.",
+  "approach": {
+    "eyebrow": "OUR APPROACH",
+    "heading": "Understand the work. Design the system. Make it better.",
+    "stages": [
+      {
+        "index": "01",
+        "title": "Understand",
+        "body": "We study the real process, the people involved and the points where work slows down."
+      },
+      {
+        "index": "02",
+        "title": "Design and build",
+        "body": "We shape a focused product around the job it needs to do, from the workflow and interface to the underlying system."
+      },
+      {
+        "index": "03",
+        "title": "Refine",
+        "body": "We test the details, learn from use and improve the experience as the product evolves."
+      }
+    ],
+    "link": {
+      "label": "Read our approach",
+      "href": "/approach"
+    }
+  },
+  "capabilities": {
+    "heading": "The right technology for the work that needs doing.",
+    "items": [
+      {
+        "index": "01",
+        "name": "Workflow automation",
+        "line": "Reducing repetitive steps, handovers and manual follow-up."
+      },
+      {
+        "index": "02",
+        "name": "Business software",
+        "line": "Designing focused applications around operational requirements."
+      },
+      {
+        "index": "03",
+        "name": "Document and data workflows",
+        "line": "Turning business information into structured, usable processes where the product supports it."
+      },
+      {
+        "index": "04",
+        "name": "System integration",
+        "line": "Connecting tools and processes so information moves with less friction."
+      }
+    ]
+  }
+}

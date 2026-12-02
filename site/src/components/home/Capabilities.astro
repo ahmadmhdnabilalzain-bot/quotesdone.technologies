@@ -1,0 +1,71 @@
+---
+/**
+ * Home Section 06: capabilities. An editorial list, not cards: each row has a top rule, a mono
+ * index, the name and one line. No JS, no prices, no calls to action.
+ */
+import copy from '../../content/en/home-v2/method.json';
+
+const { capabilities } = copy;
+---
+<section class="section capabilities" id="capabilities" aria-labelledby="capabilities-title">
+  <div class="frame">
+    <div class="grid12">
+      <h2 id="capabilities-title" class="type-title capabilities__heading">{capabilities.heading}</h2>
+
+      <ul class="capabilities__list">
+        {capabilities.items.map((item) => (
+          <li class="capability grid12">
+            <p class="type-mono capability__index">{item.index}</p>
+            <h3 class="capability__name">{item.name}</h3>
+            <p class="type-lead capability__line">{item.line}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .capabilities__heading { grid-column: 1 / -1; max-inline-size: 18ch; }
+
+  .capabilities__list {
+    grid-column: 1 / -1;
+    margin: var(--s-10) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .capability {
+    row-gap: var(--s-2);
+    padding-block: var(--s-5);
+    border-block-start: var(--hairline) solid var(--rule);
+    transition: border-color var(--dur-micro) var(--ease-hover);
+  }
+  .capability:last-child { border-block-end: var(--hairline) solid var(--rule); }
+  /* Decorative only: the rule darkens on hover. Nothing is conveyed by it. */
+  .capability:hover { border-block-start-color: var(--rule-strong); }
+  @media (prefers-reduced-motion: reduce) { .capability { transition: none; } }
+
+  .capability__index { color: var(--fg-muted); grid-column: 1 / -1; }
+  .capability__name {
+    grid-column: 1 / -1;
+    font-size: var(--t-lg);
+  }
+  .capability__line {
+    grid-column: 1 / -1;
+    color: var(--fg-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .capabilities__list { margin-block-start: var(--s-12); }
+    .capability {
+      align-items: baseline;
+      column-gap: var(--gutter);
+      row-gap: 0;
+      padding-block: var(--s-6);
+    }
+    .capability__index { grid-column: 1 / span 2; }
+    .capability__name { grid-column: 3 / span 4; }
+    .capability__line { grid-column: 7 / span 6; font-size: var(--t-md); }
+  }
+</style>
