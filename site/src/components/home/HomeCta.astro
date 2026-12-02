@@ -1,0 +1,43 @@
+---
+/**
+ * Home Section 08: corporate call to action. Dark (Carbon) section with a hairline rule above.
+ * Large, plain and left-aligned on the 12-column grid. It makes no promise of a free consultation
+ * or a delivery timeline (brief section 6). Copy: src/content/en/home-v2/story.json (cta).
+ */
+import story from '../../content/en/home-v2/story.json';
+
+const { heading, body, label, href } = story.cta;
+---
+<section class="section rule-top home-cta" id="start-a-conversation" aria-labelledby="home-cta-title">
+  <div class="frame">
+    <div class="grid12 home-cta__grid">
+      <h2 id="home-cta-title" class="type-display home-cta__heading" data-reveal="line">{heading}</h2>
+      <p class="type-lead home-cta__body">{body}</p>
+      <div class="home-cta__action">
+        <a class="btn btn--primary" href={href}>{label}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-cta__grid {
+    row-gap: var(--s-6);
+  }
+  .home-cta__heading,
+  .home-cta__body,
+  .home-cta__action {
+    grid-column: 1 / -1;
+  }
+  .home-cta__action {
+    margin-block-start: var(--s-2);
+  }
+  @media (min-width: 48rem) {
+    .home-cta__heading {
+      grid-column: 1 / span 10;
+    }
+    .home-cta__body {
+      grid-column: 1 / span 6;
+    }
+  }
+</style>
