@@ -1,0 +1,80 @@
+---
+/**
+ * /debug/v2-portfolio: dev-only preview of the portfolio section and its three visuals alone.
+ * Not part of the public site (noindex through Base; excluded from production by the build).
+ *
+ * The shared classes (.section, .eyebrow, .status, .link-arrow) come from src/styles/ui.css in the
+ * integrated build. This page carries temporary stand-ins for them so the section can be checked
+ * on its own branch. Remove the stand-ins once ui.css is merged.
+ */
+import Base from '../../layouts/Base.astro';
+import Portfolio from '../../components/home/Portfolio.astro';
+import SonoboltVisual from '../../components/visuals/SonoboltVisual.astro';
+import QuotesDoneVisual from '../../components/visuals/QuotesDoneVisual.astro';
+import MubinFlowVisual from '../../components/visuals/MubinFlowVisual.astro';
+---
+
+<Base title="Portfolio preview (debug)" description="Development preview of the portfolio section." noindex>
+  <style is:global>
+    /* TEMPORARY stand-ins for ui.css (debug page only). */
+    .section { padding-block: clamp(4rem, 10vw, 9rem); }
+    .eyebrow {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      line-height: var(--leading-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--fg-muted);
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6em;
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+      line-height: var(--leading-xs);
+      color: var(--fg-muted);
+    }
+    .status::before {
+      content: "";
+      inline-size: 6px;
+      block-size: 6px;
+      border-radius: 50%;
+      background: var(--signal);
+    }
+    .status[data-state="in-development"]::before {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+    .link-arrow {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5em;
+      font-size: var(--t-sm);
+      color: var(--fg);
+    }
+    .link-arrow::after { content: "\2192"; }
+    .link-arrow--out::after { content: "\2197"; }
+    .debug-visuals {
+      padding-inline: var(--gutter);
+      display: grid;
+      gap: var(--s-12);
+      max-inline-size: var(--page-max);
+      margin-inline: auto;
+      padding-block: var(--s-12);
+    }
+    .debug-visuals h2 { font-size: var(--t-md); margin: 0; color: var(--fg-muted); font-family: var(--font-mono); font-weight: 400; }
+  </style>
+
+  <Portfolio />
+
+  <div class="debug-visuals">
+    <h2>Sonobolt visual alone</h2>
+    <SonoboltVisual />
+    <h2>QuotesDone visual alone</h2>
+    <QuotesDoneVisual />
+    <h2>MubinFlow visual alone</h2>
+    <MubinFlowVisual />
+  </div>
+</Base>

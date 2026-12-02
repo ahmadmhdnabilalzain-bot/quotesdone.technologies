@@ -1,0 +1,158 @@
+---
+/**
+ * Home section 04: the portfolio. Three product compositions as editorial rows, not cards.
+ *
+ * Desktop: staggered on the 12-column grid (visual and text trade sides, with a vertical offset on
+ * the third row). Tablet: each row is a visual, then text, on a wider column. Phone: one sequential
+ * stack (visual, then text). Every word is in the HTML; the visuals are decorative (aria-hidden).
+ * Nothing needs hover: labels, status and CTA are always visible.
+ *
+ * Product data: portfolio-products.json, in the PortfolioProduct shape (portfolio-level fields).
+ * Section copy: portfolio.json.
+ */
+import SonoboltVisual from '../visuals/SonoboltVisual.astro';
+import QuotesDoneVisual from '../visuals/QuotesDoneVisual.astro';
+import MubinFlowVisual from '../visuals/MubinFlowVisual.astro';
+import copy from '../../content/en/home-v2/portfolio.json';
+import products from '../../content/en/home-v2/portfolio-products.json';
+
+const isExternal = (href: string): boolean => /^https?:\/\//.test(href);
+---
+
+<section class="section portfolio" id="portfolio" aria-labelledby="portfolio-title">
+  <div class="frame">
+    <div class="portfolio__intro">
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id="portfolio-title" class="type-display portfolio__title" data-reveal="line">{copy.heading}</h2>
+      <p class="type-lead portfolio__lead">{copy.intro}</p>
+    </div>
+
+    <div class="portfolio__list">
+      {products.map((p, i) => (
+        <article class={`pitem pitem--${i + 1}`} aria-labelledby={`pitem-${p.slug}-name`}>
+          <div class="pitem__visual">
+            {p.slug === 'sonobolt' && <SonoboltVisual />}
+            {p.slug === 'quotesdone' && <QuotesDoneVisual />}
+            {p.slug === 'mubinflow' && <MubinFlowVisual />}
+          </div>
+
+          <div class="pitem__text">
+            <p class="pitem__index type-mono">{String(i + 1).padStart(2, '0')}</p>
+            <p class="eyebrow">{p.category}</p>
+            <span class="status" data-state={p.status}>{p.statusLabel}</span>
+            <h3 class="pitem__name" id={`pitem-${p.slug}-name`}>{p.name}</h3>
+            <p class="pitem__headline">{p.headline}</p>
+            <p class="pitem__desc">{p.shortDescription}</p>
+            {isExternal(p.primaryActionHref) ? (
+              <a class="link-arrow link-arrow--out" href={p.primaryActionHref} rel="noopener">
+                {p.primaryActionLabel}
+                <span class="visually-hidden"> (opens the product's own site)</span>
+              </a>
+            ) : (
+              <a class="link-arrow" href={p.primaryActionHref}>{p.primaryActionLabel}</a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .portfolio__intro {
+    display: grid;
+    gap: var(--s-3);
+    max-inline-size: var(--container-wide);
+  }
+  .portfolio__title {
+    font-size: var(--t-xl);
+    max-inline-size: 16ch;
+  }
+  .portfolio__lead {
+    max-inline-size: var(--measure-wide);
+  }
+
+  .portfolio__list {
+    margin-block-start: var(--s-12);
+  }
+
+  /* One row per product. The rule above each row is the separator; the space is the rest. */
+  .pitem {
+    display: grid;
+    gap: var(--s-4);
+    align-items: start;
+    padding-block: var(--s-10);
+    border-block-start: var(--hairline) solid var(--rule);
+  }
+  .pitem__visual {
+    min-inline-size: 0;
+  }
+  .pitem__text {
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+  .pitem__index {
+    color: var(--fg-muted);
+  }
+  .pitem__name {
+    font-family: var(--font-display);
+    font-stretch: var(--wdth-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-xl);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-display);
+    overflow-wrap: break-word;
+  }
+  .pitem__headline {
+    font-family: var(--font-heading);
+    font-stretch: var(--wdth-heading);
+    font-weight: var(--w-medium);
+    font-size: var(--t-lg);
+    line-height: var(--lh-snug);
+    max-inline-size: 22ch;
+  }
+  .pitem__desc {
+    font-size: var(--t-base);
+    line-height: var(--leading-base);
+    color: var(--fg-muted);
+    max-inline-size: var(--measure);
+  }
+  .pitem__text .link-arrow {
+    margin-block-start: var(--s-1);
+  }
+
+  /* Tablet: visual full width, text on a wider column (offset alternates). */
+  @media (min-width: 48rem) {
+    .pitem {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      padding-block: var(--s-16);
+    }
+    .pitem__visual,
+    .pitem__text {
+      grid-column: 1 / -1;
+    }
+    .pitem--2 .pitem__text {
+      grid-column: 3 / -1;
+    }
+  }
+
+  /* Desktop: the staggered editorial composition. */
+  @media (min-width: 72rem) {
+    .pitem__visual,
+    .pitem__text {
+      grid-column: auto;
+    }
+    /* Text columns are five wide, so a product name at --t-xl never breaks inside the word. */
+    .pitem--1 .pitem__visual { grid-column: 1 / 7; }
+    .pitem--1 .pitem__text { grid-column: 8 / 13; padding-block-start: var(--s-8); }
+
+    .pitem--2 .pitem__text { grid-column: 1 / 6; padding-block-start: var(--s-12); }
+    .pitem--2 .pitem__visual { grid-column: 7 / 13; }
+
+    .pitem--3 .pitem__visual { grid-column: 2 / 8; }
+    .pitem--3 .pitem__text { grid-column: 8 / 13; padding-block-start: var(--s-20); }
+  }
+</style>
