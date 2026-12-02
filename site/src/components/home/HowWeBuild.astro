@@ -1,0 +1,168 @@
+---
+/**
+ * Home Section 05: "Our approach". Three stages on one connected linear diagram.
+ * Desktop: a horizontal rail, one node per stage. Mobile: the rail turns vertical on the
+ * inline-start edge. Motion (scroll, once) is added by the script below; without JS or with
+ * reduced motion the section is the finished, fully visible composition.
+ */
+import copy from '../../content/en/home-v2/method.json';
+
+const { approach } = copy;
+---
+<section class="section approach" id="approach" aria-labelledby="approach-title">
+  <div class="frame">
+    <div class="grid12">
+      <div class="approach__head">
+        <p class="eyebrow">{approach.eyebrow}</p>
+        <h2 id="approach-title" class="type-display approach__heading" data-reveal="line">{approach.heading}</h2>
+      </div>
+
+      <ol class="approach__steps">
+        {approach.stages.map((stage, i) => (
+          <li class="approach__step" data-step={String(i)}>
+            {i < approach.stages.length - 1 && <span class="approach__connector" aria-hidden="true" />}
+            <span class="approach__node" aria-hidden="true" />
+            <p class="type-mono approach__index">{stage.index}</p>
+            <h3 class="approach__title">{stage.title}</h3>
+            <p class="type-body approach__body">{stage.body}</p>
+          </li>
+        ))}
+      </ol>
+
+      <p class="approach__more">
+        <a class="link-arrow" href={approach.link.href}>{approach.link.label}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { EASE, DURATION } from '../../motion/easing.ts';
+
+  // Draw-on runs once, when the section reaches the viewport. Reduced motion: no script
+  // effects at all, the CSS state is the final state.
+  const section = document.getElementById('approach');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (section && !reduce) {
+    gsap.registerPlugin(ScrollTrigger);
+    const steps = Array.from(section.querySelectorAll<HTMLElement>('.approach__step'));
+    const rtl = document.documentElement.dir === 'rtl';
+    // gsap.matchMedia rebuilds the set-up when the viewport crosses the breakpoint.
+    gsap.matchMedia().add('(min-width: 48rem)', () => buildDiagram(section, steps, { horizontal: true, rtl }));
+    gsap.matchMedia().add('(max-width: 47.99rem)', () => buildDiagram(section, steps, { horizontal: false, rtl }));
+  }
+
+  function buildDiagram(section: HTMLElement, steps: HTMLElement[], opts: { horizontal: boolean; rtl: boolean }): () => void {
+    const { horizontal, rtl } = opts;
+    const origin = horizontal ? (rtl ? '100% 50%' : '0% 50%') : '50% 0%';
+    const axis = horizontal ? { scaleX: 0 } : { scaleY: 0 };
+    const grow = horizontal ? { scaleX: 1 } : { scaleY: 1 };
+    const timeline = gsap.timeline({
+      scrollTrigger: { trigger: section, start: 'top 72%', once: true },
+    });
+    // Each stage appears as the line reaches its node; the connector to the next stage draws next.
+    const LEG = DURATION.reveal + 0.3;
+    let at = 0;
+    steps.forEach((step) => {
+      const node = step.querySelector<HTMLElement>('.approach__node');
+      const connector = step.querySelector<HTMLElement>('.approach__connector');
+      const content = step.querySelectorAll<HTMLElement>('.approach__index, .approach__title, .approach__body');
+      if (node) timeline.fromTo(node, { opacity: 0 }, { opacity: 1, duration: DURATION.reveal, ease: EASE.enter }, at);
+      timeline.fromTo(
+        content,
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: DURATION.reveal, ease: EASE.enter, stagger: 0.06 },
+        at,
+      );
+      if (connector) {
+        timeline.fromTo(connector, { ...axis, transformOrigin: origin }, { ...grow, duration: LEG, ease: EASE.travel }, at);
+      }
+      at += LEG;
+    });
+    return () => {
+      timeline.kill();
+    };
+  }
+</script>
+
+<style>
+  .approach__head { grid-column: 1 / -1; }
+  .approach__heading { margin-block-start: var(--s-3); max-inline-size: 16ch; }
+
+  .approach__steps {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    margin: var(--s-10) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .approach__step {
+    position: relative;
+    padding-block: var(--s-4) var(--s-6);
+    padding-inline-start: var(--s-5);
+  }
+
+  /* Node: a 12px square with a 1px outline, centred on the rail. */
+  .approach__node {
+    position: absolute;
+    inset-block-start: -0.375rem;
+    inset-inline-start: -0.375rem;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: var(--hairline) solid var(--fg);
+    background: var(--bg);
+  }
+
+  /* Rail segment from this node to the next one. */
+  .approach__connector {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 100%;
+    background: var(--rule-strong);
+  }
+
+  .approach__index { color: var(--fg-muted); }
+  .approach__title {
+    margin-block-start: var(--s-2);
+    font-size: var(--t-lg);
+  }
+  .approach__body {
+    margin-block-start: var(--s-2);
+    color: var(--fg-muted);
+  }
+
+  .approach__more { grid-column: 1 / -1; margin: var(--s-8) 0 0; }
+
+  @media (min-width: 48rem) {
+    .approach__head { grid-column: 1 / span 10; }
+    .approach__steps {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      margin-block-start: var(--s-12);
+    }
+    .approach__step {
+      grid-column: span 4;
+      padding: var(--s-6) var(--s-2) 0 0;
+    }
+    /* The horizontal rail: the connector runs node to node, across the column gutter. */
+    .approach__connector {
+      inset-block-start: 0;
+      inline-size: calc(100% + var(--gutter));
+      block-size: 1px;
+    }
+    .approach__step:last-child .approach__connector { display: none; }
+    .approach__node { inset-block-start: -0.375rem; }
+    .approach__more { margin-block-start: var(--s-12); }
+  }
+
+  @media (max-width: 47.99rem) {
+    .approach__step:last-child { padding-block-end: 0; }
+  }
+</style>
