@@ -1,0 +1,23 @@
+---
+/**
+ * Full-width product visual slot. STAND-IN: this renders an empty figure with its box reserved
+ * (5:3). At integration the lead replaces the contents with the product's visual component
+ * (SonoboltVisual, QuotesDoneVisual or MubinFlowVisual), chosen by `slug`. The figure is decorative.
+ */
+import type { ProductSlug } from '../../lib/products.ts';
+interface Props { slug: ProductSlug }
+const { slug } = Astro.props;
+---
+<figure class="product-visual" data-visual={slug} aria-hidden="true"></figure>
+
+<style>
+  .product-visual {
+    inline-size: 100%;
+    aspect-ratio: 5 / 3;
+    margin-block: var(--s-4) var(--s-10);
+    border-block: var(--hairline) solid var(--rule);
+  }
+  @media (min-width: 48rem) {
+    .product-visual { margin-block: var(--s-6) var(--s-12); }
+  }
+</style>

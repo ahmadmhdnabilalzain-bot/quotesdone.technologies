@@ -1,24 +1,39 @@
 {
   "slug": "mubinflow",
   "name": "MubinFlow",
+  "category": "HR, payroll and operations",
   "status": "in-development",
-  "headline": "Payroll that shows its working.",
-  "promise": "HR and payroll for UAE businesses of about 10 to 250 people. In development.",
-  "proof": [
-    {
-      "title": "Every amount has a reason.",
-      "body": "The payroll engine traces each figure on a payslip to the rule behind it, and each rule cites its source."
+  "statusLabel": "In development",
+  "headline": "Bring people and operations into better focus.",
+  "shortDescription": "MubinFlow is being developed for UAE businesses that want a more connected way to manage people, payroll and the work around them, with clearer workflows and more explainable decisions.",
+  "corporatePath": "/products/mubinflow",
+  "primaryActionLabel": "Discover MubinFlow",
+  "primaryActionHref": "/products/mubinflow",
+  "detail": {
+    "opening": "A clearer way to run the work behind your people.",
+    "supporting": "MubinFlow is being developed to connect HR, payroll and day-to-day operations in a more organised experience for UAE businesses.",
+    "howItWorks": [],
+    "coverage": {
+      "heading": "What it is being built to cover",
+      "intro": "These areas describe the development direction of MubinFlow. None of them is available yet.",
+      "items": [
+        "People records and HR workflows",
+        "Payroll preparation and explainable calculations",
+        "WPS file generation and validation workflows",
+        "Leave, time and attendance processes",
+        "Documents, letters and employee requests",
+        "Tasks, decisions and operational handovers",
+        "Management visibility and reporting"
+      ]
     },
-    {
-      "title": "No guessing.",
-      "body": "Where no sourced rule exists yet, the figure is listed as not computed."
+    "whereItStands": {
+      "heading": "Where it stands",
+      "body": "In development. Not yet available. There is no public website yet."
     },
-    {
-      "title": "The salary file, written and checked.",
-      "body": "It writes the salary information file (SIF) for a pay run, checks any SIF file and explains each problem in plain English."
+    "cta": { "label": "Ask about MubinFlow", "href": "/contact" },
+    "seo": {
+      "title": "MubinFlow: HR, payroll, operations. QuotesDone Technologies",
+      "description": "MubinFlow is in development: HR, payroll and connected operations for UAE businesses. It is not yet available. A product of QuotesDone Technologies."
     }
-  ],
-  "statusLine": "In development. Not yet available. No website yet.",
-  "cta": [],
-  "ownerToConfirm": "Whether to offer an 'Ask about MubinFlow' call to action, and which email it opens."
+  }
 }

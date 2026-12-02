@@ -1,0 +1,74 @@
+/* ==========================================================================================
+ * STAND-IN FOR src/styles/ui.css (shared classes). Written by the products task so the pages
+ * can be built and checked before ui.css exists on this branch.
+ * THE LEAD REMOVES THIS FILE at integration (and the import lines that load it). Do not
+ * extend it: the real definitions belong in ui.css.
+ * ========================================================================================== */
+
+.section { padding-block: var(--section-gap); }
+.section--tight { padding-block: var(--s-8); }
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  line-height: var(--leading-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  line-height: var(--leading-xs);
+  color: var(--fg);
+}
+.status::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  flex: none;
+}
+.status[data-state="live"]::before { background: var(--signal); border-color: var(--signal); }
+
+.rule-top { border-block-start: var(--hairline) solid var(--rule); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--s-3);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: 1;
+  letter-spacing: var(--track-sm);
+  text-decoration: none;
+  border: var(--hairline) solid var(--fg);
+  border-radius: 2px;
+}
+.btn--primary { background: var(--fg); color: var(--bg); }
+.btn--ghost { background: transparent; color: var(--fg); }
+
+.link-arrow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+  font-size: var(--t-md);
+  line-height: var(--leading-md);
+  color: var(--fg);
+}
+.link-arrow::after {
+  content: "\2192";
+  display: inline-block;
+  transition: transform var(--dur-micro) var(--ease-hover);
+}
+.link-arrow--out::after { content: "\2197"; }
+.link-arrow:hover::after { transform: translateX(var(--s-half)); }
+.link-arrow--out:hover::after { transform: translate(var(--s-half), calc(var(--s-half) * -1)); }
+@media (prefers-reduced-motion: reduce) { .link-arrow::after { transition: none; } }
