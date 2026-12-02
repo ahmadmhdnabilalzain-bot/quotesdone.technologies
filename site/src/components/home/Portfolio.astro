@@ -70,11 +70,12 @@ import { products, statusState } from '../../lib/products.ts';
     margin-block-start: var(--s-12);
   }
 
-  /* One row per product. The rule above each row is the separator; the space is the rest. */
+  /* One row per product: visual and text share one vertical band. The rule above each row is the
+     separator; the space is the rest. Asymmetry comes from column spans, never vertical offsets. */
   .pitem {
     display: grid;
     gap: var(--s-4);
-    align-items: start;
+    align-items: center;
     padding-block: var(--s-10);
     border-block-start: var(--hairline) solid var(--rule);
   }
@@ -117,7 +118,7 @@ import { products, statusState } from '../../lib/products.ts';
     margin-block-start: var(--s-1);
   }
 
-  /* Tablet: visual full width, text on a wider column (offset alternates). */
+  /* Tablet: visual full width, then text on a wider column (the second row indents). */
   @media (min-width: 48rem) {
     .pitem {
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -133,20 +134,23 @@ import { products, statusState } from '../../lib/products.ts';
     }
   }
 
-  /* Desktop: the staggered editorial composition. */
+  /*
+   * Desktop: one band per row, the staggered composition by column span.
+   * Text columns are five wide (8-12 or 1-5): a name at --t-xl ("MubinFlow") does not fit in four.
+   */
   @media (min-width: 72rem) {
     .pitem__visual,
     .pitem__text {
       grid-column: auto;
+      grid-row: 1;
     }
-    /* Text columns are five wide, so a product name at --t-xl never breaks inside the word. */
-    .pitem--1 .pitem__visual { grid-column: 1 / 7; }
-    .pitem--1 .pitem__text { grid-column: 8 / 13; padding-block-start: var(--s-8); }
+    .pitem--1 .pitem__visual { grid-column: 1 / 8; }
+    .pitem--1 .pitem__text { grid-column: 8 / 13; }
 
-    .pitem--2 .pitem__text { grid-column: 1 / 6; padding-block-start: var(--s-12); }
-    .pitem--2 .pitem__visual { grid-column: 7 / 13; }
+    .pitem--2 .pitem__text { grid-column: 1 / 6; }
+    .pitem--2 .pitem__visual { grid-column: 6 / 13; }
 
-    .pitem--3 .pitem__visual { grid-column: 2 / 8; }
-    .pitem--3 .pitem__text { grid-column: 8 / 13; padding-block-start: var(--s-20); }
+    .pitem--3 .pitem__visual { grid-column: 1 / 8; }
+    .pitem--3 .pitem__text { grid-column: 8 / 13; }
   }
 </style>
