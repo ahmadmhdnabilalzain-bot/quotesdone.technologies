@@ -32,3 +32,10 @@ export const COMPANY = {
   countryName: 'United Arab Emirates',
   description: 'A technology company in Dubai that designs software, builds products from it and runs them after launch.',
 } as const;
+
+/**
+ * Where the contact form POSTs its JSON (components/contact/ContactForm.astro). Empty until the
+ * owner confirms a company inbox or CRM endpoint. While empty, the form validates and then says
+ * plainly that nothing was sent. Never put a personal address or a guessed endpoint here.
+ */
+export const CONTACT_ENDPOINT = '';

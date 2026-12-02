@@ -1,0 +1,41 @@
+{
+  "$source": "docs/website/MASTER_BRIEF.md section 8.2. Edit the brief first, then this file.",
+  "meta": {
+    "title": "Our approach. QuotesDone Technologies",
+    "description": "How QuotesDone Technologies works: start with the real process, design for the people who use it, and automate only the repetitive work."
+  },
+  "crumb": "Our approach",
+  "headline": "Good software begins with understanding the work.",
+  "principles": [
+    {
+      "index": "01",
+      "title": "Start with the actual process, not a trend.",
+      "body": "We look at how the work is really done today, including the workarounds people have stopped noticing. A new tool only helps if it fits that process, so we start there and not with the technology."
+    },
+    {
+      "index": "02",
+      "title": "Design around the people who use the system.",
+      "body": "The people who run a process every day know where it breaks. We shape screens, steps and wording around their tasks, and test them with the people who will use them."
+    },
+    {
+      "index": "03",
+      "title": "Automate the repetitive work, not human judgement that matters.",
+      "body": "Copying data between systems, chasing the same approval and rebuilding the same report are good candidates for automation. A decision that needs care stays with a person, and the software makes sure they have what they need to make it."
+    },
+    {
+      "index": "04",
+      "title": "Make important information and next steps easier to find.",
+      "body": "When a deadline, a price or a missing document matters, it should be where the next person looks. We put the status and the next step on the screen, not three clicks down."
+    },
+    {
+      "index": "05",
+      "title": "Build, test, learn and refine.",
+      "body": "We release the smallest useful version, see how people use it and change what the evidence supports. When a product is still in development, we say so."
+    }
+  ],
+  "cta": {
+    "heading": "Have a process that could work better?",
+    "label": "Start a conversation",
+    "href": "/contact"
+  }
+}

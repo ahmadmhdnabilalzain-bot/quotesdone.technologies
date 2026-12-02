@@ -1,0 +1,76 @@
+/*
+ * TEMPORARY STAND-INS for the shared UI classes that live in src/styles/ui.css (foundation task).
+ * This file is owned by the "inner" worker and is imported by the approach, company and contact
+ * pages only. The lead DELETES this file and its imports when ui.css lands. Do not extend it.
+ * Logical properties only (scripts/lint-source.mjs).
+ */
+
+.section { padding-block: var(--section-gap); }
+.section--tight { padding-block: calc(var(--section-gap) / 2); }
+
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--s-3);
+}
+.grid12 > * { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  .grid12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+
+.rule-top { border-block-start: var(--hairline) solid var(--rule); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--s-3);
+  border: var(--hairline) solid var(--fg);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-hover), color var(--dur-micro) var(--ease-hover);
+}
+.btn--primary { background: var(--fg); color: var(--bg); }
+.btn--ghost { background: transparent; color: var(--fg); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover { box-shadow: inset 0 -0.2rem 0 var(--signal); }
+  .btn--ghost:hover { background: var(--rule); }
+}
+.btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+
+.link-arrow { display: inline-flex; align-items: center; gap: var(--s-1); min-block-size: 2.75rem; text-decoration: none; }
+.link-arrow::after { content: "\2192"; transition: translate var(--dur-micro) var(--ease-hover); }
+.link-arrow--out::after { content: "\2197"; }
+@media (hover: hover) and (pointer: fine) {
+  .link-arrow:hover::after { translate: 0.25rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-arrow::after, .btn { transition: none; }
+}
+
+.status { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--t-sm); }
+.status::before {
+  content: "";
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  border: var(--hairline) solid var(--fg-muted);
+}
+.status[data-state="live"]::before { background: var(--signal); border-color: var(--signal); }
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  line-height: var(--leading-xs);
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

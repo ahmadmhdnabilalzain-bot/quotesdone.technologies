@@ -1,8 +1,73 @@
 {
-  "$source": "docs/website/copy-v1.md section 3. Edit the deck first, then this file.",
+  "$source": "docs/website/copy-v1.md section 3 (home keys, used by components/home) and docs/website/MASTER_BRIEF.md section 8.1 (the `page` block, used by /company). Edit the deck or the brief first, then this file.",
   "meta": {
     "title": "Company. QuotesDone Technologies",
-    "description": "QuotesDone Technologies is a technology company in Dubai, licensed by the Dubai Department of Economy and Tourism. We design software and run it."
+    "description": "QuotesDone Technologies is a software company in Dubai. It builds independent products, among them Sonobolt and QuotesDone, and MubinFlow in development."
+  },
+  "page": {
+    "headline": "A software company built around better ways to work.",
+    "intro": "QuotesDone Technologies builds and develops independent software products that address specific problems in the way people create, source, manage and operate. We look for the unnecessary steps, the disconnected information and the manual work that can be improved. We then turn that understanding into focused software.",
+    "dubai": {
+      "heading": "Based in Dubai",
+      "body": "QuotesDone Technologies is a Sole Establishment in Dubai, licensed by the Dubai Department of Economy and Tourism. The company is registered in Dubai, United Arab Emirates, and is the parent of every product in its portfolio."
+    },
+    "portfolio": {
+      "heading": "The portfolio",
+      "intro": "Each product is independent. It has its own name, its own site and its own rules for what it says and does.",
+      "items": [
+        {
+          "slug": "sonobolt",
+          "name": "Sonobolt",
+          "status": "Live",
+          "state": "live",
+          "line": "Turns your own music into one continuous DJ mix.",
+          "href": "/products/sonobolt"
+        },
+        {
+          "slug": "quotesdone",
+          "name": "QuotesDone",
+          "status": "Live",
+          "state": "live",
+          "line": "Anonymous supplier quotations from licence-checked UAE suppliers.",
+          "href": "/products/quotesdone"
+        },
+        {
+          "slug": "mubinflow",
+          "name": "MubinFlow",
+          "status": "In development",
+          "state": "in-development",
+          "line": "HR, payroll and operations for UAE businesses.",
+          "href": "/products/mubinflow"
+        }
+      ],
+      "note": "QuotesDone is also the name of one product. QuotesDone Technologies is the company behind all three."
+    },
+    "principles": {
+      "heading": "Principles",
+      "items": [
+        {
+          "title": "Start from the real problem.",
+          "body": "We begin with the process people actually follow. If we cannot name the problem, we do not start building."
+        },
+        {
+          "title": "Keep it focused.",
+          "body": "Each product does a defined job. We would rather leave a feature out than add one that blurs what the product is for."
+        },
+        {
+          "title": "Be accurate about what a product does today.",
+          "body": "We describe live features as live and mark what is still in development. Where a product gives an estimate, it says so."
+        },
+        {
+          "title": "Improve with use.",
+          "body": "We change a product when real use shows where it falls short."
+        }
+      ]
+    },
+    "closing": {
+      "body": "QuotesDone Technologies also develops tailored software and automation for businesses. It is a secondary part of the work, behind the products we run ourselves.",
+      "linkLabel": "Contact us",
+      "href": "/contact"
+    }
   },
   "headline": "A Dubai company that ships.",
   "aboutHeading": "About",
