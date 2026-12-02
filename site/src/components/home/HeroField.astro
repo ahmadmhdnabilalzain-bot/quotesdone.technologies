@@ -1,0 +1,189 @@
+---
+/**
+ * Signature hero: "complexity resolves into clarity". Static by default (the SVG poster, built at
+ * compile time from src/hero/layout.ts); the WebGL scene (src/hero/scene.ts) starts after first
+ * paint and cross-fades over it. All words are in this HTML, so the page reads with JS off.
+ */
+import hero from '../../content/en/home-v2/hero.json';
+import { buildPosterSvg } from '../../hero/poster.ts';
+import { projectEndpoints, viewFor } from '../../hero/layout.ts';
+
+// Static label positions for both framings (the runtime recomputes them for the real viewport).
+const wideEnds = projectEndpoints(viewFor(1.6));
+const tallEnds = projectEndpoints(viewFor(0.46));
+const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
+const wide = buildPosterSvg({ aspect: 1.6 });
+const tall = buildPosterSvg({ aspect: 0.46 });
+---
+
+<section class="hero" data-hero data-paths="static" aria-labelledby="hero-title">
+  <div class="hero__stage" data-hero-stage>
+    <svg class="hero__poster hero__poster--wide" viewBox={wide.viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" set:html={wide.body} />
+    <svg class="hero__poster hero__poster--tall" viewBox={tall.viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" set:html={tall.body} />
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="frame hero__inner">
+    <div class="hero__copy" data-hero-copy>
+      <p class="eyebrow hero__eyebrow">{hero.eyebrow}</p>
+      <h1 id="hero-title" class="type-hero hero__title">{hero.headline}</h1>
+      <p class="type-lead hero__lead">{hero.lead}</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
+        <a class="btn btn--ghost" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
+      </div>
+    </div>
+  </div>
+
+  <ul class="hero__paths">
+    {hero.paths.map((name, i) => (
+      <li
+        class="type-mono hero__label"
+        data-hero-label
+        style={`--wx:${pct(wideEnds[i]![0])};--wy:${pct(wideEnds[i]![1])};--tx:${pct(tallEnds[i]![0])};--ty:${pct(tallEnds[i]![1])}`}
+      >
+        {name}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  /* Header height (Header.astro sets it on :root); fallback when the header is absent. */
+  .hero {
+    --hero-top: var(--header-h, 4.8rem);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-block-size: 100svh;
+    /* Pulled up under the sticky header; the same amount is padded back inside. */
+    margin-block-start: calc(-1 * var(--hero-top));
+    /* Phones: the copy starts below the composition band (about the upper 40% of the screen). */
+    padding-block: calc(var(--hero-top) + 34svh) var(--s-6);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .hero__stage { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .hero__poster,
+  .hero__canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+  }
+  .hero__canvas { opacity: 0; transition: opacity var(--dur-swap) var(--ease-hover); }
+  .hero[data-webgl="on"] .hero__canvas { opacity: 1; }
+  .hero__poster { transition: opacity var(--dur-swap) var(--ease-hover); }
+  .hero[data-webgl="on"] .hero__poster { opacity: 0; }
+
+  /* Frame selection: the wide poster on wide screens, the tall one on phones. data-frame is set by
+     the script; without JS the viewport aspect decides. */
+  .hero__poster--tall { display: none; }
+  .hero[data-frame="tall"] .hero__poster--wide { display: none; }
+  .hero[data-frame="tall"] .hero__poster--tall { display: block; }
+  @media (max-aspect-ratio: 1/1) {
+    .hero:not([data-frame]) .hero__poster--wide { display: none; }
+    .hero:not([data-frame]) .hero__poster--tall { display: block; }
+  }
+
+  /* Readability: a scrim from the ground on the text side, under the copy. */
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 42%, transparent 74%);
+  }
+
+  .hero__inner { position: relative; z-index: 2; }
+  .hero__copy { max-inline-size: 60rem; }
+  .hero__eyebrow { margin: 0 0 var(--s-3); color: var(--fg-muted); }
+  /* Three lines at every size: the measure is set in ems of the headline's own size. The brief's
+     6.2vw would need a column wider than the scene; 4.9vw keeps the wide-screen line count at three. */
+  .hero__title {
+    font-size: clamp(2.75rem, 4.9vw, 5.5rem);
+    max-inline-size: 10.6em;
+    letter-spacing: var(--track-hero);
+    line-height: var(--lh-display);
+    text-wrap: balance;
+  }
+  .hero__lead { margin-block-start: var(--s-4); max-inline-size: 34rem; color: var(--fg); }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-block-start: var(--s-5);
+  }
+
+  /* Product labels: real text at the end of each path, in small mono, with a hairline leader. */
+  .hero__paths {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+  .hero__label {
+    position: absolute;
+    inset-inline-start: calc(var(--wx) + var(--s-2));
+    inset-block-start: var(--wy);
+    translate: 0 -50%;
+    margin: 0;
+    color: var(--fg);
+    white-space: nowrap;
+    transition: opacity 600ms var(--ease-enter);
+  }
+  .hero__label::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--s-2) + var(--s-half));
+    inset-block-start: 50%;
+    inline-size: var(--s-1);
+    block-size: var(--hairline);
+    background: var(--signal);
+  }
+  .hero[data-frame="tall"] .hero__label {
+    inset-inline-start: calc(var(--tx) + var(--s-2));
+    inset-block-start: var(--ty);
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .hero:not([data-frame]) .hero__label {
+      inset-inline-start: calc(var(--tx) + var(--s-2));
+      inset-block-start: var(--ty);
+    }
+  }
+  /* A label flipped to the left of its marker: anchor it by its end edge (both frames). */
+  .hero__label[data-side="end"],
+  .hero[data-frame="tall"] .hero__label[data-side="end"] { inset-inline-start: auto; }
+  .hero__label[data-side="end"] { inset-inline-end: calc(100% - var(--wx) + var(--s-2)); }
+  .hero[data-frame="tall"] .hero__label[data-side="end"] { inset-inline-end: calc(100% - var(--tx) + var(--s-2)); }
+  .hero__label[data-side="end"]::before { inset-inline-start: auto; inset-inline-end: calc(-1 * var(--s-2) + var(--s-half)); }
+  .hero[data-paths="pending"] .hero__label { opacity: 0; }
+
+  @media (min-width: 48rem) {
+    .hero { padding-block: calc(var(--hero-top) + var(--s-10)) var(--s-10); }
+    .hero__scrim {
+      background: linear-gradient(to right, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 34%, transparent 58%);
+    }
+    :global(:dir(rtl)) .hero__scrim {
+      background: linear-gradient(to left, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 34%, transparent 58%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__canvas, .hero__poster, .hero__label { transition: none; }
+  }
+</style>
+
+<script>
+  import { mountHero } from '../../hero/mount.ts';
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  if (root) mountHero(root);
+</script>

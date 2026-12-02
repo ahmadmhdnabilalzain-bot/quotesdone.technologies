@@ -1,0 +1,9 @@
+{
+  "$source": "docs/website/MASTER_BRIEF.md section 6, Section 02 (Hero). Dash replaced by a comma in the supporting copy.",
+  "eyebrow": "QUOTESDONE TECHNOLOGIES / DUBAI, UAE",
+  "headline": "We build software that moves work forward.",
+  "lead": "From complex business workflows to everyday creative tasks, we turn friction into focused software, built around the way people actually work.",
+  "primaryCta": { "label": "Explore our products", "href": "#portfolio" },
+  "secondaryCta": { "label": "Work with us", "href": "/contact" },
+  "paths": ["Sonobolt", "QuotesDone", "MubinFlow"]
+}
