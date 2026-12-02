@@ -2,8 +2,8 @@
   "slug": "sonobolt",
   "name": "Sonobolt",
   "category": "Music technology",
-  "status": "live",
-  "statusLabel": "Live product",
+  "status": "in-development",
+  "statusLabel": "Launching soon",
   "headline": "Your music. One continuous set.",
   "shortDescription": "Sonobolt turns music you have the right to use into one continuous DJ mix, ready to play from the first bar to the last.",
   "corporatePath": "/products/sonobolt",
@@ -18,22 +18,26 @@
         "title": "",
         "steps": [
           "Bring the music you have the right to use.",
-          "Set the duration and submit the mix.",
-          "Receive one continuous audio file and the associated track information."
+          "Request your mix. You see the quote before you order.",
+          "Receive one continuous MP3 file with a tracklist of the BPM, key and energy of each song. Those three figures are estimates."
         ]
       }
     ],
     "goodToKnow": {
-      "heading": "Good to know",
+      "heading": "How Sonobolt Mix is offered",
       "items": [
-        "Sonobolt Mix is AED 99 per hour of delivered mix, up to 4 hours.",
-        "You receive one continuous file.",
-        "There is no subscription.",
-        "The quote is shown before you order.",
+        "AED 99 per hour of delivered mix, up to 4 hours.",
+        "One continuous MP3 file, never split into parts.",
+        "No subscription.",
+        "The quote you see before you order is the most you pay.",
         "Your songs are deleted once the mix is ready."
       ]
     },
     "note": "A prepared mix is for the times when nobody is at the decks. It does not replace a live DJ reading a room.",
+    "whereItStands": {
+      "heading": "Where it stands",
+      "body": "Sonobolt is in its final stage of development. The product site is up at sonobolt.com and ordering is not open yet."
+    },
     "cta": { "label": "Visit Sonobolt", "href": "https://sonobolt.com" },
     "applicationCategory": "MultimediaApplication",
     "seo": {

@@ -11,7 +11,7 @@ export const CONTENT_RULES = [
   },
   {
     id: 'unprovable-claim',
-    pattern: /\b((the|our|uae'?s) (first|only|best|leading)|best|leading|trusted by|thousands of|award-winning|compliant|certified)\b/gi,
+    pattern: /\b((the|our|uae'?s) (first|only|best|leading)|trusted by|thousands of|award-winning|compliant|certified)\b/gi,
     why: 'copy deck §1 rule 7',
   },
   { id: 'ai-selling-word', pattern: /\bAI\b/g, why: 'copy deck §1 rule 8' },

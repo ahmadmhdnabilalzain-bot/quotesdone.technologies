@@ -7,16 +7,12 @@
  * stack (visual, then text). Every word is in the HTML; the visuals are decorative (aria-hidden).
  * Nothing needs hover: labels, status and CTA are always visible.
  *
- * Product data: portfolio-products.json, in the PortfolioProduct shape (portfolio-level fields).
+ * Product data: lib/products.ts (validated product files).
  * Section copy: portfolio.json.
  */
-import SonoboltVisual from '../visuals/SonoboltVisual.astro';
-import QuotesDoneVisual from '../visuals/QuotesDoneVisual.astro';
-import MubinFlowVisual from '../visuals/MubinFlowVisual.astro';
+import ProductVisual from '../product/ProductVisual.astro';
 import copy from '../../content/en/home-v2/portfolio.json';
-import products from '../../content/en/home-v2/portfolio-products.json';
-
-const isExternal = (href: string): boolean => /^https?:\/\//.test(href);
+import { products, statusState } from '../../lib/products.ts';
 ---
 
 <section class="section portfolio" id="portfolio" aria-labelledby="portfolio-title">
@@ -31,20 +27,18 @@ const isExternal = (href: string): boolean => /^https?:\/\//.test(href);
       {products.map((p, i) => (
         <article class={`pitem pitem--${i + 1}`} aria-labelledby={`pitem-${p.slug}-name`}>
           <div class="pitem__visual">
-            {p.slug === 'sonobolt' && <SonoboltVisual />}
-            {p.slug === 'quotesdone' && <QuotesDoneVisual />}
-            {p.slug === 'mubinflow' && <MubinFlowVisual />}
+            <ProductVisual slug={p.slug} />
           </div>
 
           <div class="pitem__text">
             <p class="pitem__index type-mono">{String(i + 1).padStart(2, '0')}</p>
             <p class="eyebrow">{p.category}</p>
-            <span class="status" data-state={p.status}>{p.statusLabel}</span>
+            <span class="status" data-state={statusState(p.status)}>{p.statusLabel}</span>
             <h3 class="pitem__name" id={`pitem-${p.slug}-name`}>{p.name}</h3>
             <p class="pitem__headline">{p.headline}</p>
             <p class="pitem__desc">{p.shortDescription}</p>
-            {isExternal(p.primaryActionHref) ? (
-              <a class="link-arrow link-arrow--out" href={p.primaryActionHref} rel="noopener">
+            {p.externalUrl ? (
+              <a class="link-arrow link-arrow--out" href={p.externalUrl} rel="noopener">
                 {p.primaryActionLabel}
                 <span class="visually-hidden"> (opens the product's own site)</span>
               </a>

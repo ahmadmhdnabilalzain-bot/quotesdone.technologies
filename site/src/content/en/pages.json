@@ -15,15 +15,16 @@
     "live": "Live",
     "in-development": "In development",
     "available": "Available",
-    "coming soon": "Coming soon"
+    "coming soon": "Coming soon",
+    "launching soon": "Launching soon"
   },
   "products": {
     "meta": {
       "title": "Products. QuotesDone Technologies",
-      "description": "QuotesDone and Sonobolt are live on their own sites. MubinFlow is in development. Each product has its own name, site and rules."
+      "description": "QuotesDone is live. Sonobolt is launching soon and MubinFlow is in development. Each product has its own name, site and rules."
     },
-    "headline": "Two products live. One in development.",
-    "intro": "QuotesDone and Sonobolt are live on their own sites. MubinFlow is in development.",
+    "headline": "One product live. Two in development.",
+    "intro": "QuotesDone is live on its own site. Sonobolt is launching soon, and MubinFlow is in development.",
     "listLabel": "Products",
     "viewProduct": "About",
     "closing": "More is in development.",
@@ -47,8 +48,16 @@
     "identityHeading": "The company",
     "productsHeading": "For a product, write to the product",
     "supportRows": [
-      { "product": "Sonobolt", "label": "support@sonobolt.com", "href": "mailto:support@sonobolt.com" },
-      { "product": "QuotesDone", "label": "quotesdone.com/contact", "href": "https://quotesdone.com/contact" }
+      {
+        "product": "Sonobolt",
+        "label": "support@sonobolt.com",
+        "href": "mailto:support@sonobolt.com"
+      },
+      {
+        "product": "QuotesDone",
+        "label": "quotesdone.com/contact",
+        "href": "https://quotesdone.com/contact"
+      }
     ],
     "devNote": "Company email and phone are [OWNER TO CONFIRM] in the copy deck (section 5), so they are not shown. Add them to this file when confirmed."
   },
@@ -84,10 +93,10 @@
   "privacy": {
     "meta": {
       "title": "Privacy. QuotesDone Technologies",
-      "description": "This site has no accounts, forms, cookies or analytics. Each QuotesDone Technologies product has its own privacy policy, linked here."
+      "description": "This site has no accounts, cookies or analytics. The contact form sends the details you enter to the company. Each product has its own privacy policy."
     },
     "headline": "Privacy",
-    "intro": "This site has no accounts, forms, cookies or analytics.",
+    "intro": "This site has no accounts, cookies or analytics. The contact form sends the details you enter to QuotesDone Technologies, and nothing else is collected.",
     "productsHeading": "Product privacy policies",
     "productsIntro": "Each product has its own privacy policy. Read the one for the product you use.",
     "devNote": "LAWYER-WRITTEN TEXT REQUIRED before launch. The statement above describes what this build does; confirm it against the final hosting setup and any analytics decision."
@@ -104,9 +113,27 @@
     "devNote": "LAWYER-WRITTEN TEXT REQUIRED before launch (website terms of use, liability for the hub only)."
   },
   "productLegal": [
-    { "slug": "quotesdone", "name": "QuotesDone", "privacy": "https://quotesdone.com/privacy", "terms": "https://quotesdone.com/terms", "extra": { "label": "Cookie policy", "href": "https://quotesdone.com/cookie-policy" } },
-    { "slug": "sonobolt", "name": "Sonobolt", "privacy": "https://sonobolt.com/privacy/", "terms": "https://sonobolt.com/terms/" },
-    { "slug": "mubinflow", "name": "MubinFlow", "none": "In development. No website yet, so no legal pages yet." }
+    {
+      "slug": "quotesdone",
+      "name": "QuotesDone",
+      "privacy": "https://quotesdone.com/privacy",
+      "terms": "https://quotesdone.com/terms",
+      "extra": {
+        "label": "Cookie policy",
+        "href": "https://quotesdone.com/cookie-policy"
+      }
+    },
+    {
+      "slug": "sonobolt",
+      "name": "Sonobolt",
+      "privacy": "https://sonobolt.com/privacy/",
+      "terms": "https://sonobolt.com/terms/"
+    },
+    {
+      "slug": "mubinflow",
+      "name": "MubinFlow",
+      "none": "In development. No website yet, so no legal pages yet."
+    }
   ],
   "legalLinkLabels": {
     "privacy": "Privacy",

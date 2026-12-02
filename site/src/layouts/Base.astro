@@ -1,19 +1,20 @@
 ---
 /**
- * Base layout: <html lang dir>, head/meta, skip link, header, <main>, footer.
- * Components never branch on language; `dir` on <html> drives layout (structure-v1 §5).
+ * Base layout: <html lang dir>, head and meta (SEO, Open Graph, Twitter), skip link, header,
+ * <main>, footer. Every page imports the shared styles here, once. Components never branch on
+ * language; `dir` on <html> drives layout (structure-v1 §5).
  */
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/ui.css';
 import '../styles/motion.css';
-// The critical face only (docs/typography.md). ?url gives the same fingerprinted URL as fonts.css.
+// The critical face only (site/docs/typography.md). ?url gives the same fingerprinted URL as fonts.css.
 import archivoUrl from '../assets/fonts/archivo-latin-var.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ui from '../content/en/ui.json';
-import { INDEXING_ENABLED, COMPANY } from '../lib/site.ts';
+import { COMPANY, INDEXING_ENABLED, SITE_ORIGIN } from '../lib/site.ts';
 import { alternates, canonicalUrl, jsonLdString, organizationJsonLd } from '../lib/seo.ts';
 
 interface Props {
@@ -32,9 +33,11 @@ const hreflangs = alternates(path);
 const robots = INDEXING_ENABLED && !noindex ? 'index, follow' : 'noindex';
 const ldBlocks = [organizationJsonLd(), ...jsonLd].map(jsonLdString);
 const dir = lang === 'ar' ? 'rtl' : 'ltr';
+// One static social image for every page (site/scripts/make-og.mjs renders public/og.png).
+const socialImage = new URL('/og.png', SITE_ORIGIN).href;
 ---
 <!doctype html>
-<html lang={lang} dir={dir} data-tier="none" data-3d="pending">
+<html lang={lang} dir={dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -51,10 +54,15 @@ const dir = lang === 'ar' ? 'rtl' : 'ltr';
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={COMPANY.name} />
     <meta property="og:locale" content={lang === 'ar' ? 'ar_AE' : 'en_AE'} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {ldBlocks.map((block) => <script type="application/ld+json" set:html={block} />)}
@@ -67,7 +75,6 @@ const dir = lang === 'ar' ? 'rtl' : 'ltr';
     </main>
     <Footer />
     <script>
-      // Every page boots the same way; boot() loads 3D only where a page has scene slots.
       import { boot } from '../lib/boot.ts';
       boot();
     </script>

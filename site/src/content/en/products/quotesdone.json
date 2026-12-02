@@ -26,9 +26,9 @@
       {
         "title": "For suppliers",
         "steps": [
-          "Complete your supplier profile and licence checks.",
+          "Complete your supplier profile. Your licence number, issuing authority and expiry are read from the licence itself.",
           "Receive relevant requests for the trades you cover.",
-          "Submit quotations without seeing the buyer's identity, according to the platform rules."
+          "Submit quotations. Suppliers do not see the buyer's name until the buyer reveals their quote."
         ]
       }
     ],
@@ -37,11 +37,16 @@
       "items": [
         "Posting and comparing are free.",
         "The 3% reveal fee applies only to the quotation you choose to open. You see the fee before you pay.",
-        "Suppliers are licence-checked.",
-        "The buyer's identity is not shown to suppliers before you reveal a supplier."
+        "If the supplier you revealed does not respond within 5 working days and cannot be reached, the fee is refunded.",
+        "Trades across the UAE, except food and beverage.",
+        "Suppliers do not see your name until you reveal their quote.",
+        "An expired licence cannot quote."
       ]
     },
-    "cta": { "label": "Visit QuotesDone", "href": "https://quotesdone.com" },
+    "cta": {
+      "label": "Visit QuotesDone",
+      "href": "https://quotesdone.com"
+    },
     "applicationCategory": "BusinessApplication",
     "seo": {
       "title": "QuotesDone: Smart procurement. QuotesDone Technologies",

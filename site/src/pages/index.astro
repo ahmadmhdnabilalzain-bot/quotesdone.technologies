@@ -1,22 +1,24 @@
 ---
+/**
+ * Homepage (MASTER_BRIEF §6, sections 02 to 08). The section order is the brief's order and is
+ * asserted by tests/e2e/home.spec.ts. Every section is a component; this file only composes them.
+ */
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import Statements from '../components/Statements.astro';
-import ProductIndex from '../components/ProductIndex.astro';
-import Closing from '../components/Closing.astro';
-import QuotesDoneSection from '../components/home/QuotesDoneSection.astro';
-import SonoboltSection from '../components/home/SonoboltSection.astro';
-import MubinFlowSection from '../components/home/MubinFlowSection.astro';
-import CompanySection from '../components/home/CompanySection.astro';
-import home from '../content/en/home.json';
+import HeroField from '../components/home/HeroField.astro';
+import PointOfView from '../components/home/PointOfView.astro';
+import Portfolio from '../components/home/Portfolio.astro';
+import HowWeBuild from '../components/home/HowWeBuild.astro';
+import Capabilities from '../components/home/Capabilities.astro';
+import Philosophy from '../components/home/Philosophy.astro';
+import HomeCta from '../components/home/HomeCta.astro';
+import meta from '../content/en/home-v2/meta.json';
 ---
-<Base title={home.meta.title} description={home.meta.description}>
-  <Hero />
-  <Statements />
-  <ProductIndex />
-  <QuotesDoneSection />
-  <SonoboltSection />
-  <MubinFlowSection />
-  <CompanySection />
-  <Closing />
+<Base title={meta.title} description={meta.description}>
+  <HeroField />
+  <PointOfView />
+  <Portfolio />
+  <HowWeBuild />
+  <Capabilities />
+  <Philosophy />
+  <HomeCta />
 </Base>

@@ -1,23 +1,23 @@
 ---
 /**
- * Full-width product visual slot. STAND-IN: this renders an empty figure with its box reserved
- * (5:3). At integration the lead replaces the contents with the product's visual component
- * (SonoboltVisual, QuotesDoneVisual or MubinFlowVisual), chosen by `slug`. The figure is decorative.
+ * The product's visual, chosen by slug (components/visuals/*). Decorative: aria-hidden, with the
+ * product's words always in the text beside it. Spacing is the parent's job, not this component's.
  */
+import SonoboltVisual from '../visuals/SonoboltVisual.astro';
+import QuotesDoneVisual from '../visuals/QuotesDoneVisual.astro';
+import MubinFlowVisual from '../visuals/MubinFlowVisual.astro';
 import type { ProductSlug } from '../../lib/products.ts';
+
 interface Props { slug: ProductSlug }
 const { slug } = Astro.props;
 ---
-<figure class="product-visual" data-visual={slug} aria-hidden="true"></figure>
+<div class="product-visual" data-visual={slug} aria-hidden="true">
+  {slug === 'sonobolt' && <SonoboltVisual />}
+  {slug === 'quotesdone' && <QuotesDoneVisual />}
+  {slug === 'mubinflow' && <MubinFlowVisual />}
+</div>
 
 <style>
-  .product-visual {
-    inline-size: 100%;
-    aspect-ratio: 5 / 3;
-    margin-block: var(--s-4) var(--s-10);
-    border-block: var(--hairline) solid var(--rule);
-  }
-  @media (min-width: 48rem) {
-    .product-visual { margin-block: var(--s-6) var(--s-12); }
-  }
+  .product-visual { inline-size: 100%; min-inline-size: 0; }
+  .product-visual > :global(svg) { inline-size: 100%; block-size: auto; }
 </style>

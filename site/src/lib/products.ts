@@ -31,7 +31,7 @@ export interface ProductDetail {
   coverage?: { heading: string; intro: string; items: string[] };
   whereItStands?: { heading: string; body: string };
   cta: { label: string; href: string };
-  /** schema.org applicationCategory. Present only for live products (SoftwareApplication JSON-LD). */
+  /** schema.org applicationCategory. Required for live products (SoftwareApplication JSON-LD). */
   applicationCategory?: string;
   seo: { title: string; description: string };
 }
@@ -48,7 +48,7 @@ export interface PortfolioProduct {
   headline: string;
   shortDescription: string;
   corporatePath: string;
-  /** The product's own site. Absent for MubinFlow, which has none yet. */
+  /** The product's own site. Absent for MubinFlow, which has none yet. Present for a live product; may be present while in development. */
   externalUrl?: string;
   primaryActionLabel: string;
   primaryActionHref: string;
@@ -116,7 +116,7 @@ export function parseProduct(raw: unknown, source: string): PortfolioProduct {
 
   const externalUrl = optionalText(obj, 'externalUrl', source);
   if (status === 'live' && !externalUrl) fail(source, 'a live product needs an externalUrl');
-  if (status === 'in-development' && externalUrl) fail(source, 'a product in development must not have an externalUrl');
+  // A product in development may already have its own site up (Sonobolt): the link is allowed, the status is not "live".
   if (externalUrl && !/^https:\/\/[^\s]+$/.test(externalUrl)) fail(source, `externalUrl must be https: ${externalUrl}`);
 
   const corporatePath = text(obj, 'corporatePath', source);
