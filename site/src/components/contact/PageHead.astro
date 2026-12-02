@@ -1,0 +1,50 @@
+---
+/**
+ * Editorial head for the inner pages in this slice (approach, company, contact): breadcrumb,
+ * one h1, and an optional lede in the default slot. Used inside Base, not Inner, so the h1 can
+ * set the scale of the page on its own grid.
+ */
+import pages from '../../content/en/pages.json';
+
+interface Crumb { name: string; path: string }
+interface Props { title: string; crumbs: Crumb[] }
+const { title, crumbs } = Astro.props;
+---
+<div class="inner-head">
+  <nav class="inner-head__crumbs" aria-label={pages.common.breadcrumbLabel}>
+    <ol>
+      {crumbs.map((c, i) => (
+        <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+  <h1 class="type-display inner-head__title">{title}</h1>
+  <div class="inner-head__lede"><slot /></div>
+</div>
+
+<style>
+  .inner-head { padding-block: var(--s-12) var(--s-10); }
+
+  .inner-head__crumbs { margin-block-end: var(--s-6); font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+  .inner-head__crumbs ol { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+  .inner-head__crumbs li + li::before { content: "/"; margin-inline-end: var(--s-1); color: var(--rule-strong); }
+  .inner-head__crumbs a { display: inline-flex; align-items: center; min-block-size: 2.75rem; text-decoration: none; }
+  .inner-head__crumbs a:hover { text-decoration: underline; text-decoration-color: var(--signal); }
+
+  /* The h1 keeps its display size from .type-display; the measure stops it running across 12 columns. */
+  .inner-head__title {
+    max-inline-size: 18ch;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .inner-head__lede {
+    margin-block-start: var(--s-4);
+    max-inline-size: var(--measure-wide);
+    font-size: var(--t-md);
+    line-height: var(--leading-md);
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+  }
+  .inner-head__lede:empty { display: none; }
+</style>

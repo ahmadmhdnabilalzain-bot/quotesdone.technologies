@@ -1,0 +1,39 @@
+{
+  "$source": "docs/website/MASTER_BRIEF.md section 9 (copy and fields). Product contacts from pages.json (verified 2026-11-26). Validation messages live in src/lib/contact-form.ts. Edit the brief first, then this file.",
+  "meta": {
+    "title": "Contact. QuotesDone Technologies",
+    "description": "Contact QuotesDone Technologies, a Sole Establishment in Dubai. For help with a product, write to that product directly: Sonobolt or QuotesDone."
+  },
+  "crumb": "Contact",
+  "headline": "Let's talk about what could work better.",
+  "body": "Tell us a little about your business, the process you want to improve or the product you would like to know more about. We will review your message and get back to you through the contact details you provide.",
+  "sidebar": {
+    "productsHeading": "For help with a product, contact the product directly",
+    "products": [
+      { "product": "Sonobolt", "label": "support@sonobolt.com", "href": "mailto:support@sonobolt.com" },
+      { "product": "QuotesDone", "label": "quotesdone.com/contact", "href": "https://quotesdone.com/contact" }
+    ],
+    "companyHeading": "The company",
+    "companyLines": ["QuotesDone Technologies", "Sole Establishment", "Dubai, United Arab Emirates"]
+  },
+  "form": {
+    "heading": "Send us a message",
+    "intro": "Fields marked required must be filled in.",
+    "fields": {
+      "name": { "label": "Name (required)" },
+      "email": { "label": "Work email (required)" },
+      "company": { "label": "Company (optional)" },
+      "topic": { "label": "What are you contacting us about? (required)", "placeholder": "Choose one" },
+      "message": { "label": "Message (required)", "hint": "At least 10 characters." },
+      "privacy": { "before": "I have read the ", "linkLabel": "privacy notice", "href": "/privacy", "after": " (required)" }
+    },
+    "submit": "Send message",
+    "summaryHeading": "Check the highlighted fields before sending.",
+    "errorPrefix": "Error:",
+    "sending": "Sending your message.",
+    "success": "Thank you. Your message has been sent. We will reply to the email address you gave.",
+    "failure": "Your message could not be sent. Please try again in a moment.",
+    "previewNotice": "This preview is not connected to an inbox yet, so your message was not sent.",
+    "noscript": "This form needs JavaScript in this preview. You can still write to a product directly, using the addresses on this page."
+  }
+}

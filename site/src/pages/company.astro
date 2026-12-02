@@ -1,48 +1,139 @@
 ---
-import Inner from '../layouts/Inner.astro';
-import Section from '../components/inner/Section.astro';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/contact/PageHead.astro';
 import IdentityList from '../components/inner/IdentityList.astro';
-import DevNote from '../components/inner/DevNote.astro';
-import company from '../content/en/company.json';
-import home from '../content/en/home.json';
+import '../components/contact/_standin.css';
+// IdentityList uses the .page-facts rules from inner.css (the Inner layout normally loads them).
+import '../styles/inner.css';
 import pages from '../content/en/pages.json';
+import company from '../content/en/company.json';
+import { breadcrumbJsonLd } from '../lib/seo.ts';
+
+const c = company.page;
+const crumbs = [
+  { name: pages.common.home, path: '/' },
+  { name: pages.common.company, path: '/company' },
+];
 ---
-<Inner
-  title={company.meta.title}
-  description={company.meta.description}
-  headline={company.headline}
-  crumbs={[{ name: pages.common.company, path: '/company' }]}
->
-  <Section heading={company.aboutHeading} id="about">
-    <div class="page-prose">
-      {company.about.map((paragraph) => <p>{paragraph}</p>)}
+<Base title={company.meta.title} description={company.meta.description} jsonLd={[breadcrumbJsonLd(crumbs)]}>
+  <div class="frame">
+    <PageHead title={c.headline} crumbs={crumbs}>
+      <p>{c.intro}</p>
+    </PageHead>
+
+    <section class="section--tight block" aria-labelledby="dubai-title">
+      <div class="grid12">
+        <h2 class="block__title" id="dubai-title">{c.dubai.heading}</h2>
+        <div class="block__body">
+          <p>{c.dubai.body}</p>
+          <IdentityList />
+        </div>
+      </div>
+    </section>
+
+    <section class="section block" aria-labelledby="portfolio-title">
+      <div class="grid12">
+        <h2 class="block__title" id="portfolio-title">{c.portfolio.heading}</h2>
+        <div class="block__body">
+          <p>{c.portfolio.intro}</p>
+          <ul class="portfolio">
+            {c.portfolio.items.map((item) => (
+              <li class="portfolio__item">
+                <h3 class="portfolio__name"><a href={item.href}>{item.name}</a></h3>
+                <p class="status" data-state={item.state}>{item.status}</p>
+                <p class="portfolio__line">{item.line}</p>
+              </li>
+            ))}
+          </ul>
+          <p class="block__note">{c.portfolio.note}</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="band" data-surface="alloy" aria-labelledby="principles-title">
+    <div class="frame grid12">
+      <h2 class="block__title" id="principles-title">{c.principles.heading}</h2>
+      <ul class="principles">
+        {c.principles.items.map((p) => (
+          <li class="principle">
+            <h3 class="principle__title">{p.title}</h3>
+            <p class="principle__body">{p.body}</p>
+          </li>
+        ))}
+      </ul>
     </div>
-    <DevNote>{company.ownerToConfirm}</DevNote>
-  </Section>
+  </section>
 
-  <Section heading={company.principlesHeading} id="principles">
-    <ul class="page-list">
-      {company.principles.map((p) => (
-        <li>
-          <h3 class="page-list__title">{p.title}</h3>
-          <p class="page-list__body">{p.body}</p>
-        </li>
-      ))}
-    </ul>
-  </Section>
+  <div class="frame">
+    <section class="section--tight block">
+      <div class="grid12">
+        <div class="block__body block__body--full">
+          <p>{c.closing.body}</p>
+          <a class="link-arrow" href={c.closing.href}>{c.closing.linkLabel}</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
 
-  <Section heading={pages.companyPage.productsHeading} id="products-we-run">
-    <ul class="page-list">
-      {home.productIndex.items.map((p) => (
-        <li>
-          <h3 class="page-list__title"><a href={`/products/${p.slug}`}>{p.name}</a></h3>
-          <p class="page-list__body">{p.line}</p>
-        </li>
-      ))}
-    </ul>
-  </Section>
+<style>
+  .block { border-block-start: var(--hairline) solid var(--rule); }
+  .block__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-stretch: var(--wdth-heading);
+    font-size: var(--t-md);
+    font-weight: var(--w-strong);
+    line-height: var(--lh-snug);
+    padding-block-start: var(--s-1);
+  }
+  .block__body { display: grid; gap: var(--s-3); align-content: start; max-inline-size: var(--measure); font-size: var(--t-base); line-height: var(--leading-base); }
+  .block__body p { margin: 0; }
+  .block__note { color: var(--fg-muted); }
 
-  <Section heading={pages.companyPage.identityHeading} id="identity">
-    <IdentityList />
-  </Section>
-</Inner>
+  .portfolio { display: grid; gap: 0; margin: var(--s-2) 0 0; padding: 0; list-style: none; }
+  .portfolio__item {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-3);
+    border-block-start: var(--hairline) solid var(--rule);
+  }
+  .portfolio__name { margin: 0; font-size: var(--t-md); font-weight: var(--w-strong); line-height: var(--lh-snug); }
+  .portfolio__name a { display: inline-flex; align-items: center; min-block-size: 2.75rem; text-decoration: none; }
+  .portfolio__name a:hover { text-decoration: underline; text-decoration-color: var(--signal); }
+  .portfolio__line { margin: 0; color: var(--fg-muted); }
+  .portfolio .status { margin: 0; }
+
+  .band { padding-block: var(--section-gap); }
+  .band .block__title { grid-column: 1 / -1; }
+  .principles { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+  .principle { padding-block-start: var(--s-2); border-block-start: var(--hairline) solid var(--rule); }
+  .principle__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-stretch: var(--wdth-heading);
+    font-size: var(--t-md);
+    font-weight: var(--w-strong);
+    line-height: var(--lh-snug);
+    text-wrap: balance;
+  }
+  .principle__body { margin: var(--s-1) 0 0; color: var(--fg-muted); max-inline-size: var(--measure); }
+
+  .block__body--full { max-inline-size: var(--measure-wide); }
+  .link-arrow { justify-self: start; }
+
+  /* Desktop: the section title sits in columns 1-4, the content in columns 5-12. */
+  @media (min-width: 48rem) {
+    .block__title { grid-column: 1 / span 4; }
+    .block__body { grid-column: 5 / span 8; }
+    .band .block__title { grid-column: 1 / -1; }
+    .principles { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); row-gap: var(--s-6); }
+    .principle { padding-block-start: var(--s-3); }
+    .block__body--full { grid-column: 5 / span 8; }
+  }
+
+  @media (min-width: 72rem) {
+    .principles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

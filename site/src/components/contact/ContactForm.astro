@@ -1,0 +1,356 @@
+---
+/**
+ * The contact form (docs/website/MASTER_BRIEF.md section 9).
+ *
+ * Everything a person reads is in the HTML, so the labels, hints and error containers exist with
+ * JavaScript off. The script below only adds: validation on blur and on submit (rules in
+ * src/lib/contact-form.ts), and the send. With CONTACT_ENDPOINT empty, a valid form is NOT sent:
+ * the status says so. Never fake a success.
+ */
+import { CONTACT_ENDPOINT } from '../../lib/site.ts';
+import { CONTACT_TOPICS } from '../../lib/contact-form.ts';
+import copy from '../../content/en/contact.json';
+
+const f = copy.form;
+const hasEndpoint = CONTACT_ENDPOINT.length > 0;
+---
+<form
+  id="contact-form"
+  class="contact-form"
+  method="post"
+  novalidate
+  action={hasEndpoint ? CONTACT_ENDPOINT : undefined}
+  data-endpoint={CONTACT_ENDPOINT}
+  data-msg-sending={f.sending}
+  data-msg-success={f.success}
+  data-msg-failure={f.failure}
+  data-msg-preview={f.previewNotice}
+  data-msg-summary={f.summaryHeading}
+>
+  <p class="form-intro" id="cf-intro">{f.intro}</p>
+
+  <div class="field" data-field="name">
+    <label class="field__label" for="cf-name">{f.fields.name.label}</label>
+    <input class="field__input" id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-error" />
+    <p class="field__error" id="cf-name-error" hidden><span class="field__prefix">{f.errorPrefix}</span> <span class="field__message"></span></p>
+  </div>
+
+  <div class="field" data-field="email">
+    <label class="field__label" for="cf-email">{f.fields.email.label}</label>
+    <input class="field__input" id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="cf-email-error" />
+    <p class="field__error" id="cf-email-error" hidden><span class="field__prefix">{f.errorPrefix}</span> <span class="field__message"></span></p>
+  </div>
+
+  <div class="field" data-field="company">
+    <label class="field__label" for="cf-company">{f.fields.company.label}</label>
+    <input class="field__input" id="cf-company" name="company" type="text" autocomplete="organization" maxlength="120" aria-describedby="cf-company-error" />
+    <p class="field__error" id="cf-company-error" hidden><span class="field__prefix">{f.errorPrefix}</span> <span class="field__message"></span></p>
+  </div>
+
+  <div class="field" data-field="topic">
+    <label class="field__label" for="cf-topic">{f.fields.topic.label}</label>
+    <select class="field__input" id="cf-topic" name="topic" required aria-describedby="cf-topic-error">
+      <option value="">{f.fields.topic.placeholder}</option>
+      {CONTACT_TOPICS.map((topic) => <option value={topic.value}>{topic.label}</option>)}
+    </select>
+    <p class="field__error" id="cf-topic-error" hidden><span class="field__prefix">{f.errorPrefix}</span> <span class="field__message"></span></p>
+  </div>
+
+  <div class="field" data-field="message">
+    <label class="field__label" for="cf-message">{f.fields.message.label}</label>
+    <p class="field__hint" id="cf-message-hint">{f.fields.message.hint}</p>
+    <textarea class="field__input field__input--area" id="cf-message" name="message" rows="6" maxlength="5000" required aria-describedby="cf-message-hint cf-message-error"></textarea>
+    <p class="field__error" id="cf-message-error" hidden><span class="field__prefix">{f.errorPrefix}</span> <span class="field__message"></span></p>
+  </div>
+
+  <div class="field field--check" data-field="privacy">
+    <label class="check" for="cf-privacy">
+      <input id="cf-privacy" name="privacy" type="checkbox" required aria-describedby="cf-privacy-error" />
+      <span>{f.fields.privacy.before}<a href={f.fields.privacy.href}>{f.fields.privacy.linkLabel}</a>{f.fields.privacy.after}</span>
+    </label>
+    <p class="field__error" id="cf-privacy-error" hidden><span class="field__prefix">{f.errorPrefix}</span> <span class="field__message"></span></p>
+  </div>
+
+  <!-- Honeypot: hidden from people and from assistive technology, skipped by the keyboard. -->
+  <div class="visually-hidden" aria-hidden="true">
+    <label for="cf-website">Website (leave this field empty)</label>
+    <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="form-summary" id="cf-summary" role="alert" tabindex="-1"></div>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">{f.submit}</button>
+  </div>
+
+  <p class="form-status" id="cf-status" role="status"></p>
+</form>
+
+<noscript>
+  {!hasEndpoint && <style>{'.contact-form { display: none; }'}</style>}
+  <p class="form-noscript">{f.noscript}</p>
+</noscript>
+
+<script>
+  import {
+    CONTACT_FIELDS,
+    isHoneypotFilled,
+    toPayload,
+    validateContact,
+    validateField,
+    type ContactErrors,
+    type ContactField,
+    type ContactInput,
+  } from '../../lib/contact-form.ts';
+
+  type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  const form = document.getElementById('contact-form');
+  if (form instanceof HTMLFormElement) setup(form);
+
+  function setup(form: HTMLFormElement): void {
+    const endpoint = form.dataset.endpoint ?? '';
+    const summary = document.getElementById('cf-summary');
+    const status = document.getElementById('cf-status');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!summary || !status) {
+      console.warn('[contact] status regions are missing; the form is left without script.');
+      return;
+    }
+    let sending = false;
+
+    const control = (field: ContactField): Control | null => {
+      const el = form.elements.namedItem(field);
+      return el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement ? el : null;
+    };
+
+    const readInput = (): ContactInput => {
+      const text = (name: string): string => {
+        const el = control(name as ContactField);
+        return el ? el.value : '';
+      };
+      const privacy = control('privacy');
+      return {
+        name: text('name'),
+        email: text('email'),
+        company: text('company'),
+        topic: text('topic'),
+        message: text('message'),
+        privacy: privacy instanceof HTMLInputElement && privacy.checked,
+        website: text('website'),
+      };
+    };
+
+    const labelFor = (field: ContactField): string =>
+      form.querySelector(`label[for="cf-${field}"]`)?.textContent?.trim() ?? field;
+
+    /** Shows (or clears) one field's error as text, and sets aria-invalid to match. */
+    const showFieldError = (field: ContactField, message: string | undefined): void => {
+      const el = control(field);
+      const error = document.getElementById(`cf-${field}-error`);
+      const text = error?.querySelector<HTMLElement>('.field__message');
+      if (!el || !error || !text) return;
+      if (message) {
+        text.textContent = message;
+        error.hidden = false;
+        el.setAttribute('aria-invalid', 'true');
+      } else {
+        text.textContent = '';
+        error.hidden = true;
+        el.removeAttribute('aria-invalid');
+      }
+    };
+
+    const checkField = (field: ContactField): void => {
+      showFieldError(field, validateField(field, readInput()));
+    };
+
+    for (const field of CONTACT_FIELDS) {
+      const el = control(field);
+      if (!el) continue;
+      el.addEventListener('blur', () => checkField(field));
+      // Once a field is in error, its message follows what the person types until it is fixed.
+      const recheck = (): void => {
+        if (el.getAttribute('aria-invalid') === 'true') checkField(field);
+      };
+      el.addEventListener('input', recheck);
+      el.addEventListener('change', recheck);
+    }
+
+    const setStatus = (text: string): void => {
+      status.textContent = text;
+    };
+
+    /** Puts a list of problems (or one message) in the alert region and moves focus there. */
+    const showSummary = (heading: string, items: Array<{ href?: string; text: string }>): void => {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = heading;
+      const nodes: HTMLElement[] = [paragraph];
+      if (items.length > 0) {
+        const list = document.createElement('ul');
+        for (const item of items) {
+          const li = document.createElement('li');
+          if (item.href) {
+            const link = document.createElement('a');
+            link.href = item.href;
+            link.textContent = item.text;
+            li.append(link);
+          } else {
+            li.textContent = item.text;
+          }
+          list.append(li);
+        }
+        nodes.push(list);
+      }
+      summary.replaceChildren(...nodes);
+      summary.focus();
+    };
+
+    const clearSummary = (): void => summary.replaceChildren();
+
+    const showErrors = (errors: ContactErrors): void => {
+      const items = CONTACT_FIELDS.filter((field) => errors[field]).map((field) => ({
+        href: `#cf-${field}`,
+        text: `${labelFor(field)} ${errors[field]}`,
+      }));
+      showSummary(form.dataset.msgSummary ?? '', items);
+    };
+
+    /** The honeypot was filled: answer as a normal visit would, and send nothing. */
+    const acknowledgeWithoutSending = (): void => {
+      setStatus(endpoint.length > 0 ? (form.dataset.msgSuccess ?? '') : (form.dataset.msgPreview ?? ''));
+    };
+
+    const send = async (input: ContactInput): Promise<void> => {
+      sending = true;
+      submit?.setAttribute('aria-disabled', 'true');
+      form.setAttribute('aria-busy', 'true');
+      setStatus(form.dataset.msgSending ?? '');
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(toPayload(input)),
+        });
+        if (!response.ok) throw new Error(`Contact endpoint answered ${response.status}`);
+        form.reset();
+        for (const field of CONTACT_FIELDS) showFieldError(field, undefined);
+        clearSummary();
+        setStatus(form.dataset.msgSuccess ?? '');
+      } catch (error) {
+        // The entered values stay in the form so the person can try again.
+        console.warn('[contact] send failed', error);
+        setStatus('');
+        showSummary(form.dataset.msgFailure ?? '', []);
+      } finally {
+        sending = false;
+        submit?.removeAttribute('aria-disabled');
+        form.removeAttribute('aria-busy');
+      }
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (sending) return;
+      const input = readInput();
+      if (isHoneypotFilled(input.website)) {
+        acknowledgeWithoutSending();
+        return;
+      }
+      const result = validateContact(input);
+      for (const field of CONTACT_FIELDS) showFieldError(field, result.errors[field]);
+      if (!result.valid) {
+        setStatus('');
+        showErrors(result.errors);
+        return;
+      }
+      clearSummary();
+      if (endpoint.length === 0) {
+        // No inbox is connected yet. Say so; never pretend the message was sent.
+        setStatus(form.dataset.msgPreview ?? '');
+        return;
+      }
+      void send(input);
+    });
+  }
+</script>
+
+<style>
+  .contact-form { display: grid; gap: var(--s-4); inline-size: 100%; }
+  .form-intro { font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+
+  .field { display: grid; gap: var(--s-1); }
+  .field__label { font-size: var(--t-sm); line-height: var(--leading-sm); font-weight: var(--w-medium); }
+  .field__hint { font-size: var(--t-xs); line-height: var(--leading-xs); color: var(--fg-muted); }
+
+  /* Bottom rule only: an editorial field. The rule brightens to a full stop when invalid. */
+  .field__input {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding-block: var(--s-1);
+    padding-inline: 0;
+    border: 0;
+    border-block-end: var(--hairline) solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--t-base); /* 16px: iOS does not zoom on focus */
+    line-height: var(--leading-base);
+    letter-spacing: var(--track-text);
+  }
+  .field__input::placeholder { color: var(--fg-muted); }
+  .field__input--area { min-block-size: 9rem; resize: vertical; }
+  .field__input[aria-invalid="true"] { border-block-end: 2px solid var(--signal); }
+  .field__input:focus-visible { outline-offset: 2px; }
+  select.field__input option { background: var(--bg); color: var(--fg); }
+
+  .field__error {
+    display: flex;
+    gap: var(--s-half);
+    margin: 0;
+    padding-inline-start: var(--s-1);
+    border-inline-start: 2px solid var(--signal);
+    font-size: var(--t-sm);
+    line-height: var(--leading-sm);
+    color: var(--fg);
+  }
+  /* The author display above would win over the hidden attribute; a clear field shows no error. */
+  .field__error[hidden] { display: none; }
+  .field__prefix { font-weight: var(--w-strong); }
+
+  .field--check { gap: var(--s-1); }
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    min-block-size: 2.75rem;
+    padding-block: var(--s-1);
+    font-size: var(--t-sm);
+    line-height: var(--leading-sm);
+    cursor: pointer;
+  }
+  .check input { flex: none; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: 0.1rem; accent-color: var(--fg); }
+  .check a { text-decoration-line: underline; }
+
+  .form-summary:not(:empty) {
+    padding-block: var(--s-2);
+    padding-inline-start: var(--s-2);
+    border-inline-start: 2px solid var(--signal);
+    font-size: var(--t-sm);
+    line-height: var(--leading-sm);
+  }
+  .form-summary p { margin: 0; font-weight: var(--w-strong); }
+  .form-summary ul { margin: var(--s-1) 0 0; padding: 0; list-style: none; }
+  .form-summary a { text-decoration-line: underline; }
+
+  .form-actions { display: flex; }
+  .form-actions .btn { inline-size: 100%; }
+  @media (min-width: 48rem) {
+    .form-actions .btn { inline-size: auto; min-inline-size: 12rem; }
+  }
+
+  /* Stays in the DOM when empty (no display:none): a live region has to exist before it changes. */
+  .form-status { margin: 0; font-size: var(--t-md); line-height: var(--leading-md); }
+  .form-noscript { font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+</style>
