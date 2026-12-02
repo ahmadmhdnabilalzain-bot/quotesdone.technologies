@@ -36,7 +36,7 @@ describe('portfolio order and statuses', () => {
 
   it('gives each product its status and label', () => {
     expect(products.map((p) => [p.status, p.statusLabel])).toEqual([
-      ['live', 'Live product'],
+      ['in-development', 'Launching soon'],
       ['live', 'Live product'],
       ['in-development', 'In development'],
     ]);
@@ -62,14 +62,27 @@ describe('CTA and link rules', () => {
     expect(productOrigin(m)).toBeUndefined();
   });
 
-  it('live products have an https external URL that is also the primary action', () => {
-    for (const slug of ['sonobolt', 'quotesdone']) {
-      const p = byName(slug);
-      expect(p.status).toBe('live');
-      expect(p.externalUrl).toMatch(/^https:\/\/[a-z.-]+$/);
-      expect(p.primaryActionHref).toBe(p.externalUrl);
-      expect(p.detail.cta.href).toBe(p.externalUrl);
-    }
+  it('QuotesDone is live and its https site is the primary action', () => {
+    const q = byName('quotesdone');
+    expect(q.status).toBe('live');
+    expect(q.externalUrl).toMatch(/^https:\/\/[a-z.-]+$/);
+    expect(q.primaryActionHref).toBe(q.externalUrl);
+    expect(q.detail.cta.href).toBe(q.externalUrl);
+  });
+
+  it('Sonobolt is not live (launching soon), but its own https site is still the primary action', () => {
+    const s = byName('sonobolt');
+    expect(s.status).toBe('in-development');
+    expect(s.statusLabel).toBe('Launching soon');
+    expect(s.externalUrl).toBe('https://sonobolt.com');
+    expect(s.primaryActionHref).toBe(s.externalUrl);
+    expect(s.detail.cta).toEqual({ label: 'Visit Sonobolt', href: 'https://sonobolt.com' });
+  });
+
+  it('Sonobolt carries its status note: the site is up and ordering is not open', () => {
+    expect(byName('sonobolt').detail.whereItStands?.body).toBe(
+      'Sonobolt is in its final stage of development. The product site is up at sonobolt.com and ordering is not open yet.',
+    );
   });
 
   it('Sonobolt links to sonobolt.com and never to the parked app subdomain', () => {
@@ -116,8 +129,12 @@ describe('validation', () => {
     expect(() => parseProduct(mubinflow, 'mubinflow.json')).not.toThrow();
   });
 
-  it('rejects a product in development that has an external URL', () => {
-    expect(() => parseProduct(withChange({ externalUrl: 'https://mubinflow.example' }), 'bad.json')).toThrow(/must not have an externalUrl/);
+  it('accepts a product in development that already has its own https site', () => {
+    expect(() => parseProduct(withChange({ externalUrl: 'https://mubinflow.example', primaryActionHref: 'https://mubinflow.example' }), 'ok.json')).not.toThrow();
+  });
+
+  it('rejects a product in development whose primary action points at the wrong place', () => {
+    expect(() => parseProduct(withChange({ externalUrl: 'https://mubinflow.example' }), 'bad.json')).toThrow(/primaryActionHref must be/);
   });
 
   it('rejects a live product without an external URL', () => {
@@ -160,7 +177,8 @@ describe('SEO and structured data', () => {
 
   it('SoftwareApplication JSON-LD only for the live products, with no ratings or offers', () => {
     expect(softwareApplicationJsonLd(byName('mubinflow'))).toBeNull();
-    for (const slug of ['sonobolt', 'quotesdone']) {
+    expect(softwareApplicationJsonLd(byName('sonobolt'))).toBeNull();
+    for (const slug of ['quotesdone']) {
       const ld = softwareApplicationJsonLd(byName(slug));
       expect(ld).toMatchObject({
         '@type': 'SoftwareApplication',
@@ -182,7 +200,9 @@ describe('Sonobolt and QuotesDone facts', () => {
     const facts = byName('sonobolt').detail.goodToKnow?.items.join(' ') ?? '';
     expect(facts).toContain('AED 99 per hour');
     expect(facts).toContain('up to 4 hours');
-    expect(facts).toContain('There is no subscription');
+    expect(facts).toContain('No subscription');
+    expect(facts).toMatch(/one continuous MP3 file/i);
+    expect(facts).not.toMatch(/you choose the length|you set the (duration|length)/i);
     expect(facts).toContain('deleted once the mix is ready');
     expect(byName('sonobolt').detail.note).toMatch(/does not replace a live DJ/);
   });
@@ -192,8 +212,10 @@ describe('Sonobolt and QuotesDone facts', () => {
     const facts = q.detail.goodToKnow?.items.join(' ') ?? '';
     expect(facts).toContain('Posting and comparing are free');
     expect(facts).toContain('3% reveal fee applies only to the quotation you choose to open');
-    expect(facts).toContain('licence-checked');
-    expect(facts).toContain("buyer's identity is not shown to suppliers before you reveal");
+    expect(q.shortDescription).toContain('licence-checked');
+    expect(facts).toContain('the fee is refunded');
+    expect(facts).toContain('except food and beverage');
+    expect(facts).toContain('Suppliers do not see your name until you reveal their quote.');
     const everything = JSON.stringify(q);
     expect(everything).not.toMatch(/every supplier|every trade|guaranteed/i);
   });
@@ -222,9 +244,8 @@ describe('copy rules', () => {
     }
   });
 
-  it('the exemption is the only match that the rules flag in the brief copy', () => {
-    const raw = findContentViolations(JSON.stringify(sonobolt));
-    expect(raw).toEqual([{ rule: 'unprovable-claim', match: 'the first', why: 'copy deck §1 rule 7' }]);
+  it('the brief sentence "from the first bar to the last" is exempt in the rules, and nothing else in the file is flagged', () => {
+    expect(findContentViolations(JSON.stringify(sonobolt))).toEqual([]);
   });
 
   it('the index lede is the brief copy, character for character', () => {

@@ -79,10 +79,10 @@ const VIEW = { x: 0, y: 100, w: 1200, h: 600 };
     {PEOPLE_Y.map((y) => (
       <path class="c-muted mf-draw" d={`M320 ${y + 26} H400`} />
     ))}
-    <path class="c-muted mf-draw" d={`M400 ${PEOPLE_Y[0] + 26} V${PEOPLE_Y[2] + 26}`} />
+    <path class="c-muted mf-draw" d={`M400 ${PEOPLE_Y[0]! + 26} V${PEOPLE_Y[2]! + 26}`} />
     <path class="c-muted mf-draw" d={`M400 ${CENTRE_Y} H500`} />
     <path class="c-muted mf-draw" d={`M700 ${CENTRE_Y} H800`} />
-    <path class="c-muted mf-draw" d={`M800 ${OPS_Y[0] + 26} V${OPS_Y[2] + 26}`} />
+    <path class="c-muted mf-draw" d={`M800 ${OPS_Y[0]! + 26} V${OPS_Y[2]! + 26}`} />
     {OPS_Y.map((y) => (
       <path class="c-muted mf-draw" d={`M800 ${y + 26} H880`} />
     ))}

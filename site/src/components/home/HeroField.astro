@@ -5,21 +5,18 @@
  * paint and cross-fades over it. All words are in this HTML, so the page reads with JS off.
  */
 import hero from '../../content/en/home-v2/hero.json';
-import { buildPosterSvg } from '../../hero/poster.ts';
 import { projectEndpoints, viewFor } from '../../hero/layout.ts';
 
 // Static label positions for both framings (the runtime recomputes them for the real viewport).
 const wideEnds = projectEndpoints(viewFor(1.6));
 const tallEnds = projectEndpoints(viewFor(0.46));
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
-const wide = buildPosterSvg({ aspect: 1.6 });
-const tall = buildPosterSvg({ aspect: 0.46 });
 ---
 
 <section class="hero" data-hero data-paths="static" aria-labelledby="hero-title">
   <div class="hero__stage" data-hero-stage>
-    <svg class="hero__poster hero__poster--wide" viewBox={wide.viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" set:html={wide.body} />
-    <svg class="hero__poster hero__poster--tall" viewBox={tall.viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" set:html={tall.body} />
+    <img class="hero__poster hero__poster--wide" src="/hero/wide.svg" alt="" width="1600" height="1000" decoding="async" />
+    <img class="hero__poster hero__poster--tall" src="/hero/tall.svg" alt="" width="460" height="1000" decoding="async" />
   </div>
   <div class="hero__scrim" aria-hidden="true"></div>
 
@@ -70,6 +67,7 @@ const tall = buildPosterSvg({ aspect: 0.46 });
   .hero__stage { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .hero__poster,
   .hero__canvas {
+    object-fit: cover;
     position: absolute;
     inset: 0;
     inline-size: 100%;

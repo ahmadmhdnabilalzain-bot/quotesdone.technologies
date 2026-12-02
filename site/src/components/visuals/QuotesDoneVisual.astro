@@ -61,14 +61,14 @@ const ROW_LINES = [
     ))}
 
     <!-- 3. Compare: the same rows aligned into one column -->
-    {ROW_CENTRES.map((cy, i) => (
+    {ROW_CENTRES.map((cy) => (
       <line class="c-rule qd-draw" x1={PLATE.x + PLATE.w} y1={cy} x2={COMPARE.x} y2={cy} />
     ))}
     {ROW_CENTRES.map((cy, i) => (
       <g class="qd-row">
         <rect class="c-rule" x={COMPARE.x} y={cy - PLATE.h / 2} width={PLATE.w} height={PLATE.h} />
-        <line class="c-muted" x1={COMPARE.x + 22} y1={cy - 6} x2={COMPARE.x + 22 + ROW_LINES[i].a} y2={cy - 6} />
-        <line class="c-rule" x1={COMPARE.x + 22} y1={cy + 12} x2={COMPARE.x + 22 + ROW_LINES[i].b} y2={cy + 12} />
+        <line class="c-muted" x1={COMPARE.x + 22} y1={cy - 6} x2={COMPARE.x + 22 + ROW_LINES[i]!.a} y2={cy - 6} />
+        <line class="c-rule" x1={COMPARE.x + 22} y1={cy + 12} x2={COMPARE.x + 22 + ROW_LINES[i]!.b} y2={cy + 12} />
       </g>
     ))}
 

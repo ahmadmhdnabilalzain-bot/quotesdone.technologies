@@ -28,7 +28,7 @@ const crumbs = [
 const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
 const jsonLd = [breadcrumbJsonLd(trail), softwareApplicationJsonLd(product)]
   .filter((block): block is Record<string, unknown> => block !== null);
-const live = product.status === 'live';
+const ctaExternal = /^https:\/\//.test(d.cta.href);
 // One light section per page for rhythm: the first content section after the visual.
 const howAlloy = d.howItWorks.length > 0 ? ('alloy' as const) : undefined;
 const coverageAlloy = d.howItWorks.length === 0 && d.coverage ? ('alloy' as const) : undefined;
@@ -42,7 +42,9 @@ const coverageAlloy = d.howItWorks.length === 0 && d.coverage ? ('alloy' as cons
       title={d.opening}
       lede={d.supporting}
     />
-    <ProductVisual slug={product.slug} />
+    <div class="product-story__visual">
+      <ProductVisual slug={product.slug} />
+    </div>
 
     {d.howItWorks.length > 0 && (
       <ProductSection id="how-it-works" heading={copy.labels.howItWorks} surface={howAlloy}>
@@ -75,10 +77,13 @@ const coverageAlloy = d.howItWorks.length === 0 && d.coverage ? ('alloy' as cons
     )}
 
     <section class="product-cta" aria-label={d.cta.label}>
-      {live ? (
-        <a class="btn btn--primary" href={d.cta.href} rel="noopener">{d.cta.label}</a>
+      {ctaExternal ? (
+        <a class="btn btn--primary" href={d.cta.href} rel="noopener">
+          {d.cta.label}
+          <span class="visually-hidden"> (opens the product's own site)</span>
+        </a>
       ) : (
-        <a class="link-arrow" href={d.cta.href}>{d.cta.label}</a>
+        <a class="btn btn--primary" href={d.cta.href}>{d.cta.label}</a>
       )}
     </section>
 
@@ -93,6 +98,7 @@ const coverageAlloy = d.howItWorks.length === 0 && d.coverage ? ('alloy' as cons
 
 <style>
   .product-story { padding-block-end: var(--s-8); }
+  .product-story__visual { margin-block: var(--s-6) var(--s-12); }
   .story-intro {
     max-inline-size: var(--measure-wide);
     font-size: var(--t-md);
@@ -117,6 +123,7 @@ const coverageAlloy = d.howItWorks.length === 0 && d.coverage ? ('alloy' as cons
   .facts li:last-child { border-block-end: var(--hairline) solid var(--rule); }
   .story-intro + .facts { margin-block-start: var(--s-6); }
   .product-cta { padding-block: var(--s-8) var(--s-12); }
+  .product-cta .btn { min-inline-size: min(100%, 18rem); }
   .product-foot {
     display: grid;
     gap: var(--s-2);

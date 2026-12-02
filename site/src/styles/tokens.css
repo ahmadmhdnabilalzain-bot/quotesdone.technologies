@@ -62,17 +62,6 @@
   --hairline: 1px;
 
   /*
-   * ---- Home pacing (scroll lengths, desktop with live 3D) ----
-   * One place for the section lengths that set the home page's pace. Polish pass 2026-11-26:
-   * the page went from about 26 to about 20 viewport heights (site/docs/polish-notes.md).
-   * --home-datum-beat must stay above 50svh: the sticky datum would release before the rail
-   * stage pins (Statements.astro, ProductIndex.astro).
-   */
-  --statement-step: 55svh;     /* one statement per screen */
-  --home-datum-beat: 55svh;    /* the line alone; ProductIndex overlaps it by the same amount */
-  --home-rail-length: 300svh;  /* products section (rail pin = this minus one viewport) */
-
-  /*
    * ---- Type: families ----
    * Archivo (variable: wght 400-600, wdth 100-125) for everything, with width as the optical
    * size: expanded (125%) for display, 112.5% for small headings, normal (100%) for text.

@@ -4,12 +4,11 @@
  * so the footer never depends on lib/products.ts. Styles: the `.site-footer*` rules in base.css.
  * Identity wording: copy deck §5. Sole Establishment, never "L.L.C.". No social links (none confirmed).
  */
-import wordmarkRaw from '../assets/logo/wordmark-dark.svg?raw';
+import wordmarkUrl from '../assets/logo/wordmark-dark.svg?url';
 import ui from '../content/en/ui.json';
-import { inlineSvg } from '../lib/svg.ts';
 
-// Decorative inside the home link, which carries the accessible name.
-const wordmark = inlineSvg(wordmarkRaw, { className: 'logo-svg site-footer__logo' });
+// The footer is always on the dark ground, so the light wordmark file is used as it is (an image, cached
+// across pages). The header keeps the inline cut: it is recoloured by CSS to follow the surface.
 const year = new Date().getFullYear();
 const f = ui.footer;
 ---
@@ -17,7 +16,7 @@ const f = ui.footer;
   <div class="frame grid12 site-footer__grid">
     <div class="site-footer__brand">
       <a class="site-footer__home" href="/" aria-label={ui.homeLinkLabel}>
-        <Fragment set:html={wordmark} />
+        <img class="site-footer__logo" src={wordmarkUrl} alt="" width="4367" height="797" decoding="async" />
       </a>
       <p class="site-footer__descriptor">{f.descriptor}</p>
     </div>

@@ -78,7 +78,7 @@ function wideDrawing(): Drawing {
   const order: Mark[] = Array.from({ length: 14 }, (_, i) => {
     const col = i % 7;
     const top = i < 7;
-    const kind: Kind = top ? 'rect' : ORDER_BOTTOM_KINDS[col];
+    const kind: Kind = top ? 'rect' : ORDER_BOTTOM_KINDS[col] ?? 'rect';
     const { w, h } = sized(kind, true);
     return {
       kind,
@@ -128,7 +128,7 @@ function stackDrawing(): Drawing {
   const order: Mark[] = Array.from({ length: 14 }, (_, i) => {
     const col = i % 7;
     const top = i < 7;
-    const kind: Kind = top ? 'rect' : ORDER_BOTTOM_KINDS[col];
+    const kind: Kind = top ? 'rect' : ORDER_BOTTOM_KINDS[col] ?? 'rect';
     const { w, h } = sized(kind, false);
     return {
       kind,

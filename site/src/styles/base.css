@@ -1,7 +1,6 @@
 /*
  * Base layout. Logical properties only (no left/right/margin-left: scripts/lint-source.mjs).
- * Layers: the WebGL canvas is fixed behind the content (z 0); content sits above (z 1).
- * Text never sits over a 3D stage: stages are their own boxes in the layout.
+ * Layers: content sits above the page ground (z 1). Decorative figures are inline SVG inside their own boxes.
  */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -185,20 +184,6 @@ hr {
 
 .content { position: relative; z-index: 1; }
 
-/* ---- The single WebGL canvas (mounted by JS only) ---- */
-.gl-canvas {
-  position: fixed;
-  inset: 0;
-  /* 100% of the fixed containing block = the layout viewport (unlike 100vw, no scrollbar overflow).
-     Explicit sizes are required: a <canvas> is a replaced element and keeps its attribute aspect
-     ratio under inset alone. The drawing buffer is sized from this box (renderer.ts). */
-  inline-size: 100%;
-  block-size: 100%;
-  max-inline-size: none;
-  z-index: 0;
-  pointer-events: none;
-}
-
 /* ---- Header (components/Header.astro) ----
  * Mobile first. Below 60rem the nav is a full-screen sheet behind the Menu button when JS is on,
  * and a wrapped list under the bar without JS. From 60rem the nav sits inline on the bar.
@@ -209,8 +194,7 @@ hr {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  /* Painted as an image, not a colour: a solid background-color let Chromium drop the bottom
-     --header-h of the WebGL canvas under the page (site/docs/integration-notes.md §4). */
+  /* Painted as an image, not a colour: a solid background-color left a faint seam on the bottom edge in Chromium. */
   background-image: linear-gradient(var(--bg), var(--bg));
 }
 /* Transparent at the very top of the page. Header.astro sets data-scrolled after ~8px of scroll.
