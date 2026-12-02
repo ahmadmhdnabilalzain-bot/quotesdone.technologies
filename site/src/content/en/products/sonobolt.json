@@ -1,43 +1,44 @@
 {
   "slug": "sonobolt",
   "name": "Sonobolt",
+  "category": "Music technology",
   "status": "live",
-  "headline": "Your songs. One mix.",
-  "promise": "Sonobolt turns songs that are yours to use into one continuous DJ mix, in one file.",
-  "proof": [
-    {
-      "title": "Up to 4 hours, one file.",
-      "body": "The mix comes back as one MP3 that plays straight through. It is never split into parts."
+  "statusLabel": "Live product",
+  "headline": "Your music. One continuous set.",
+  "shortDescription": "Sonobolt turns music you have the right to use into one continuous DJ mix, ready to play from the first bar to the last.",
+  "corporatePath": "/products/sonobolt",
+  "externalUrl": "https://sonobolt.com",
+  "primaryActionLabel": "Explore Sonobolt",
+  "primaryActionHref": "https://sonobolt.com",
+  "detail": {
+    "opening": "Your tracks. One continuous mix.",
+    "supporting": "Sonobolt brings your own music together into one continuous DJ set, ready to play without staying at the decks.",
+    "howItWorks": [
+      {
+        "title": "",
+        "steps": [
+          "Bring the music you have the right to use.",
+          "Set the duration and submit the mix.",
+          "Receive one continuous audio file and the associated track information."
+        ]
+      }
+    ],
+    "goodToKnow": {
+      "heading": "Good to know",
+      "items": [
+        "Sonobolt Mix is AED 99 per hour of delivered mix, up to 4 hours.",
+        "You receive one continuous file.",
+        "There is no subscription.",
+        "The quote is shown before you order.",
+        "Your songs are deleted once the mix is ready."
+      ]
     },
-    {
-      "title": "AED 99 per hour of mix.",
-      "body": "You see a quote before you order, and that quote is the most you can pay. No subscription."
-    },
-    {
-      "title": "Your songs are not kept.",
-      "body": "They are deleted as soon as the mix is ready, and they are not backed up."
+    "note": "A prepared mix is for the times when nobody is at the decks. It does not replace a live DJ reading a room.",
+    "cta": { "label": "Visit Sonobolt", "href": "https://sonobolt.com" },
+    "applicationCategory": "MultimediaApplication",
+    "seo": {
+      "title": "Sonobolt: Music technology. QuotesDone Technologies",
+      "description": "Sonobolt turns music you have the right to use into one continuous DJ mix in one file. Sonobolt Mix is AED 99 per hour of delivered mix, with no subscription."
     }
-  ],
-  "statusLine": "Sonobolt Mix: available. Sonobolt Studio, from an idea to a finished track: coming soon. Sonobolt Visuals, lyric videos that move with the music: coming soon.",
-  "family": [
-    {
-      "name": "Sonobolt Mix",
-      "state": "available"
-    },
-    {
-      "name": "Sonobolt Studio",
-      "state": "coming soon"
-    },
-    {
-      "name": "Sonobolt Visuals",
-      "state": "coming soon"
-    }
-  ],
-  "cta": [
-    {
-      "label": "Visit sonobolt.com",
-      "href": "https://sonobolt.com"
-    }
-  ],
-  "ownerToConfirm": "Start-a-mix link target (app.sonobolt.com) is parked by the owner; do not link it."
+  }
 }

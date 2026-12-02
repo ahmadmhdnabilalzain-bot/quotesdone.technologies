@@ -1,0 +1,86 @@
+---
+/**
+ * Page head for the products index and the product stories: breadcrumb, optional eyebrow and
+ * status, the h1 on a 12-column grid, and an optional lede. The one h1 of the page lives here.
+ */
+import pages from '../../content/en/pages.json';
+
+interface Crumb { name: string; path: string }
+interface Props {
+  /** Trail after Home. The last crumb is the current page and is not a link. */
+  crumbs: Crumb[];
+  title: string;
+  lede?: string;
+  eyebrow?: string;
+  status?: { label: string; state: 'live' | 'in-development' };
+}
+const { crumbs, title, lede, eyebrow, status } = Astro.props;
+const trail: Crumb[] = [{ name: pages.common.home, path: '/' }, ...crumbs];
+---
+<div class="product-head">
+  <nav class="product-head__crumbs" aria-label={pages.common.breadcrumbLabel}>
+    <ol>
+      {trail.map((crumb, i) => (
+        <li>{i < trail.length - 1 ? <a href={crumb.path}>{crumb.name}</a> : <span aria-current="page">{crumb.name}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+  {(eyebrow || status) && (
+    <div class="product-head__meta">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {status && <span class="status" data-state={status.state}>{status.label}</span>}
+    </div>
+  )}
+  <h1 class="product-head__title" data-reveal="line">{title}</h1>
+  {lede && <p class="product-head__lede">{lede}</p>}
+</div>
+
+<style>
+  .product-head { padding-block: var(--s-6) var(--s-8); }
+  .product-head__crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-sm);
+    line-height: var(--leading-sm);
+    color: var(--fg-muted);
+  }
+  .product-head__crumbs li + li::before { content: "/"; margin-inline-end: var(--s-2); color: var(--fg-muted); }
+  .product-head__crumbs a { color: var(--fg-muted); }
+  .product-head__crumbs a:hover { color: var(--fg); }
+  .product-head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin-block-start: var(--s-8);
+  }
+  .product-head__title {
+    margin-block-start: var(--s-3);
+    font-size: var(--t-xl);
+    font-family: var(--font-display);
+    font-stretch: var(--wdth-display);
+    font-weight: var(--w-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--track-hero);
+    max-inline-size: 14em;
+  }
+  .product-head__lede {
+    margin-block-start: var(--s-4);
+    max-inline-size: var(--measure-wide);
+    font-size: var(--t-md);
+    line-height: var(--leading-md);
+    color: var(--fg-muted);
+  }
+  @media (min-width: 48rem) {
+    .product-head { padding-block: var(--s-10) var(--s-12); }
+    .product-head__title { font-size: var(--t-2xl); }
+    .product-head__lede { margin-block-start: var(--s-6); }
+  }
+  @media (min-width: 72rem) {
+    .product-head__title { max-inline-size: 13em; }
+  }
+</style>

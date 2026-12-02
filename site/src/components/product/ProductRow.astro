@@ -1,0 +1,82 @@
+---
+/**
+ * One product on the portfolio index: an editorial row, not a card. Index number, category, status,
+ * name, headline, description and links. Rows sit between hairlines in display order.
+ */
+import { statusState, type PortfolioProduct } from '../../lib/products.ts';
+import copy from '../../content/en/products-page.json';
+
+interface Props { product: PortfolioProduct; index: number }
+const { product, index } = Astro.props;
+const domain = product.externalUrl ? new URL(product.externalUrl).hostname : undefined;
+const id = `product-${product.slug}`;
+---
+<li class="product-row rule-top">
+  <article class="product-row__grid" aria-labelledby={id}>
+    <p class="product-row__index" aria-hidden="true">{String(index).padStart(2, '0')}</p>
+    <div class="product-row__body">
+      <div class="product-row__meta">
+        <p class="eyebrow">{product.category}</p>
+        <span class="status" data-state={statusState(product.status)}>{product.statusLabel}</span>
+      </div>
+      <h2 id={id} class="product-row__name">{product.name}</h2>
+      <p class="product-row__headline">{product.headline}</p>
+      <p class="product-row__text">{product.shortDescription}</p>
+      <div class="product-row__links">
+        <a class="link-arrow" href={product.corporatePath}>{copy.aboutPrefix} {product.name}</a>
+        {domain && (
+          <a class="link-arrow link-arrow--out" href={product.externalUrl} rel="noopener">{copy.visitPrefix} {domain}</a>
+        )}
+      </div>
+    </div>
+  </article>
+</li>
+
+<style>
+  .product-row { padding-block: var(--s-8); }
+  .product-row:last-child { border-block-end: var(--hairline) solid var(--rule); }
+  .product-row__grid { display: grid; row-gap: var(--s-4); }
+  .product-row__index {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    line-height: var(--leading-xs);
+    color: var(--fg-muted);
+    font-variant-numeric: var(--num-tabular);
+  }
+  .product-row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+  .product-row__name {
+    margin-block-start: var(--s-3);
+    font-family: var(--font-display);
+    font-stretch: var(--wdth-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-xl);
+    line-height: var(--lh-display);
+    letter-spacing: var(--track-hero);
+  }
+  .product-row__headline {
+    margin-block-start: var(--s-2);
+    font-size: var(--t-lg);
+    line-height: var(--lh-snug);
+    letter-spacing: var(--track-display);
+    font-stretch: var(--wdth-heading);
+    max-inline-size: 26em;
+  }
+  .product-row__text {
+    margin-block-start: var(--s-3);
+    max-inline-size: var(--measure-wide);
+    font-size: var(--t-base);
+    line-height: var(--leading-base);
+    color: var(--fg-muted);
+  }
+  .product-row__links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-block-start: var(--s-4); }
+  @media (min-width: 48rem) {
+    .product-row { padding-block: var(--s-10); }
+    .product-row__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .product-row__index { grid-column: 1 / span 2; padding-block-start: var(--s-2); }
+    .product-row__body { grid-column: 3 / -1; }
+    .product-row__name { font-size: var(--t-2xl); }
+  }
+  @media (min-width: 72rem) {
+    .product-row__body { grid-column: 3 / span 9; }
+  }
+</style>

@@ -1,89 +1,128 @@
 ---
-/** One template, three instances: driven by src/content/en/products/<slug>.json. */
-import Inner from '../../layouts/Inner.astro';
-import Section from '../../components/inner/Section.astro';
-import StatusBadge from '../../components/inner/StatusBadge.astro';
-import DevNote from '../../components/inner/DevNote.astro';
+/**
+ * /products/<slug>: one editorial product story per product, driven by
+ * src/content/en/products/<slug>.json (through src/lib/products.ts).
+ */
+import Base from '../../layouts/Base.astro';
+import ProductHead from '../../components/product/ProductHead.astro';
+import ProductVisual from '../../components/product/ProductVisual.astro';
+import ProductSection from '../../components/product/ProductSection.astro';
+import ProductSteps from '../../components/product/ProductSteps.astro';
+import '../../components/product/_standin.css';
 import pages from '../../content/en/pages.json';
-import { COMPANY } from '../../lib/site.ts';
-import { products, nextProduct, productOrigin, type Product } from '../../lib/products.ts';
+import copy from '../../content/en/products-page.json';
+import { products, nextProduct, softwareApplicationJsonLd, statusState, type PortfolioProduct } from '../../lib/products.ts';
+import { breadcrumbJsonLd } from '../../lib/seo.ts';
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
 }
-interface Props { product: Product }
+
+interface Props { product: PortfolioProduct }
 const { product } = Astro.props;
-const t = pages.product;
+const d = product.detail;
 const next = nextProduct(product.slug);
-const origin = productOrigin(product);
-const title = `${product.name}. ${COMPANY.name}`;
-const description = `${product.promise} ${t.descriptionSuffix}`;
-
-// SoftwareApplication only for live products, with facts that are in the product JSON.
-const jsonLd = product.status === 'live' && origin
-  ? [{
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: product.name,
-      url: origin,
-      description: product.promise,
-      publisher: { '@type': 'Organization', name: COMPANY.name },
-    }]
-  : [];
+const crumbs = [
+  { name: pages.common.products, path: '/products' },
+  { name: product.name, path: product.corporatePath },
+];
+const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
+const jsonLd = [breadcrumbJsonLd(trail), softwareApplicationJsonLd(product)]
+  .filter((block): block is Record<string, unknown> => block !== null);
+const live = product.status === 'live';
+// One light section per page for rhythm: the first content section after the visual.
+const howAlloy = d.howItWorks.length > 0 ? ('alloy' as const) : undefined;
+const coverageAlloy = d.howItWorks.length === 0 && d.coverage ? ('alloy' as const) : undefined;
 ---
-<Inner
-  title={title}
-  description={description}
-  headline={product.headline}
-  lede={product.promise}
-  crumbs={[
-    { name: pages.common.products, path: '/products' },
-    { name: product.name, path: `/products/${product.slug}` },
-  ]}
-  jsonLd={jsonLd}
->
-  <Section heading={t.provesHeading} id="what-it-does">
-    <ul class="page-list">
-      {product.proof.map((point) => (
-        <li>
-          <h3 class="page-list__title">{point.title}</h3>
-          <p class="page-list__body">{point.body}</p>
-        </li>
-      ))}
-    </ul>
-  </Section>
+<Base title={d.seo.title} description={d.seo.description} jsonLd={jsonLd}>
+  <div class="frame product-story">
+    <ProductHead
+      crumbs={crumbs}
+      eyebrow={product.category}
+      status={{ label: product.statusLabel, state: statusState(product.status) }}
+      title={d.opening}
+      lede={d.supporting}
+    />
+    <ProductVisual slug={product.slug} />
 
-  <Section heading={t.statusHeading} id="status">
-    <p class="page-prose"><StatusBadge state={product.status} /></p>
-    <p class="page-prose">{product.statusLine}</p>
-    {product.family && (
-      <ul class="family" aria-label={t.familyLabel}>
-        {product.family.map((member) => (
-          <li class="family__row"><span>{member.name}</span><StatusBadge state={member.state} /></li>
-        ))}
-      </ul>
+    {d.howItWorks.length > 0 && (
+      <ProductSection id="how-it-works" heading={copy.labels.howItWorks} surface={howAlloy}>
+        <ProductSteps workflows={d.howItWorks} />
+      </ProductSection>
     )}
-    {product.cta.length === 0 && <p class="page-prose">{t.noSiteYet}</p>}
-    {product.cta.length > 0 && (
-      <div class="page-actions">
-        {product.cta.map((action, i) => (
-          <a class={i === 0 ? 'page-button' : 'page-link'} href={action.href} rel="noopener">{action.label}</a>
-        ))}
-      </div>
-    )}
-    <DevNote>{product.ownerToConfirm}</DevNote>
-  </Section>
 
-  <section class="page-section product-foot" aria-label={t.nextLabel}>
-    <p class="product-foot__of">{t.productOf}</p>
-    <p class="product-foot__next"><a href={`/products/${next.slug}`}>{t.nextLabel}: {next.name}</a></p>
-  </section>
-</Inner>
+    {d.coverage && (
+      <ProductSection id="coverage" heading={d.coverage.heading} surface={coverageAlloy}>
+        <p class="story-intro">{d.coverage.intro}</p>
+        <ul class="facts" role="list">
+          {d.coverage.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </ProductSection>
+    )}
+
+    {d.goodToKnow && (
+      <ProductSection id="good-to-know" heading={d.goodToKnow.heading}>
+        <ul class="facts" role="list">
+          {d.goodToKnow.items.map((item) => <li>{item}</li>)}
+        </ul>
+        {d.note && <p class="story-note">{d.note}</p>}
+      </ProductSection>
+    )}
+
+    {d.whereItStands && (
+      <ProductSection id="where-it-stands" heading={d.whereItStands.heading}>
+        <p class="story-intro">{d.whereItStands.body}</p>
+      </ProductSection>
+    )}
+
+    <section class="product-cta" aria-label={d.cta.label}>
+      {live ? (
+        <a class="btn btn--primary" href={d.cta.href} rel="noopener">{d.cta.label}</a>
+      ) : (
+        <a class="link-arrow" href={d.cta.href}>{d.cta.label}</a>
+      )}
+    </section>
+
+    <footer class="product-foot">
+      <p class="product-foot__of">{copy.labels.productOf}</p>
+      <p class="product-foot__next">
+        <a class="link-arrow" href={next.corporatePath}>{copy.labels.nextProduct}: {next.name}</a>
+      </p>
+    </footer>
+  </div>
+</Base>
 
 <style>
-  .product-foot__of { color: var(--fg-muted); }
-  .product-foot__next a { font-size: var(--t-md); }
-  .product-foot { gap: var(--s-2); }
-  .family { margin: 0; padding: 0; list-style: none; max-inline-size: 36rem; }
-  .family__row { display: flex; justify-content: space-between; gap: var(--s-2); padding-block: var(--s-1); border-block-end: var(--hairline) solid var(--rule); }
+  .product-story { padding-block-end: var(--s-8); }
+  .story-intro {
+    max-inline-size: var(--measure-wide);
+    font-size: var(--t-md);
+    line-height: var(--leading-md);
+  }
+  .story-note {
+    margin-block-start: var(--s-8);
+    max-inline-size: var(--measure-wide);
+    font-family: var(--font-heading);
+    font-stretch: var(--wdth-heading);
+    font-size: var(--t-md);
+    line-height: var(--lh-snug);
+    font-weight: var(--w-medium);
+  }
+  .facts { margin: 0; padding: 0; list-style: none; max-inline-size: var(--measure-wide); }
+  .facts li {
+    padding-block: var(--s-3);
+    border-block-start: var(--hairline) solid var(--rule);
+    font-size: var(--t-md);
+    line-height: var(--leading-md);
+  }
+  .facts li:last-child { border-block-end: var(--hairline) solid var(--rule); }
+  .story-intro + .facts { margin-block-start: var(--s-6); }
+  .product-cta { padding-block: var(--s-8) var(--s-12); }
+  .product-foot {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-6) var(--s-8);
+    border-block-start: var(--hairline) solid var(--rule);
+  }
+  .product-foot__of { font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
 </style>
