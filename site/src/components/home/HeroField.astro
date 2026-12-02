@@ -61,8 +61,8 @@ const tall = buildPosterSvg({ aspect: 0.46 });
     min-block-size: 100svh;
     /* Pulled up under the sticky header; the same amount is padded back inside. */
     margin-block-start: calc(-1 * var(--hero-top));
-    /* Phones: the copy starts below the composition band (about the upper 40% of the screen). */
-    padding-block: calc(var(--hero-top) + 34svh) var(--s-6);
+    /* Phones: the copy is bottom-aligned and the scene sits above it in the upper band. */
+    padding-block: calc(var(--hero-top) + 28svh) var(--s-6);
     background: var(--bg);
     color: var(--fg);
   }
@@ -175,6 +175,15 @@ const tall = buildPosterSvg({ aspect: 0.46 });
     :global(:dir(rtl)) .hero__scrim {
       background: linear-gradient(to left, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 34%, transparent 58%);
     }
+  }
+
+  /* Very narrow phones (320 to 384px): a smaller headline and a one-line eyebrow, so the first
+     button stays above the fold at 320 x 700. */
+  @media (max-width: 24rem) {
+    .hero__title { font-size: 2.25rem; }
+    .hero__eyebrow { letter-spacing: 0.02em; }
+    .hero__lead { font-size: var(--t-base); line-height: var(--leading-base); margin-block-start: var(--s-3); }
+    .hero__actions { margin-block-start: var(--s-4); }
   }
 
   @media (prefers-reduced-motion: reduce) {

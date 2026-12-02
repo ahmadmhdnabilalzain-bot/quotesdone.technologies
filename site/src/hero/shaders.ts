@@ -31,12 +31,14 @@ float textMask(vec2 ndc) {
 export const POINTS_VERTEX = /* glsl */ `
 uniform float uProgress;
 uniform float uTime;
-uniform float uScale;
+uniform float uPointPx;   // point size in device pixels at the reference depth
+uniform float uRefDepth;  // depth at which uPointPx applies
 uniform vec3 uCP[12];
 uniform float uAlphaMove;
 uniform float uAlphaStay;
 attribute vec3 aLattice;
-attribute vec4 aPhase; // x: path index, y: t on path, z: stagger delay, w: random seed
+attribute vec3 aOffset;   // ribbon offset from the curve
+attribute vec4 aPhase;    // x: path index, y: t on path, z: stagger delay, w: random seed
 attribute float aStay;
 varying float vAlpha;
 ${TEXT_MASK}
@@ -65,17 +67,27 @@ void main() {
   vec3 drift = vec3(sin(uTime * 0.23 + seed * 6.2832), cos(uTime * 0.19 + seed * 3.7), sin(uTime * 0.13 + seed * 9.1)) * 0.06;
   vec3 scattered = position + drift * (1.0 - m);
   vec3 base = mix(scattered, aLattice, m);
-  // After 0.96 the particles creep slowly along their own path (the idle state).
-  float idle = smoothstep(0.96, 1.0, p);
-  float t = clamp(aPhase.y + idle * 0.004 * sin(uTime * 0.6 + seed * 6.2832), 0.0, 1.0);
-  vec3 pos = mix(base, bezier(aPhase.x, t), f);
+
+  // Idle (after 0.96): the particles travel slowly along their path toward its label. The
+  // position wraps from the end back to the start, faded out and in, so there is no jump.
+  float flowOn = smoothstep(0.96, 1.0, p) * (1.0 - aStay);
+  float speed = 0.012 + 0.01 * seed;
+  float u = (aPhase.y - 0.04) / 0.96 + uTime * speed * flowOn;
+  float tFlow = 0.04 + 0.96 * fract(u);
+  float tt = mix(aPhase.y, tFlow, flowOn);
+  float wrapFade = smoothstep(0.04, 0.12, tt) * (1.0 - smoothstep(0.93, 1.0, tt));
+  float flowFade = mix(1.0, wrapFade, flowOn);
+
+  vec3 onPath = bezier(aPhase.x, tt) + aOffset * f;
+  vec3 pos = mix(base, onPath, f);
 
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
   vec4 clip = projectionMatrix * mv;
   gl_Position = clip;
-  gl_PointSize = uScale / -mv.z;
+  // Depth falloff: about uPointPx at the reference depth, roughly 0.4 of it when far.
+  gl_PointSize = clamp(uPointPx * pow(uRefDepth / -mv.z, 3.0), 1.0, 8.0);
   float a = mix(uAlphaMove, uAlphaStay, aStay);
-  vAlpha = a * fadeIn * (1.0 - 0.8 * textMask(clip.xy / clip.w));
+  vAlpha = a * fadeIn * flowFade * (1.0 - 0.8 * textMask(clip.xy / clip.w));
 }
 `;
 
@@ -84,7 +96,7 @@ uniform vec3 uColor;
 varying float vAlpha;
 void main() {
   float r = length(gl_PointCoord - vec2(0.5));
-  float a = smoothstep(0.5, 0.08, r);
+  float a = smoothstep(0.5, 0.12, r);
   gl_FragColor = vec4(uColor, a * vAlpha);
 }
 `;
