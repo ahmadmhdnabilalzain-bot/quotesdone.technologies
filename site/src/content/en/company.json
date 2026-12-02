@@ -70,13 +70,11 @@
     }
   },
   "headline": "A Dubai company that ships.",
-  "aboutHeading": "About",
   "about": [
     "QuotesDone Technologies is a technology company in Dubai, licensed by the Dubai Department of Economy and Tourism.",
     "We design software, build products from it and run them after launch. Each product has its own name, its own site and its own rules for what it says.",
     "Today that is QuotesDone and Sonobolt. MubinFlow is in development."
   ],
-  "principlesHeading": "Principles",
   "principles": [
     {
       "id": "price-first",
@@ -93,37 +91,5 @@
       "title": "Say what we do not know.",
       "body": "QuotesDone's guide prices are orientation, never a quotation. Sonobolt marks each song's BPM, key and energy as estimates. MubinFlow lists every figure it cannot yet compute, instead of guessing."
     }
-  ],
-  "ownerToConfirm": "Optional founder line (name spelling 'Al Zain' vs 'Alzain', and whether the hub names the founder at all). Omitted.",
-  "home": {
-    "$note": "Home scene 7 (Company) and scene 8 (Close). Added by the company/close scene agent. Copy deck sections 3, 5 and 6 only.",
-    "aboutLink": {
-      "label": "About",
-      "href": "/company"
-    },
-    "contact": {
-      "headline": "Write to us.",
-      "href": "/contact",
-      "routingLead": "For a product, write to the product:",
-      "routing": [
-        {
-          "product": "Sonobolt",
-          "label": "support@sonobolt.com",
-          "href": "mailto:support@sonobolt.com",
-          "after": " for Sonobolt; "
-        },
-        {
-          "product": "QuotesDone",
-          "label": "quotesdone.com/contact",
-          "href": "https://quotesdone.com/contact",
-          "after": " for QuotesDone."
-        }
-      ],
-      "identity": [
-        "QuotesDone Technologies",
-        "Sole Establishment",
-        "Dubai, United Arab Emirates"
-      ]
-    }
-  }
+  ]
 }

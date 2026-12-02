@@ -161,7 +161,8 @@ const VIEW = { x: 0, y: 100, w: 1200, h: 600 };
       const draws = svg.querySelectorAll<SVGGeometryElement>('.mf-draw');
       const frames = svg.querySelectorAll<SVGElement>('.mf-frame, .mf-ext, .mf-axis');
       const nodes = svg.querySelectorAll<SVGGElement>('.mf-node');
-      const labels = svg.querySelectorAll<HTMLElement>('.mf-label');
+      // The labels are HTML beside the SVG (inside the figure), so they are queried from the figure.
+      const labels = (svg.closest('figure') ?? svg).querySelectorAll<HTMLElement>('.mf-label');
 
       gsap.set(draws, {
         strokeDasharray: (_: number, el: SVGGeometryElement) => el.getTotalLength(),

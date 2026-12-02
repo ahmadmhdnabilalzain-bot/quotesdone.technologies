@@ -8,58 +8,7 @@
     "legal": "Legal",
     "privacy": "Privacy",
     "terms": "Terms",
-    "breadcrumbLabel": "Breadcrumb",
-    "externalNote": "Opens the product's own site"
-  },
-  "status": {
-    "live": "Live",
-    "in-development": "In development",
-    "available": "Available",
-    "coming soon": "Coming soon",
-    "launching soon": "Launching soon"
-  },
-  "products": {
-    "meta": {
-      "title": "Products. QuotesDone Technologies",
-      "description": "QuotesDone is live. Sonobolt is launching soon and MubinFlow is in development. Each product has its own name, site and rules."
-    },
-    "headline": "One product live. Two in development.",
-    "intro": "QuotesDone is live on its own site. Sonobolt is launching soon, and MubinFlow is in development.",
-    "listLabel": "Products",
-    "viewProduct": "About",
-    "closing": "More is in development.",
-    "closingLabel": "More products"
-  },
-  "product": {
-    "descriptionSuffix": "A product of QuotesDone Technologies.",
-    "statusHeading": "Status",
-    "provesHeading": "What it does",
-    "productOf": "A product of QuotesDone Technologies.",
-    "nextLabel": "Next product",
-    "familyLabel": "Sonobolt products",
-    "noSiteYet": "No website yet."
-  },
-  "contact": {
-    "meta": {
-      "title": "Contact. QuotesDone Technologies",
-      "description": "Contact QuotesDone Technologies, a Sole Establishment in Dubai. For a product, write to the product: QuotesDone or Sonobolt."
-    },
-    "headline": "Write to us.",
-    "identityHeading": "The company",
-    "productsHeading": "For a product, write to the product",
-    "supportRows": [
-      {
-        "product": "Sonobolt",
-        "label": "support@sonobolt.com",
-        "href": "mailto:support@sonobolt.com"
-      },
-      {
-        "product": "QuotesDone",
-        "label": "quotesdone.com/contact",
-        "href": "https://quotesdone.com/contact"
-      }
-    ],
-    "devNote": "Company email and phone are [OWNER TO CONFIRM] in the copy deck (section 5), so they are not shown. Add them to this file when confirmed."
+    "breadcrumbLabel": "Breadcrumb"
   },
   "identity": {
     "name": "QuotesDone Technologies",
@@ -74,10 +23,6 @@
       "authority": "Licensed by",
       "address": "Address"
     }
-  },
-  "companyPage": {
-    "productsHeading": "Products we run",
-    "identityHeading": "Legal identity"
   },
   "legal": {
     "meta": {
@@ -147,12 +92,5 @@
     "headline": "Nothing here.",
     "body": "The page you asked for doesn't exist. The products do.",
     "cta": "See the products"
-  },
-  "footer": {
-    "navLabel": "Footer",
-    "productsLabel": "Products",
-    "companyLabel": "Company",
-    "legalLabel": "Legal",
-    "inDevelopment": "in development"
   }
 }

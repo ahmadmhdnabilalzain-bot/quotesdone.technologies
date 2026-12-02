@@ -4,5 +4,3 @@ dist/
 tests/artifacts/
 test-results/
 playwright-report/
-# Copied from node_modules by scripts/copy-decoders.mjs on every dev/build.
-public/decoders/*.js

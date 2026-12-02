@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * E2E against the BUILT site (`astro preview`). Chromium only, with SwiftShader WebGL so the
- * smoke scene really renders headless. This is emulation: it proves the pipeline, not iPhone
- * performance (a real iPhone 13 check is a manual milestone gate).
+ * E2E against the BUILT site (`astro preview`). Chromium only, with SwiftShader WebGL so the hero
+ * really renders headless. This is emulation: it proves the pipeline, not iPhone performance
+ * (a real iPhone 13 check is a manual step before launch).
  */
 // QDT_E2E_PORT / QDT_DIST let several builds run e2e side by side (astro.config reads QDT_DIST too).
 const PORT = Number(process.env.QDT_E2E_PORT ?? 4329);

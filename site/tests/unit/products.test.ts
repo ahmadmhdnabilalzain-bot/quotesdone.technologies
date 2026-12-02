@@ -5,9 +5,7 @@ import {
   nextProduct,
   parseProduct,
   products,
-  productOrigin,
   softwareApplicationJsonLd,
-  statusLabel,
   statusState,
   type PortfolioProduct,
 } from '../../src/lib/products.ts';
@@ -59,7 +57,6 @@ describe('CTA and link rules', () => {
     expect(m.externalUrl).toBeUndefined();
     expect(m.status).not.toBe('live');
     expect(m.primaryActionHref).toBe('/products/mubinflow');
-    expect(productOrigin(m)).toBeUndefined();
   });
 
   it('QuotesDone is live and its https site is the primary action', () => {
@@ -111,12 +108,6 @@ describe('lookup helpers', () => {
     expect(nextProduct('mubinflow').slug).toBe('sonobolt');
   });
 
-  it('keeps the compatibility helpers working for older files', () => {
-    expect(productOrigin(byName('sonobolt'))).toBe('https://sonobolt.com');
-    expect(statusLabel('live')).toBe('Live');
-    expect(statusLabel('coming soon')).toBe('Coming soon');
-    expect(statusLabel('unknown-key')).toBe('unknown-key');
-  });
 });
 
 describe('validation', () => {

@@ -8,7 +8,6 @@
 import sonobolt from '../content/en/products/sonobolt.json';
 import quotesdone from '../content/en/products/quotesdone.json';
 import mubinflow from '../content/en/products/mubinflow.json';
-import pages from '../content/en/pages.json';
 import { COMPANY } from './site.ts';
 
 export type ProductSlug = 'sonobolt' | 'quotesdone' | 'mubinflow';
@@ -225,20 +224,4 @@ export function softwareApplicationJsonLd(product: PortfolioProduct): Record<str
     applicationCategory: product.detail.applicationCategory,
     publisher: { '@type': 'Organization', name: COMPANY.name },
   };
-}
-
-/* ---- compatibility helpers for files that predate this module (Footer, sitemap, StatusBadge) ---- */
-
-/** The portfolio entry type under its old name. */
-export type Product = PortfolioProduct;
-
-/** The product's own site origin, or undefined for a product with none (MubinFlow). */
-export function productOrigin(product: PortfolioProduct): string | undefined {
-  return product.externalUrl ? new URL(product.externalUrl).origin : undefined;
-}
-
-/** Label for a status key: the portfolio statuses plus the legacy keys used by old components. */
-export function statusLabel(status: string): string {
-  const labels = pages.status as Record<string, string>;
-  return labels[status] ?? status;
 }
