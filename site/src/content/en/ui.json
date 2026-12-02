@@ -1,19 +1,42 @@
 {
-  "$source": "docs/website/copy-v1.md §5 (footer) and §6 (navigation, microcopy).",
+  "$source": "Header and footer labels. Footer identity wording: docs/website/copy-v1.md §5 (Sole Establishment, never \"L.L.C.\"). Navigation: MASTER_BRIEF §5 and §6 Section 01. Footer: §6 Section 09.",
   "skipLink": "Skip to content",
   "navLabel": "Primary",
   "homeLinkLabel": "QuotesDone Technologies, home",
   "wordmarkLabel": "QuotesDone Technologies",
   "nav": [
     { "label": "Products", "href": "/products" },
+    { "label": "Our approach", "href": "/approach" },
     { "label": "Company", "href": "/company" },
     { "label": "Contact", "href": "/contact" }
   ],
+  "cta": { "label": "Get in touch", "href": "/contact" },
+  "menuOpenLabel": "Menu",
+  "menuCloseLabel": "Close",
   "fallback3d": "Nothing here is lost. The words are all on the page.",
   "loading": "One moment.",
   "footer": {
     "identity": "QuotesDone Technologies · Sole Establishment · DET Dubai Trader License No. 1633275 · Dubai, United Arab Emirates",
-    "products": "Products: QuotesDone · Sonobolt · MubinFlow (in development)",
-    "copyright": "© 2026 QuotesDone Technologies. All rights reserved."
+    "descriptor": "Independent software products. Smarter ways to work.",
+    "productsLabel": "Products",
+    "products": [
+      { "label": "Sonobolt", "href": "/products/sonobolt" },
+      { "label": "QuotesDone", "href": "/products/quotesdone" },
+      { "label": "MubinFlow", "href": "/products/mubinflow" }
+    ],
+    "companyLabel": "Company",
+    "company": [
+      { "label": "Our approach", "href": "/approach" },
+      { "label": "Company", "href": "/company" },
+      { "label": "Contact", "href": "/contact" }
+    ],
+    "legalLabel": "Legal",
+    "legal": [
+      { "label": "Legal", "href": "/legal" },
+      { "label": "Privacy", "href": "/privacy" },
+      { "label": "Terms", "href": "/terms" }
+    ],
+    "copyrightHolder": "QuotesDone Technologies. All rights reserved.",
+    "signature": "Built around real problems. Designed for better work."
   }
 }

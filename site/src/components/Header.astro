@@ -1,4 +1,10 @@
 ---
+/**
+ * Site header (MASTER_BRIEF §6 Section 01, §10). Styles: the `.site-header*` rules in styles/base.css.
+ * Without JS every link is reachable: the nav renders as a wrapped list under the bar (the `js`
+ * class is added by lib/boot.ts). With JS, below 60rem the nav becomes a full-screen sheet behind
+ * the Menu button.
+ */
 import compactRaw from '../assets/logo/wordmark-compact.svg?raw';
 import markRaw from '../assets/logo/mark-small.svg?raw';
 import ui from '../content/en/ui.json';
@@ -7,40 +13,114 @@ import { inlineSvg } from '../lib/svg.ts';
 // The header always uses the compact cut: it renders under 480px wide (brand/logo/README.md).
 const logo = inlineSvg(compactRaw, { className: 'logo-svg site-header__logo' });
 const mark = inlineSvg(markRaw, { className: 'logo-svg site-header__mark' });
+
+// The current page's section: /products/sonobolt is "inside" /products.
+const here = Astro.url.pathname.replace(/\/$/, '');
+const isCurrent = (href: string): boolean => here === href || here.startsWith(`${href}/`);
 ---
-<header class="site-header">
+<header class="site-header" data-menu="closed">
   <div class="frame site-header__bar">
     <a class="site-header__home" href="/" aria-label={ui.homeLinkLabel}>
       <Fragment set:html={logo} />
       <Fragment set:html={mark} />
     </a>
-    <nav class="site-header__nav" aria-label={ui.navLabel}>
-      <ul>
-        {ui.nav.map((item) => <li><a href={item.href} aria-current={Astro.url.pathname.replace(/\/$/, '').startsWith(item.href) ? 'page' : undefined}>{item.label}</a></li>)}
+    <button
+      type="button"
+      class="site-header__menu"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-label-open={ui.menuOpenLabel}
+      data-label-close={ui.menuCloseLabel}
+    >{ui.menuOpenLabel}</button>
+    <nav id="site-nav" class="site-header__nav" aria-label={ui.navLabel}>
+      <ul class="site-header__links">
+        {ui.nav.map((item) => (
+          <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
       </ul>
+      <a class="btn btn--primary site-header__cta" href={ui.cta.href}>{ui.cta.label}</a>
     </nav>
   </div>
 </header>
 
-<style is:global>
+<script>
   /*
-   * Logo hand-off (scene 1, structure-v1 §2.2): the wordmark docks into the header logo box, so the
-   * header must stay at the top while the hero scrolls. --header-h is the bar's fixed height; the
-   * hero pulls its stage up under the header by the same amount (Hero.astro).
+   * Header behaviour: scrolled state, and the mobile sheet (Escape closes, focus is trapped
+   * while open and returned to the Menu button on close, body scroll is locked while open,
+   * a link click closes it, and it closes when the viewport reaches the desktop breakpoint).
+   * Plain listeners only: no requestAnimationFrame (lint rule 1).
    */
-  :root { --header-h: var(--s-8); }
-  /* html prefix: wins over base.css's `.site-header { position: relative }` whatever the CSS order. */
-  html .site-header {
-    position: sticky;
-    inset-block-start: 0;
-    /* Painted as an image, not a colour: with a solid background-color, Chromium (headless,
-       SwiftShader, GPU and software compositing) dropped the bottom --header-h of the WebGL
-       canvas under the page. Same pixels, no band. See site/docs/integration-notes.md §4. */
-    background: linear-gradient(var(--bg), var(--bg));
+  const SCROLL_THRESHOLD_PX = 8;
+  const DESKTOP_QUERY = '(min-width: 60rem)';
+
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const toggle = header?.querySelector<HTMLButtonElement>('.site-header__menu');
+  const nav = header?.querySelector<HTMLElement>('.site-header__nav');
+
+  if (header && toggle && nav) {
+    let open = false;
+
+    // Transparent over the top of the page, solid once the page has moved (CSS does the paint).
+    const syncScrolled = (): void => {
+      if (window.scrollY > SCROLL_THRESHOLD_PX) header.setAttribute('data-scrolled', '');
+      else header.removeAttribute('data-scrolled');
+    };
+    syncScrolled();
+    window.addEventListener('scroll', syncScrolled, { passive: true });
+
+    // Only the elements the reader can actually reach (the nav is display:none on desktop-hidden states).
+    const focusables = (): HTMLElement[] =>
+      Array.from(header.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')).filter(
+        (el) => el.getClientRects().length > 0,
+      );
+
+    const setOpen = (next: boolean, options: { returnFocus?: boolean } = {}): void => {
+      if (next === open) return;
+      open = next;
+      header.setAttribute('data-menu', next ? 'open' : 'closed');
+      toggle.setAttribute('aria-expanded', String(next));
+      toggle.textContent = next ? (toggle.dataset.labelClose ?? 'Close') : (toggle.dataset.labelOpen ?? 'Menu');
+      document.documentElement.classList.toggle('menu-open', next);
+      if (next) {
+        // Focus moves into the sheet (its first link), not to the logo that sits above it.
+        nav.querySelector<HTMLElement>('a[href]')?.focus();
+      } else if (options.returnFocus !== false && toggle.getClientRects().length > 0) {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener('click', () => setOpen(!open));
+
+    nav.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false, { returnFocus: false });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!open) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      const outside = !active || !header.contains(active);
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    // Growing past the desktop breakpoint closes the sheet (the nav is inline there again).
+    window.matchMedia(DESKTOP_QUERY).addEventListener('change', (event) => {
+      if (event.matches) setOpen(false, { returnFocus: false });
+    });
   }
-  html .site-header__bar { block-size: var(--header-h); }
-  /* While the canvas carries the wordmark: the DOM logo is hidden and the header lets the canvas
-     show through. Set only by Hero.astro's script while the logo scene is live. */
-  html[data-logo-handoff="flight"] .site-header { background: transparent; }
-  html[data-logo-handoff="flight"] .site-header__logo { visibility: hidden; }
-</style>
+</script>

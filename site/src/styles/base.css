@@ -199,31 +199,44 @@ hr {
   pointer-events: none;
 }
 
-/* ---- Header ---- */
-.site-header { position: relative; z-index: 2; }
+/* ---- Header (components/Header.astro) ----
+ * Mobile first. Below 60rem the nav is a full-screen sheet behind the Menu button when JS is on,
+ * and a wrapped list under the bar without JS. From 60rem the nav sits inline on the bar.
+ * Behaviour (scroll state, focus trap, Escape) lives in Header.astro's script. */
+:root { --header-h: var(--s-8); }
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  /* Painted as an image, not a colour: a solid background-color let Chromium drop the bottom
+     --header-h of the WebGL canvas under the page (site/docs/integration-notes.md §4). */
+  background-image: linear-gradient(var(--bg), var(--bg));
+}
+/* Transparent at the very top of the page. Header.astro sets data-scrolled after ~8px of scroll.
+   Without JS there is no data-scrolled, so the header stays solid. */
+html.js .site-header:not([data-scrolled]) { background-image: none; }
+html.js .site-header:not([data-scrolled]) .site-header__bar { border-block-end-color: transparent; }
+
 .site-header__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-3);
-  min-block-size: var(--s-8);
+  gap: var(--s-2) var(--s-3);
+  min-block-size: var(--header-h);
   border-block-end: var(--hairline) solid var(--rule);
+  transition: border-color var(--dur-swap) var(--ease-hover);
 }
-.site-header__home { display: inline-flex; color: var(--fg); padding-block: var(--s-1); }
+.site-header__home {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--fg);
+  text-decoration-line: none;
+}
 .site-header__logo { inline-size: clamp(9.6rem, 22vw, 13.2rem); block-size: auto; }
 .site-header__mark { display: none; inline-size: var(--s-4); block-size: auto; }
-.site-header__nav ul { display: flex; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
-.site-header__nav a {
-  display: inline-block;
-  padding-block: var(--s-1);
-  font-size: var(--t-sm);
-  font-weight: var(--w-medium);
-  line-height: var(--leading-sm);
-  letter-spacing: var(--track-sm);
-  text-decoration: none;
-  color: var(--fg);
-}
-.site-header__nav a:hover { text-decoration: underline; text-decoration-color: var(--signal); }
 
 /* The logo README: under ~360px viewport show the mark alone (structure-v1 §2.1). */
 @media (max-width: 22.5rem) {
@@ -231,10 +244,135 @@ hr {
   .site-header__mark { display: block; }
 }
 
+/* Menu button: only exists with JS, only below the desktop breakpoint. */
+.site-header__menu {
+  display: none;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: var(--s-2);
+  border: var(--hairline) solid var(--rule-strong);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: 1.2;
+  letter-spacing: var(--track-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-swap) var(--ease-hover),
+    color var(--dur-swap) var(--ease-hover);
+}
+.site-header__menu:hover { background-color: var(--fg); border-color: var(--fg); color: var(--bg); }
+@media (prefers-reduced-motion: reduce) {
+  .site-header__bar, .site-header__menu { transition: none; }
+}
+
+/* The nav: inline on desktop; a wrapped list under the bar without JS (see below). */
+.site-header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+.site-header__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-header__links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--track-sm);
+  color: var(--fg);
+  text-decoration-line: none;
+}
+.site-header__links a:hover { text-decoration-line: underline; text-decoration-color: var(--signal); }
+/* Active page: an underline in the text colour, so the state does not rely on colour alone. */
+.site-header__links a[aria-current="page"] {
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--hairline);
+  text-decoration-color: var(--fg);
+  text-underline-offset: 0.4em;
+}
+.site-header__cta { min-block-size: 44px; }
+
+/* ---- Header, below the desktop breakpoint ---- */
+@media (max-width: 59.99rem) {
+  /* Without JS the links wrap onto their own full-width row under the logo. */
+  html:not(.js) .site-header__nav { inline-size: 100%; padding-block-end: var(--s-2); }
+
+  html.js .site-header__menu { display: inline-flex; }
+  html.js .site-header__nav { display: none; }
+
+  /* The sheet: fixed below the bar, full height, large links, the CTA at the bottom. */
+  html.js .site-header[data-menu="open"] {
+    background-image: linear-gradient(var(--bg), var(--bg));
+  }
+  html.js .site-header[data-menu="open"] .site-header__bar { border-block-end-color: var(--rule); }
+  html.js .site-header[data-menu="open"] .site-header__nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    position: fixed;
+    inset-inline: 0;
+    inset-block: var(--header-h) 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--s-2) var(--gutter) var(--s-6);
+    background-color: var(--bg);
+  }
+  html.js .site-header[data-menu="open"] .site-header__links {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  html.js .site-header[data-menu="open"] .site-header__links li {
+    border-block-end: var(--hairline) solid var(--rule);
+  }
+  html.js .site-header[data-menu="open"] .site-header__links a {
+    inline-size: 100%;
+    min-block-size: var(--s-10);
+    padding-block: var(--s-2);
+    font-family: var(--font-display);
+    font-stretch: var(--wdth-display);
+    font-size: var(--t-xl);
+    font-weight: var(--w-medium);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-display);
+  }
+  html.js .site-header[data-menu="open"] .site-header__cta {
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    /* Pushed to the bottom of the sheet, within thumb reach. */
+    margin-block-start: auto;
+  }
+}
+
+/* Body scroll is locked while the sheet is open (Header.astro toggles this class). */
+html.menu-open { overflow: hidden; }
+
+/* ---- Desktop ---- */
+@media (min-width: 60rem) {
+  .site-header__bar { flex-wrap: nowrap; block-size: var(--header-h); }
+}
+
 /* Logo SVGs are inlined masters; recolour by CSS fill only, never by editing the paths. */
 .logo-svg, .logo-svg g, .logo-svg path { fill: currentColor; }
 
-/* ---- Footer ---- */
+/* ---- Footer (components/Footer.astro) ----
+ * Mobile: one column, each group behind a thin rule. From 48rem: 12 columns, brand on the left,
+ * then Products, Company and Legal. Column placement is set at the breakpoint only. */
 .site-footer {
   position: relative;
   z-index: 1;
@@ -246,5 +384,42 @@ hr {
   line-height: var(--leading-sm);
   letter-spacing: var(--track-sm);
 }
-.site-footer p + p { margin-block-start: var(--s-1); }
+.site-footer__grid { row-gap: var(--s-5); align-items: start; }
+.site-footer__brand { display: grid; gap: var(--s-2); align-content: start; }
+.site-footer__home { display: inline-flex; color: var(--fg); text-decoration-line: none; }
+.site-footer__logo { inline-size: clamp(12rem, 22vw, 18rem); block-size: auto; }
+.site-footer__descriptor {
+  font-size: var(--t-md);
+  line-height: var(--leading-md);
+  color: var(--fg);
+  max-inline-size: var(--measure-narrow);
+}
+.site-footer__col { display: grid; gap: var(--s-1); align-content: start; }
+.site-footer__col ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.site-footer__col a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--fg);
+  text-decoration-line: none;
+}
+.site-footer__col a:hover { text-decoration-line: underline; text-decoration-color: var(--signal); }
+.site-footer__heading { padding-block-start: var(--s-3); border-block-start: var(--hairline) solid var(--rule); }
+.site-footer__fine {
+  display: grid;
+  gap: var(--s-1);
+  padding-block-start: var(--s-3);
+  border-block-start: var(--hairline) solid var(--rule);
+}
+.site-footer p { margin: 0; }
 .site-footer__identity { color: var(--fg); }
+
+@media (min-width: 48rem) {
+  .site-footer__brand { grid-column: 1 / span 5; }
+  .site-footer__col--products { grid-column: 7 / span 2; }
+  .site-footer__col--company { grid-column: 9 / span 2; }
+  .site-footer__col--legal { grid-column: 11 / span 2; }
+  .site-footer__fine { grid-column: 1 / -1; }
+  .site-footer__heading { padding-block-start: 0; border-block-start: 0; }
+  .site-footer__col { padding-block-start: 0; }
+}

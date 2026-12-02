@@ -1,0 +1,144 @@
+/*
+ * Shared UI classes (docs/website/v2-plan.md "Shared UI classes"). Every page and component may
+ * use these; they are the only definitions. Tokens only: no colour, font or easing is typed here.
+ * Logical properties only (RTL-ready; scripts/lint-source.mjs). Loaded after base.css by Base.astro.
+ */
+
+/* ---- Layout ---- */
+
+/* Vertical padding of one page section. */
+.section { padding-block: var(--section-gap); }
+.section--tight { padding-block: calc(var(--section-gap) / 2); }
+
+/*
+ * 12-column grid. Below 48rem it is 4 columns and its children default to full width.
+ * The child rule is wrapped in :where() so it has zero specificity: a child class that sets its
+ * own grid-column always wins. From 48rem the children go back to automatic placement.
+ */
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+:where(.grid12) > * { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  .grid12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  :where(.grid12) > * { grid-column: auto; }
+}
+
+/* A 1px top rule in the quiet rule colour. */
+.rule-top { border-block-start: var(--hairline) solid var(--rule); }
+
+/* ---- Eyebrow: the only all-caps element on a page ---- */
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  line-height: var(--leading-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* ---- Buttons ---- */
+/*
+ * Primary: an Alloy fill with Carbon text. Both come from the surface tokens, so inside
+ * data-surface="alloy" it inverts by itself. Hover swaps the fill to a faint Rhodamine tint:
+ * text stays on the ground colour, so contrast holds (Rhodamine text fails AA; never used).
+ * Ghost: 1px outline, which fills on hover. Focus uses base.css's :focus-visible outline.
+ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-block-size: 44px; /* tap target */
+  padding-inline: var(--s-3);
+  border: var(--hairline) solid transparent;
+  border-radius: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: 1.2;
+  letter-spacing: var(--track-sm);
+  text-decoration-line: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-swap) var(--ease-hover),
+    color var(--dur-swap) var(--ease-hover),
+    border-color var(--dur-swap) var(--ease-hover);
+}
+.btn--primary {
+  background-color: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+.btn--primary:hover {
+  background-color: color-mix(in srgb, var(--fg) 82%, var(--signal));
+  border-color: color-mix(in srgb, var(--fg) 82%, var(--signal));
+  color: var(--bg);
+}
+.btn--ghost {
+  background-color: transparent;
+  color: var(--fg);
+  border-color: var(--fg);
+}
+.btn--ghost:hover {
+  background-color: var(--fg);
+  color: var(--bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
+
+/* ---- Link with arrow ---- */
+.link-arrow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  color: var(--fg);
+  text-decoration-line: underline;
+}
+.link-arrow::after {
+  content: "\2192"; /* → */
+  display: inline-block;
+  transition: transform var(--dur-micro) var(--ease-enter);
+}
+.link-arrow:hover::after { transform: translateX(0.3em); }
+/* External: a north-east arrow. Still a plain link; the arrow says the reader is leaving. */
+.link-arrow--out::after { content: "\2197"; /* ↗ */ }
+.link-arrow--out:hover::after { transform: translate(0.12em, -0.12em); }
+@media (prefers-reduced-motion: reduce) {
+  .link-arrow::after { transition: none; }
+  .link-arrow:hover::after { transform: none; }
+}
+
+/* ---- Status label: meaning is in the text; the dot only repeats it ---- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  line-height: var(--leading-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.status::before {
+  content: "";
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+/* Live: a filled accent dot. */
+.status[data-state="live"]::before { background-color: var(--signal); }
+/* In development and private preview: a hollow 1px dot. */
+.status[data-state="in-development"]::before,
+.status[data-state="private-preview"]::before {
+  border: var(--hairline) solid currentColor;
+  background-color: transparent;
+}
