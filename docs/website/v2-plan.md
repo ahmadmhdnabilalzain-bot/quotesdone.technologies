@@ -31,7 +31,16 @@ day-1 build "trash": do NOT reuse the old home components (`Hero.astro`, `Statem
 6. Decorative SVG/canvas: `aria-hidden="true"`. One `<h1>` per page; sections use `<h2>`.
 7. Mobile is designed, not squeezed: write mobile-first CSS, then `@media (min-width: 48rem)` and `(min-width: 72rem)`. Must hold at 320px wide: no horizontal scroll.
 8. No rounded "glass cards", no gradients-as-decoration, no neon. Thin 1px rules (`var(--rule)`), a 12-column grid, generous space, large type. Corner radius: 0 to 2px.
-9. Do NOT run `npm run build`, `npm run test:e2e`, or any git command that changes state (no commit, add, checkout, stash). Do not edit files outside your ownership list. Do not touch `package.json`.
+9. You work in YOUR OWN cloud session on a fresh clone. Run `cd site && npm ci` first. Edit only the
+   files in your ownership list and never `package.json`. When done, `git add` ONLY your own files,
+   commit with a clear message and `git push` to the branch your session was given (never to any
+   other branch, never force-push). Other workers build the other parts at the same time on their
+   own branches, so files named in the plan that are not yours (e.g. `ui.css`, the visuals,
+   the new `products.ts`) will NOT exist in your clone: code against the contract below. For your
+   own previews you may add a temporary stand-in under `src/pages/debug/` or inside your debug
+   page only (never create another worker's file), and say so in your report.
+10. The brief's own draft copy wins over the banned-word list (e.g. "the best software is not the
+   software with the most buttons" stays). The list applies to copy YOU write.
 
 ## Shared UI classes (defined in `src/styles/ui.css` by the foundation task; everyone may USE them)
 - `.section` vertical padding of a page section (`padding-block: var(--section-gap)`); add `.section--tight` for half.
@@ -70,6 +79,7 @@ its container width, with its own scroll-triggered draw-in.
 
 ## How each worker verifies (required before reporting)
 - Make a preview page `src/pages/debug/v2-<task>.astro` that renders your component(s) inside `Base`.
-- Start YOUR dev server on YOUR port: `cd site && npx astro dev --port <port> > /dev/null 2>&1 &` (run in background), then screenshot with Playwright (already installed: `require('playwright')`, `chromium.launch()`), at 1440x900 and 390x844, full page, saved to `site/tests/artifacts/v2/<task>-<w>.png`. LOOK at the screenshots (Read tool) and fix what looks wrong: overlap, overflow, cramped text, tiny type, invisible elements. Also check 320px width for horizontal scroll. Kill your dev server when done.
+- Start a dev server: `cd site && npx astro dev --port 4321 > /dev/null 2>&1 &` (run in background), then screenshot with Playwright (already installed: `require('playwright')`, `chromium.launch()`), at 1440x900 and 390x844, full page, saved to `site/tests/artifacts/v2/<task>-<w>.png`. LOOK at the screenshots (Read tool) and fix what looks wrong: overlap, overflow, cramped text, tiny type, invisible elements. Also check 320px width for horizontal scroll. Kill your dev server when done.
 - Run `cd site && node scripts/lint-source.mjs` and fix violations in your files.
+- Do not run `npm run test:e2e` (old specs are obsolete). `npm run build` is allowed but old pages may fail it; your own pages must compile in dev.
 - Final report (short): files created/changed, what you verified, anything unfinished or uncertain. Be honest; unverified items must be listed as unverified.
