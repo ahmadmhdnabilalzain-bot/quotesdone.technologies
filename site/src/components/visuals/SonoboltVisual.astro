@@ -1,0 +1,164 @@
+---
+/**
+ * Sonobolt visual: an audio timeline. Six track blocks, each a waveform, sit in staggered lanes.
+ * Each one drops at its own join into a single continuous mix on one baseline, with a crossfade
+ * band at every join. One playhead, the only accent.
+ *
+ * Static SVG: the waveforms come from a seeded generator, so the build is deterministic and the
+ * drawing is complete with JS off. Motion lives in the <script> below (bars grow left to right,
+ * the playhead travels once). No text inside the SVG: it is decorative and aria-hidden.
+ */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const rand = mulberry32(2611);
+const r1 = (n: number): number => Math.round(n * 10) / 10;
+
+const MIX_BASE = 600;
+const MIX_TOP = 552;
+
+/*
+ * Lanes run top to bottom. Each lane's connector leaves its block's right end, runs right and
+ * drops at its join. Joins decrease as lanes go down, so no drop crosses another lane's connector.
+ */
+const lanes = [
+  { y: 112, x0: 40, len: 320, join: 1120 },
+  { y: 178, x0: 150, len: 240, join: 1000 },
+  { y: 244, x0: 60, len: 360, join: 880 },
+  { y: 310, x0: 210, len: 220, join: 760 },
+  { y: 376, x0: 110, len: 300, join: 640 },
+  { y: 442, x0: 250, len: 200, join: 520 },
+];
+
+interface Bar { x: number; y1: number; y2: number }
+
+function waveform(x0: number, x1: number, centre: number, step: number, maxH: number): Bar[] {
+  const bars: Bar[] = [];
+  const phase = rand() * 6;
+  for (let x = x0; x <= x1; x += step) {
+    const env = 0.45 + 0.55 * Math.abs(Math.sin(x * 0.021 + phase));
+    const h = 4 + maxH * env * (0.35 + 0.65 * rand());
+    bars.push({ x: r1(x), y1: r1(centre - h / 2), y2: r1(centre + h / 2) });
+  }
+  return bars;
+}
+
+const trackBars = lanes.map((lane) => waveform(lane.x0 + 6, lane.x0 + lane.len - 6, lane.y, 5, 36));
+const mixBars = waveform(40, 1160, MIX_BASE, 4, 60);
+
+const ruler = Array.from({ length: 57 }, (_, i) => {
+  const x = 40 + i * 20;
+  return { x, len: (x - 40) % 100 === 0 ? 8 : 4 };
+});
+---
+
+<figure class="pvis pvis--sonobolt">
+  <svg viewBox="0 0 1200 720" aria-hidden="true" focusable="false" data-visual="sonobolt">
+    <!-- Ruler -->
+    <line class="c-rule sb-frame" x1="40" y1="80" x2="1160" y2="80" />
+    {ruler.map((t) => <line class="c-rule sb-frame" x1={t.x} y1="80" x2={t.x} y2={80 + t.len} />)}
+
+    <!-- Track blocks: each is a waveform in its own frame, staggered along the lanes -->
+    {lanes.map((lane, i) => (
+      <g>
+        <rect class="c-rule sb-frame" x={lane.x0} y={lane.y - 24} width={lane.len} height="48" />
+        {trackBars[i].map((b) => (
+          <line class="sb-bar c-muted" x1={b.x} y1={b.y1} x2={b.x} y2={b.y2} />
+        ))}
+      </g>
+    ))}
+
+    <!-- Connectors: out of each block, along the lane, down into the mix at its join -->
+    {lanes.map((lane) => (
+      <path class="c-muted sb-draw" d={`M${lane.x0 + lane.len} ${lane.y} H${lane.join} V${MIX_TOP}`} />
+    ))}
+
+    <!-- Mix baseline and crossfade bands at each join -->
+    <line class="c-rule sb-frame" x1="40" y1={MIX_BASE} x2="1160" y2={MIX_BASE} />
+    {lanes.map((lane) => (
+      <rect class="c-rule sb-frame sb-xf" x={lane.join - 14} y={MIX_TOP} width="28" height="96" />
+    ))}
+
+    <!-- The continuous mix, left to right -->
+    {mixBars.map((b) => (
+      <line class="sb-bar c-fg" x1={b.x} y1={b.y1} x2={b.x} y2={b.y2} />
+    ))}
+
+    <!-- Playhead: the single accent. Final position is x = 700; the script travels it there once. -->
+    <g class="sb-head">
+      <line class="c-signal" x1="700" y1="64" x2="700" y2="684" />
+      <circle class="f-signal" cx="700" cy="64" r="4" />
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .pvis {
+    margin: 0;
+    position: relative;
+    color: var(--fg);
+  }
+  .pvis svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+    --sw: 2;
+    --sw-bar: 2.2;
+  }
+  /* Phones: the figure is about 0.3 times its drawn size, so strokes are heavier in viewBox units. */
+  @media (max-width: 47.99rem) {
+    .pvis svg { --sw: 3.4; --sw-bar: 3.6; }
+  }
+  .c-fg { stroke: var(--fg); }
+  .c-muted { stroke: var(--fg-muted); }
+  .c-rule { stroke: var(--rule-strong); }
+  .c-signal { stroke: var(--signal); }
+  .f-signal { fill: var(--signal); }
+  .sb-frame { fill: none; stroke-width: var(--sw); }
+  .sb-xf { stroke-dasharray: 3 4; }
+  .sb-bar { fill: none; stroke-width: var(--sw-bar); stroke-linecap: butt; }
+  .sb-draw { fill: none; stroke-width: var(--sw); }
+  .sb-head line { stroke-width: var(--sw); }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // With reduced motion or JS off, the finished drawing stays as rendered.
+  if (!reduced) {
+    document.querySelectorAll<SVGSVGElement>('[data-visual="sonobolt"]').forEach((svg) => {
+      const bars = svg.querySelectorAll<SVGLineElement>('.sb-bar');
+      const draws = svg.querySelectorAll<SVGPathElement>('.sb-draw');
+      const frames = svg.querySelectorAll<SVGElement>('.sb-frame');
+      const head = svg.querySelector<SVGGElement>('.sb-head');
+      if (!head) return;
+
+      gsap.set(draws, {
+        strokeDasharray: (_: number, el: SVGPathElement) => el.getTotalLength(),
+        strokeDashoffset: (_: number, el: SVGPathElement) => el.getTotalLength(),
+      });
+
+      const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 80%', once: true } });
+      tl.from(frames, { opacity: 0, duration: 0.6, ease: 'power1.out', stagger: 0.02 }, 0)
+        // Bars grow from the centre line, in DOM order (left to right within each lane and the mix).
+        .from(bars, { scaleY: 0, duration: 0.7, ease: 'power2.out', stagger: { amount: 1.4, from: 'start' } }, 0.2)
+        .to(draws, { strokeDashoffset: 0, duration: 0.9, ease: 'power1.inOut', stagger: 0.08 }, 0.6)
+        // Playhead travels across once, from the left edge to its resting position at x = 700.
+        .fromTo(head, { x: -640 }, { x: 0, duration: 2.2, ease: 'power1.inOut' }, 0.4);
+    });
+  }
+</script>

@@ -1,0 +1,179 @@
+---
+/**
+ * MubinFlow visual: drafting linework, because the product is in development. Three groups
+ * (People, Payroll, Operations) are joined by orthogonal connectors through two buses into one
+ * organised flow. Dashed construction frames, dimension lines, a centre axis and a registration
+ * mark frame it. Mostly dashed or unfilled, so it reads as "being drawn". It is not an app screen.
+ *
+ * Group labels are HTML over the SVG (readable at any width, not SVG text that would shrink on
+ * phones). Static SVG, complete with JS off; the script draws the solid connectors on.
+ */
+const FRAME_Y = 170;
+const FRAME_H = 380;
+const FRAMES = [
+  { x: 80, label: 'People' },
+  { x: 460, label: 'Payroll' },
+  { x: 840, label: 'Operations' },
+];
+const PEOPLE_Y = [240, 330, 420]; // node top edges
+const OPS_Y = [240, 330, 420];
+const CENTRE_Y = 356;
+// Labels are positioned over the SVG in its viewBox (0 100 1200 600): x 0..1200, y 100..700.
+const pct = (v: number, of: number): string => `${Math.round((v / of) * 10000) / 100}%`;
+const VIEW = { x: 0, y: 100, w: 1200, h: 600 };
+---
+
+<figure class="pvis pvis--mubinflow">
+  <svg viewBox="0 100 1200 600" aria-hidden="true" focusable="false" data-visual="mubinflow">
+    <!-- Dimension lines: across the top and down the left -->
+    <g class="mf-dim">
+      <line class="c-rule mf-draw" x1="80" y1="130" x2="1120" y2="130" />
+      {[80, 360, 460, 740, 840, 1120].map((x) => (
+        <g>
+          <line class="c-rule mf-ext" x1={x} y1="122" x2={x} y2="162" />
+          <line class="c-muted mf-draw" x1={x - 6} y1="136" x2={x + 6} y2="124" />
+        </g>
+      ))}
+      <line class="c-rule mf-draw" x1="52" y1={FRAME_Y} x2="52" y2={FRAME_Y + FRAME_H} />
+      <line class="c-muted mf-draw" x1="46" y1={FRAME_Y + 6} x2="58" y2={FRAME_Y - 6} />
+      <line class="c-muted mf-draw" x1="46" y1={FRAME_Y + FRAME_H + 6} x2="58" y2={FRAME_Y + FRAME_H - 6} />
+      <line class="c-rule mf-ext" x1="42" y1={FRAME_Y} x2="76" y2={FRAME_Y} />
+      <line class="c-rule mf-ext" x1="42" y1={FRAME_Y + FRAME_H} x2="76" y2={FRAME_Y + FRAME_H} />
+    </g>
+
+    <!-- Centre axis (construction line) -->
+    <line class="c-rule mf-axis" x1="40" y1={CENTRE_Y} x2="1160" y2={CENTRE_Y} />
+
+    <!-- Group frames: dashed construction boxes -->
+    {FRAMES.map((f) => (
+      <rect class="c-rule mf-frame" x={f.x} y={FRAME_Y} width="280" height={FRAME_H} />
+    ))}
+
+    <!-- People nodes -->
+    {PEOPLE_Y.map((y) => (
+      <g class="mf-node">
+        <rect class="c-muted" x="120" y={y} width="200" height="52" />
+        <line class="c-rule" x1="140" y1={y + 20} x2="220" y2={y + 20} />
+        <line class="c-rule" x1="140" y1={y + 34} x2="260" y2={y + 34} />
+      </g>
+    ))}
+
+    <!-- Payroll hub: the one solid node, where the flow is organised -->
+    <g class="mf-node">
+      <rect class="c-fg" x="500" y={CENTRE_Y - 56} width="200" height="112" />
+      <line class="c-muted" x1="520" y1={CENTRE_Y - 22} x2="680" y2={CENTRE_Y - 22} />
+      <line class="c-rule" x1="520" y1={CENTRE_Y} x2="640" y2={CENTRE_Y} />
+      <line class="c-rule" x1="520" y1={CENTRE_Y + 22} x2="664" y2={CENTRE_Y + 22} />
+    </g>
+
+    <!-- Operations nodes -->
+    {OPS_Y.map((y) => (
+      <g class="mf-node">
+        <rect class="c-muted" x="880" y={y} width="200" height="52" />
+        <line class="c-rule" x1="900" y1={y + 20} x2="980" y2={y + 20} />
+        <line class="c-rule" x1="900" y1={y + 34} x2="1020" y2={y + 34} />
+      </g>
+    ))}
+
+    <!-- Orthogonal connectors: People -> bus -> Payroll -> bus -> Operations -->
+    {PEOPLE_Y.map((y) => (
+      <path class="c-muted mf-draw" d={`M320 ${y + 26} H400`} />
+    ))}
+    <path class="c-muted mf-draw" d={`M400 ${PEOPLE_Y[0] + 26} V${PEOPLE_Y[2] + 26}`} />
+    <path class="c-muted mf-draw" d={`M400 ${CENTRE_Y} H500`} />
+    <path class="c-muted mf-draw" d={`M700 ${CENTRE_Y} H800`} />
+    <path class="c-muted mf-draw" d={`M800 ${OPS_Y[0] + 26} V${OPS_Y[2] + 26}`} />
+    {OPS_Y.map((y) => (
+      <path class="c-muted mf-draw" d={`M800 ${y + 26} H880`} />
+    ))}
+
+    <!-- Junction marker: the one accent -->
+    <circle class="f-signal" cx="800" cy={CENTRE_Y} r="4.5" />
+
+    <!-- Registration mark -->
+    <g class="c-muted mf-reg">
+      <circle cx="1150" cy="664" r="10" />
+      <line x1="1134" y1="664" x2="1166" y2="664" />
+      <line x1="1150" y1="648" x2="1150" y2="680" />
+    </g>
+  </svg>
+  <div class="pvis__labels" aria-hidden="true">
+    {FRAMES.map((f) => (
+      <span class="mf-label" style={`inset-inline-start:${pct(f.x + 14 - VIEW.x, VIEW.w)};inset-block-start:${pct(FRAME_Y + 12 - VIEW.y, VIEW.h)}`}>{f.label}</span>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .pvis {
+    margin: 0;
+    position: relative;
+    color: var(--fg);
+  }
+  .pvis svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+    --sw: 2;
+  }
+  @media (max-width: 47.99rem) {
+    .pvis svg { --sw: 3.4; }
+  }
+  .c-fg { stroke: var(--fg); }
+  .c-muted { stroke: var(--fg-muted); }
+  .c-rule { stroke: var(--rule-strong); }
+  .c-fg, .c-muted, .c-rule { fill: none; stroke-width: var(--sw); }
+  .f-signal { fill: var(--signal); }
+
+  /* Construction language: dashed frames, dashed nodes, a dashed axis and extension lines. */
+  .mf-frame, .mf-ext { stroke-dasharray: 6 6; }
+  .mf-axis { stroke-dasharray: 2 10; stroke-width: calc(var(--sw) * 0.7); }
+  .mf-node rect.c-muted { stroke-dasharray: 5 5; }
+  .mf-dim line { stroke-width: calc(var(--sw) * 0.8); }
+  .mf-reg { stroke-width: calc(var(--sw) * 0.8); }
+
+  .pvis__labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .mf-label {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    line-height: var(--leading-xs);
+    color: var(--fg-muted);
+    letter-spacing: var(--track-mono);
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduced) {
+    document.querySelectorAll<SVGSVGElement>('[data-visual="mubinflow"]').forEach((svg) => {
+      const draws = svg.querySelectorAll<SVGGeometryElement>('.mf-draw');
+      const frames = svg.querySelectorAll<SVGElement>('.mf-frame, .mf-ext, .mf-axis');
+      const nodes = svg.querySelectorAll<SVGGElement>('.mf-node');
+      const labels = svg.querySelectorAll<HTMLElement>('.mf-label');
+
+      gsap.set(draws, {
+        strokeDasharray: (_: number, el: SVGGeometryElement) => el.getTotalLength(),
+        strokeDashoffset: (_: number, el: SVGGeometryElement) => el.getTotalLength(),
+      });
+      gsap.set(nodes, { opacity: 0 });
+
+      const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 80%', once: true } });
+      tl.from(frames, { opacity: 0, duration: 0.6, ease: 'power1.out', stagger: 0.05 }, 0)
+        .to(draws, { strokeDashoffset: 0, duration: 0.8, ease: 'power1.inOut', stagger: 0.05 }, 0.3)
+        .to(nodes, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.14 }, 1.1)
+        .from(labels, { opacity: 0, duration: 0.5, stagger: 0.1 }, 0.6);
+    });
+  }
+</script>

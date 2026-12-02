@@ -1,0 +1,40 @@
+[
+  {
+    "slug": "sonobolt",
+    "name": "Sonobolt",
+    "category": "Music technology",
+    "status": "live",
+    "statusLabel": "Live product",
+    "headline": "Your music. One continuous set.",
+    "shortDescription": "Sonobolt turns your own tracks into a continuous DJ mix, ready to play from the first bar to the last.",
+    "corporatePath": "/products/sonobolt",
+    "externalUrl": "https://sonobolt.com",
+    "primaryActionLabel": "Explore Sonobolt",
+    "primaryActionHref": "https://sonobolt.com"
+  },
+  {
+    "slug": "quotesdone",
+    "name": "QuotesDone",
+    "category": "Smart procurement",
+    "status": "live",
+    "statusLabel": "Live product",
+    "headline": "Better quotes. Less chasing.",
+    "shortDescription": "QuotesDone helps customers describe a job once, receive anonymous quotations from licence-checked UAE suppliers and compare their options before revealing the supplier they choose.",
+    "corporatePath": "/products/quotesdone",
+    "externalUrl": "https://quotesdone.com",
+    "primaryActionLabel": "Explore QuotesDone",
+    "primaryActionHref": "https://quotesdone.com"
+  },
+  {
+    "slug": "mubinflow",
+    "name": "MubinFlow",
+    "category": "HR, payroll and operations",
+    "status": "in-development",
+    "statusLabel": "In development",
+    "headline": "Bring people and operations into better focus.",
+    "shortDescription": "MubinFlow is being developed for UAE businesses that want a more connected way to manage people, payroll and the work around them, with clearer workflows and more explainable decisions.",
+    "corporatePath": "/products/mubinflow",
+    "primaryActionLabel": "Discover MubinFlow",
+    "primaryActionHref": "/products/mubinflow"
+  }
+]

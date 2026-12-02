@@ -1,0 +1,173 @@
+---
+/**
+ * QuotesDone visual: request -> anonymous quotations -> comparison -> one supplier revealed.
+ *
+ * Four equal columns of 300 units. The step labels are HTML (figcaption), not SVG text: SVG text
+ * would scale below a legible size on phones. Each column centre matches a stage centre, so the
+ * labels line up with the drawing at every width. Static SVG, complete with JS off; the script
+ * (below) draws the lines, fades the plates in sequence and opens the chosen one last.
+ */
+const ROW_CENTRES = [190, 266, 342, 418, 494];
+const CHOSEN = 2;
+const PLATE = { x: 350, w: 200, h: 56 };
+const COMPARE = { x: 650 };
+const OPEN = { x: 950, y: 262, w: 200, h: 160 };
+const DOC = { x: 60, y: 182, w: 180, h: 320 };
+const DOC_LINES = [
+  { y: 262, w: 132 },
+  { y: 288, w: 148 },
+  { y: 314, w: 120 },
+  { y: 340, w: 146 },
+  { y: 366, w: 110 },
+  { y: 392, w: 64 },
+];
+// Widths of the faint value lines inside each comparison row (shapes only, no figures).
+const ROW_LINES = [
+  { a: 120, b: 70 },
+  { a: 96, b: 104 },
+  { a: 140, b: 60 },
+  { a: 84, b: 90 },
+  { a: 110, b: 76 },
+];
+---
+
+<figure class="pvis pvis--qd">
+  <svg viewBox="0 160 1200 360" aria-hidden="true" focusable="false" data-visual="quotesdone">
+    <!-- 1. Request: a job brief -->
+    <g class="qd-stage">
+      <path class="c-fg qd-draw" d={`M${DOC.x} ${DOC.y} H${DOC.x + 120} L${DOC.x + DOC.w} ${DOC.y + 60} V${DOC.y + DOC.h} H${DOC.x} Z`} />
+      <path class="c-muted qd-draw" d={`M${DOC.x + 120} ${DOC.y} V${DOC.y + 60} H${DOC.x + DOC.w}`} />
+      <rect class="f-fg qd-item" x="84" y="216" width="100" height="10" />
+      {DOC_LINES.map((l) => (
+        <line class="c-muted qd-draw" x1="84" y1={l.y} x2={84 + l.w} y2={l.y} />
+      ))}
+      <rect class="c-fg qd-item" x="84" y="430" width="14" height="14" />
+      <line class="c-muted qd-draw" x1="110" y1="437" x2="180" y2="437" />
+      <rect class="c-fg qd-item" x="84" y="460" width="14" height="14" />
+      <line class="c-muted qd-draw" x1="110" y1="467" x2="160" y2="467" />
+    </g>
+
+    <!-- 2. Anonymous quotations: sealed plates, fanned from the brief -->
+    {ROW_CENTRES.map((cy) => (
+      <line class="c-rule qd-draw" x1={DOC.x + DOC.w} y1="342" x2={PLATE.x} y2={cy} />
+    ))}
+    {ROW_CENTRES.map((cy) => (
+      <g class="qd-plate">
+        <rect class="c-fg" x={PLATE.x} y={cy - PLATE.h / 2} width={PLATE.w} height={PLATE.h} />
+        <rect class="f-fg" x={PLATE.x + 22} y={cy - 7} width="96" height="14" />
+        <line class="c-muted" x1={PLATE.x + 22} y1={cy + 18} x2={PLATE.x + 82} y2={cy + 18} />
+        <circle class="c-muted" cx={PLATE.x + PLATE.w - 24} cy={cy} r="5" />
+      </g>
+    ))}
+
+    <!-- 3. Compare: the same rows aligned into one column -->
+    {ROW_CENTRES.map((cy, i) => (
+      <line class="c-rule qd-draw" x1={PLATE.x + PLATE.w} y1={cy} x2={COMPARE.x} y2={cy} />
+    ))}
+    {ROW_CENTRES.map((cy, i) => (
+      <g class="qd-row">
+        <rect class="c-rule" x={COMPARE.x} y={cy - PLATE.h / 2} width={PLATE.w} height={PLATE.h} />
+        <line class="c-muted" x1={COMPARE.x + 22} y1={cy - 6} x2={COMPARE.x + 22 + ROW_LINES[i].a} y2={cy - 6} />
+        <line class="c-rule" x1={COMPARE.x + 22} y1={cy + 12} x2={COMPARE.x + 22 + ROW_LINES[i].b} y2={cy + 12} />
+      </g>
+    ))}
+
+    <!-- 4. Reveal: the chosen plate opens last -->
+    <line class="c-muted qd-draw qd-reveal-link" x1={COMPARE.x + PLATE.w} y1={ROW_CENTRES[CHOSEN]} x2={OPEN.x} y2={ROW_CENTRES[CHOSEN]} />
+    <g class="qd-open">
+      <rect class="c-signal" x={OPEN.x} y={OPEN.y} width={OPEN.w} height={OPEN.h} />
+      <rect class="c-fg" x={OPEN.x + 22} y={OPEN.y + 24} width="156" height="24" fill="none" />
+      <line class="c-muted" x1={OPEN.x + 22} y1={OPEN.y + 74} x2={OPEN.x + 178} y2={OPEN.y + 74} />
+      <line class="c-muted" x1={OPEN.x + 22} y1={OPEN.y + 96} x2={OPEN.x + 140} y2={OPEN.y + 96} />
+      <line class="c-muted" x1={OPEN.x + 22} y1={OPEN.y + 118} x2={OPEN.x + 166} y2={OPEN.y + 118} />
+    </g>
+  </svg>
+  <figcaption class="pvis__steps">
+    <ol>
+      <li>Request</li>
+      <li>Anonymous quotes</li>
+      <li>Compare</li>
+      <li>Reveal</li>
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .pvis {
+    margin: 0;
+    position: relative;
+    color: var(--fg);
+  }
+  .pvis svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+    --sw: 2;
+  }
+  @media (max-width: 47.99rem) {
+    .pvis svg { --sw: 3.4; }
+  }
+  .c-fg { stroke: var(--fg); }
+  .c-muted { stroke: var(--fg-muted); }
+  .c-rule { stroke: var(--rule-strong); }
+  .c-signal { stroke: var(--signal); }
+  .f-fg { fill: var(--fg); }
+  .c-fg, .c-muted, .c-rule, .c-signal {
+    fill: none;
+    stroke-width: var(--sw);
+  }
+  .f-fg { stroke: none; }
+  .qd-open rect.c-signal { stroke-width: calc(var(--sw) * 1.4); }
+
+  .pvis__steps ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pvis__steps li {
+    text-align: center;
+    padding-inline: var(--s-half);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    line-height: var(--leading-xs);
+    color: var(--fg-muted);
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduced) {
+    document.querySelectorAll<SVGSVGElement>('[data-visual="quotesdone"]').forEach((svg) => {
+      const draws = svg.querySelectorAll<SVGGeometryElement>('.qd-draw');
+      const items = svg.querySelectorAll<SVGElement>('.qd-item');
+      const plates = svg.querySelectorAll<SVGGElement>('.qd-plate');
+      const rows = svg.querySelectorAll<SVGGElement>('.qd-row');
+      const open = svg.querySelector<SVGGElement>('.qd-open');
+
+      gsap.set(draws, {
+        strokeDasharray: (_: number, el: SVGGeometryElement) => el.getTotalLength(),
+        strokeDashoffset: (_: number, el: SVGGeometryElement) => el.getTotalLength(),
+      });
+      gsap.set(plates, { opacity: 0 });
+      gsap.set(rows, { opacity: 0 });
+      gsap.set(items, { opacity: 0 });
+
+      const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 80%', once: true } });
+      tl.to(draws, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut', stagger: 0.06 }, 0)
+        .to(items, { opacity: 1, duration: 0.4, stagger: 0.08 }, 0.3)
+        .to(plates, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.16 }, 1.0)
+        .to(rows, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.12 }, 2.1)
+        // The chosen plate opens last: its frame settles into place once the comparison has formed.
+        .fromTo(open, { opacity: 0, scale: 0.96, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' }, 3.2);
+    });
+  }
+</script>
