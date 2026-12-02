@@ -41,16 +41,24 @@ export function buildPosterSvg(options: PosterOptions): { viewBox: string; body:
     })
     .join('');
 
-  // Dots: the lattice that stays behind (every second one) and a sample of the moving particles on
-  // their paths. Roughly 450 small dots, enough to read as a structure, not a starfield.
+  // Grid: the same segments the scene draws, at the same quiet alpha.
+  const grid: string[] = [];
+  for (let i = 0; i < layout.gridLines.length; i += 6) {
+    const a = point(view, width, height, [layout.gridLines[i]!, layout.gridLines[i + 1]!, layout.gridLines[i + 2]!]);
+    const b = point(view, width, height, [layout.gridLines[i + 3]!, layout.gridLines[i + 4]!, layout.gridLines[i + 5]!]);
+    grid.push(`M${fmt(a[0])} ${fmt(a[1])}L${fmt(b[0])} ${fmt(b[1])}`);
+  }
+
+  // Dots: the lattice that stays behind (about one in three of its particles) and a ribbon of the
+  // moving particles along each path (about one in seven). The poster shows the final state.
   const dots: string[] = [];
   for (let i = 0; i < layout.count; i++) {
     const stays = layout.stay[i] === 1;
-    if (stays ? i % 2 !== 0 : i % 9 !== 0) continue;
+    if (stays ? i % 3 !== 0 : i % 7 !== 0) continue;
     const at = stays
       ? point(view, width, height, [layout.lattice[3 * i]!, 0, layout.lattice[3 * i + 2]!])
       : point(view, width, height, [layout.path[3 * i]!, layout.path[3 * i + 1]!, layout.path[3 * i + 2]!]);
-    dots.push(`<circle cx="${fmt(at[0])}" cy="${fmt(at[1])}" r="1.5" opacity="${stays ? 0.3 : 0.62}"/>`);
+    dots.push(`<circle cx="${fmt(at[0])}" cy="${fmt(at[1])}" r="1.6" opacity="${stays ? 0.6 : 0.8}"/>`);
   }
 
   const ends = layout.endpoints
@@ -63,7 +71,8 @@ export function buildPosterSvg(options: PosterOptions): { viewBox: string; body:
   return {
     viewBox: `0 0 ${width} ${height}`,
     body:
-      `<g fill="none" stroke="${ALLOY}" stroke-opacity="0.32" stroke-width="1.2" stroke-linecap="round">${paths}</g>` +
+      `<g fill="none" stroke="${ALLOY}" stroke-opacity="0.12" stroke-width="1">${`<path d="${grid.join('')}"/>`}</g>` +
+      `<g fill="none" stroke="${ALLOY}" stroke-opacity="0.42" stroke-width="1.2" stroke-linecap="round">${paths}</g>` +
       `<g fill="${ALLOY}">${dots.join('')}</g>` +
       `<g fill="${RHODAMINE}">${ends}</g>`,
   };

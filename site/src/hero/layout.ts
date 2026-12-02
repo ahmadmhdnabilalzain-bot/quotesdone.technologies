@@ -3,8 +3,9 @@
  * SVG poster), in unit tests and on the main thread (the DOM product labels). The WebGL scene
  * (scene.ts) consumes the same numbers, so the poster, the labels and the canvas always agree.
  *
- * World units: the lattice plate lies on y = 0, centred on the origin, with its far edge at
- * z = -PLATE.halfDepth. The camera looks down onto it at CAMERA.elevation.
+ * World units. The lattice plate lies on y = 0, centred on the origin, turned by PLATE_YAW so its
+ * far edge recedes diagonally: the three path starts then sit at different depths and read as
+ * top, middle and bottom on screen.
  */
 
 export type Vec3 = readonly [number, number, number];
@@ -12,52 +13,67 @@ export type Vec3 = readonly [number, number, number];
 export type Cubic = readonly [Vec3, Vec3, Vec3, Vec3];
 export type HeroFrame = 'wide' | 'tall';
 
-/** Lattice plate (the central structure): half sizes in world units. */
-export const PLATE = { halfWidth: 2.2, halfDepth: 1.35 } as const;
+/** Lattice plate (the central structure): half sizes in plate units, before the yaw. */
+export const PLATE = { halfWidth: 2.4, halfDepth: 1.8 } as const;
+export const PLATE_YAW = -0.5;
+/** A precise grid: 28 x 16 nodes, each with a few particles stacked on it. */
+export const LATTICE = { cols: 28, rows: 16 } as const;
 /** Loose scatter volume the particles start in (half sizes). */
-export const SCATTER_EXTENT: Vec3 = [3.2, 1.8, 2.0];
+export const SCATTER_EXTENT: Vec3 = [3.0, 1.9, 2.0];
 /** Share of particles that stay on the lattice: the calm structure left behind at the end. */
 export const STAY_FRACTION = 0.2;
+/** Half-width of the ribbon each path is drawn as (world units). */
+export const RIBBON_HALF_WIDTH = 0.09;
+/** Short, disconnected line fragments that float in the scatter at the start. */
+export const FRAGMENT_COUNT = 48;
 export const CAMERA = { fovYDeg: 30, distance: 18, elevation: 0.42 } as const;
 export const PATH_SAMPLES = 96;
 export const PATH_COUNT = 3;
 
 /**
- * The three path end points, index 0 = upper, 1 = middle, 2 = lower (screen order). Index also
- * selects the product: 0 Sonobolt, 1 QuotesDone, 2 MubinFlow. The starts (on the plate's far edge)
- * are ordered the same way, so the paths fan out without crossing.
+ * The three path end points, index 0 = upper, 1 = middle, 2 = lower (screen order). The index also
+ * selects the product: 0 Sonobolt, 1 QuotesDone, 2 MubinFlow.
  */
 const ENDPOINTS: readonly [Vec3, Vec3, Vec3] = [
-  [3.9, 1.3, -1.25],
-  [4.3, 0, 0],
-  [3.9, -1.3, 1.25],
+  [3.5, 2.6, -1.2],
+  [3.7, 0, 0],
+  [3.5, -2.6, 1.2],
 ];
-const PATH_START_X: readonly [number, number, number] = [-0.6, 0.45, 1.3];
+/** Path starts on the plate's far edge, along local x (ordered so upper, middle, lower do not cross). */
+const START_LOCAL_X: readonly [number, number, number] = [-1.8, 0, 1.8];
 
 export interface HeroLayoutOptions {
   /** Seed for the PRNG. The same seed and count always give the same layout. */
   seed?: number;
-  /** Requested particle count; the lattice rounds it to cols x rows. */
+  /** Particle count (the lattice itself is always LATTICE.cols x LATTICE.rows). */
   count?: number;
 }
 
 export interface HeroLayout {
-  /** Actual particle count (cols x rows). */
+  /** Particle count. */
   readonly count: number;
   readonly cols: number;
   readonly rows: number;
+  /** Lattice nodes, row-major, flat xyz (cols * rows nodes). */
+  readonly nodes: Float32Array;
+  /** Grid line segments (pairs of xyz points) along rows and columns. */
+  readonly gridLines: Float32Array;
+  /** Stage-one fragments: pairs of xyz points, disconnected, in the scatter volume. */
+  readonly fragments: Float32Array;
   /** Per particle, flat xyz arrays of length 3 * count. */
   readonly scatter: Float32Array;
   readonly lattice: Float32Array;
-  /** Final resting position on the particle's path. */
+  /** Final resting position on the particle's path (curve point plus ribbon offset). */
   readonly path: Float32Array;
+  /** Ribbon offset from the curve, per particle (zero for stayers). */
+  readonly offset: Float32Array;
   /** 0..2: which path the particle flows onto. */
   readonly pathIndex: Uint8Array;
   /** 0..1: position along that path. */
   readonly pathT: Float32Array;
   /** 0..1: stagger, so the reorganisation sweeps across the field. */
   readonly delay: Float32Array;
-  /** 0..1: per-particle random for drift. */
+  /** 0..1: per-particle random for drift and flow speed. */
   readonly seed: Float32Array;
   /** 1 = stays on the lattice; 0 = flows onto a path. */
   readonly stay: Uint8Array;
@@ -79,11 +95,11 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-/** Lattice grid for a requested count: columns:rows matches the plate's own proportion. */
-export function latticeGrid(count: number): { cols: number; rows: number } {
-  const cols = Math.max(2, Math.round(Math.sqrt(count * (PLATE.halfWidth / PLATE.halfDepth))));
-  const rows = Math.max(2, Math.round(count / cols));
-  return { cols, rows };
+/** Rotation about y (the plate yaw), applied to a plate-local (x, z). */
+function yaw(x: number, z: number): [number, number] {
+  const s = Math.sin(PLATE_YAW);
+  const c = Math.cos(PLATE_YAW);
+  return [x * c + z * s, -x * s + z * c];
 }
 
 export function bezier(curve: Cubic, t: number): Vec3 {
@@ -100,47 +116,63 @@ export function bezier(curve: Cubic, t: number): Vec3 {
   ];
 }
 
-/** Path k leaves the plate's far edge and sweeps out to endpoint k. */
+/** Path k leaves the plate's far edge and sweeps out to endpoint k (world space). */
 export function pathCurve(k: number): Cubic {
-  const start: Vec3 = [PATH_START_X[k] ?? 0, 0, -PLATE.halfDepth];
+  const [sx, sz] = yaw(START_LOCAL_X[k] ?? 0, -PLATE.halfDepth);
+  const start: Vec3 = [sx, 0, sz];
   const end = ENDPOINTS[k] ?? ENDPOINTS[1];
   return [
     start,
-    [start[0] + 1.0, 0.1, start[2] - 0.8],
-    [end[0] - 1.5, end[1] * 0.8, end[2] - 0.3],
+    [start[0] + 1.0, 0.15, start[2] - 0.7],
+    [end[0] - 1.5, end[1] * 0.7, end[2] - 0.3],
     end,
   ];
 }
 
 export function buildHeroLayout(options: HeroLayoutOptions = {}): HeroLayout {
   const seed = options.seed ?? 1;
-  const { cols, rows } = latticeGrid(options.count ?? 2600);
-  const n = cols * rows;
+  const n = Math.max(1, Math.round(options.count ?? 2600));
+  const { cols, rows } = LATTICE;
+  const m = cols * rows;
   const rand = mulberry32(seed);
 
-  // Lattice nodes, row-major, exactly on the plate (y = 0).
-  const nodes = new Float32Array(n * 3);
+  // Lattice nodes: a precise grid on the plate, turned by the yaw.
+  const nodes = new Float32Array(m * 3);
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const i = r * cols + c;
-      nodes[3 * i] = (c / (cols - 1) - 0.5) * 2 * PLATE.halfWidth;
+      const [x, z] = yaw((c / (cols - 1) - 0.5) * 2 * PLATE.halfWidth, (r / (rows - 1) - 0.5) * 2 * PLATE.halfDepth);
+      nodes[3 * i] = x;
       nodes[3 * i + 1] = 0;
-      nodes[3 * i + 2] = (r / (rows - 1) - 0.5) * 2 * PLATE.halfDepth;
+      nodes[3 * i + 2] = z;
     }
   }
+  const gridLines = gridSegments(nodes, cols, rows);
 
-  // Scatter: uniform in a loose volume.
+  // Scatter: uniform in a loose volume. Fragments: short segments at random angles.
   const scatter = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     scatter[3 * i] = (rand() * 2 - 1) * SCATTER_EXTENT[0];
     scatter[3 * i + 1] = (rand() * 2 - 1) * SCATTER_EXTENT[1];
     scatter[3 * i + 2] = (rand() * 2 - 1) * SCATTER_EXTENT[2];
   }
+  const fragments = new Float32Array(FRAGMENT_COUNT * 6);
+  for (let f = 0; f < FRAGMENT_COUNT; f++) {
+    const cx = (rand() * 2 - 1) * SCATTER_EXTENT[0] * 0.95;
+    const cy = (rand() * 2 - 1) * SCATTER_EXTENT[1] * 0.95;
+    const cz = (rand() * 2 - 1) * SCATTER_EXTENT[2] * 0.95;
+    const dx = rand() * 2 - 1;
+    const dy = rand() * 2 - 1;
+    const dz = rand() * 2 - 1;
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const half = (0.1 + rand() * 0.16) / len;
+    fragments.set([cx - dx * half, cy - dy * half, cz - dz * half, cx + dx * half, cy + dy * half, cz + dz * half], f * 6);
+  }
 
-  // Assignment. Particles are ordered by where they start (scatter x); lattice nodes by position
-  // (x, then z). The i-th particle takes the i-th node, so the transit reads left to right.
+  // Assignment. Particles are ordered by their start (scatter x); lattice nodes by their position
+  // (x, then z). Each node takes a run of consecutive particles, so the transit reads left to right.
   const particlesByX = indexSort(n, (i) => scatter[3 * i]!);
-  const nodesByXZ = indexSort(n, (i) => nodes[3 * i]! * 1e4 + nodes[3 * i + 2]!);
+  const nodesByXZ = indexSort(m, (i) => nodes[3 * i]! * 1e4 + nodes[3 * i + 2]!);
 
   const lattice = new Float32Array(n * 3);
   const pathIndex = new Uint8Array(n);
@@ -148,6 +180,7 @@ export function buildHeroLayout(options: HeroLayoutOptions = {}): HeroLayout {
   const delay = new Float32Array(n);
   const seedArr = new Float32Array(n);
   const stay = new Uint8Array(n);
+  const offset = new Float32Array(n * 3);
   const path = new Float32Array(n * 3);
 
   const curves: [Cubic, Cubic, Cubic] = [pathCurve(0), pathCurve(1), pathCurve(2)];
@@ -155,31 +188,37 @@ export function buildHeroLayout(options: HeroLayoutOptions = {}): HeroLayout {
 
   for (let rank = 0; rank < n; rank++) {
     const p = particlesByX[rank]!;
-    const node = nodesByXZ[rank]!;
-    lattice[3 * p] = nodes[3 * node]!;
+    const node = nodesByXZ[Math.floor((rank * m) / n)]!;
+    // A tiny spread so stacked particles read as density, not as one dot.
+    lattice[3 * p] = nodes[3 * node]! + (rand() * 2 - 1) * 0.02;
     lattice[3 * p + 1] = 0;
-    lattice[3 * p + 2] = nodes[3 * node + 2]!;
-    // Thirds by lattice x: the left third flows to the upper path, and so on.
+    lattice[3 * p + 2] = nodes[3 * node + 2]! + (rand() * 2 - 1) * 0.02;
+    // Thirds by rank: the left third flows to the upper path, and so on.
     const k = Math.min(PATH_COUNT - 1, Math.floor((PATH_COUNT * rank) / n));
     pathIndex[p] = k;
     groups[k]!.push(p);
     stay[p] = rand() < STAY_FRACTION ? 1 : 0;
-    const across = (lattice[3 * p]! + PLATE.halfWidth) / (2 * PLATE.halfWidth);
-    delay[p] = Math.min(1, across * 0.6 + rand() * 0.4);
+    const across = (lattice[3 * p]! + PLATE.halfWidth * 1.4) / (2 * PLATE.halfWidth * 1.4);
+    delay[p] = Math.min(1, Math.max(0, across * 0.6 + rand() * 0.4));
     seedArr[p] = rand();
+    offset[3 * p] = (rand() * 2 - 1) * RIBBON_HALF_WIDTH;
+    offset[3 * p + 1] = (rand() * 2 - 1) * RIBBON_HALF_WIDTH;
+    offset[3 * p + 2] = (rand() * 2 - 1) * RIBBON_HALF_WIDTH;
   }
 
-  // Within each path, particles near the far edge take the early part of the path (they flow out
-  // first), so the paths fill from their start.
+  // Within each path, particles near the far edge take the early part of the path, so each path
+  // fills from its start.
   for (let k = 0; k < PATH_COUNT; k++) {
     const members = groups[k]!.slice().sort((a, b) => lattice[3 * a + 2]! - lattice[3 * b + 2]! || a - b);
     members.forEach((p, rank) => {
       const t = 0.04 + (0.96 * (rank + 0.5)) / members.length;
       pathT[p] = t;
       const at = bezier(curves[k]!, t);
-      path[3 * p] = at[0];
-      path[3 * p + 1] = at[1];
-      path[3 * p + 2] = at[2];
+      // Ribbon: the offset is zero for stayers and scales in at the path ends.
+      const o = stay[p] ? [0, 0, 0] : [offset[3 * p]!, offset[3 * p + 1]!, offset[3 * p + 2]!];
+      path[3 * p] = at[0] + o[0]!;
+      path[3 * p + 1] = at[1] + o[1]!;
+      path[3 * p + 2] = at[2] + o[2]!;
     });
   }
 
@@ -194,9 +233,13 @@ export function buildHeroLayout(options: HeroLayoutOptions = {}): HeroLayout {
     count: n,
     cols,
     rows,
+    nodes,
+    gridLines,
+    fragments,
     scatter,
     lattice,
     path,
+    offset,
     pathIndex,
     pathT,
     delay,
@@ -206,6 +249,17 @@ export function buildHeroLayout(options: HeroLayoutOptions = {}): HeroLayout {
     curves,
     polylines,
   };
+}
+
+/** Segments between neighbours along every row and column of the lattice. */
+function gridSegments(nodes: Float32Array, cols: number, rows: number): Float32Array {
+  const out: number[] = [];
+  const push = (a: number, b: number): void => {
+    out.push(nodes[3 * a]!, nodes[3 * a + 1]!, nodes[3 * a + 2]!, nodes[3 * b]!, nodes[3 * b + 1]!, nodes[3 * b + 2]!);
+  };
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols - 1; c++) push(r * cols + c, r * cols + c + 1);
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows - 1; r++) push(r * cols + c, (r + 1) * cols + c);
+  return Float32Array.from(out);
 }
 
 function indexSort(n: number, key: (i: number) => number): number[] {
@@ -218,7 +272,7 @@ function indexSort(n: number, key: (i: number) => number): number[] {
 
 /**
  * How the composition sits in a viewport. The camera distance and field of view are fixed; the
- * composition is scaled by the aspect ratio and shifted so its origin lands where the design wants
+ * composition is scaled by the aspect ratio and placed so its origin lands where the design wants
  * it: right of centre on wide screens (text on the left), upper part on tall screens (text below).
  */
 export interface HeroView {
@@ -244,11 +298,12 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 export function viewFor(aspect: number): HeroView {
   const a = Number.isFinite(aspect) && aspect > 0 ? aspect : 1.6;
   const frame: HeroFrame = a >= 1 ? 'wide' : 'tall';
-  const scale = Math.min(1.05, Math.max(0.32, a / 1.75));
   const k = smoothstep(0.9, 1.25, a);
-  // Tall: the composition sits in the upper part, left of centre, so the end labels stay on screen.
-  const originX = lerp(0.22, 0.66, k);
-  const originY = lerp(0.2, 0.52, k);
+  const scale = lerp(0.36, Math.min(1.05, a / 1.6), k);
+  // Wide: the composition spans roughly 48% to 91% of the width, with labels to its right.
+  // Tall (phones): the lattice sits left of centre in the upper part, the labels stack on the right.
+  const originX = lerp(0.29, 0.66, k);
+  const originY = lerp(0.25, 0.5, k);
   return {
     aspect: a,
     frame,
