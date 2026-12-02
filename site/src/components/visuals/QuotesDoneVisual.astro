@@ -161,7 +161,7 @@ const ROW_LINES = [
       gsap.set(rows, { opacity: 0 });
       gsap.set(items, { opacity: 0 });
 
-      const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 80%', once: true } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 85%', once: true } });
       tl.to(draws, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut', stagger: 0.06 }, 0)
         .to(items, { opacity: 1, duration: 0.4, stagger: 0.08 }, 0.3)
         .to(plates, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.16 }, 1.0)
