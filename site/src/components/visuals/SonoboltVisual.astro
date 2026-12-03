@@ -71,7 +71,7 @@ const ruler = Array.from({ length: 57 }, (_, i) => {
     {lanes.map((lane, i) => (
       <g>
         <rect class="c-rule sb-frame" x={lane.x0} y={lane.y - 22} width={lane.len} height="44" />
-        {laneBars[i].map((b) => (
+        {(laneBars[i] ?? []).map((b) => (
           <line class="sb-bar c-muted" x1={b.x} y1={b.y1} x2={b.x} y2={b.y2} />
         ))}
       </g>

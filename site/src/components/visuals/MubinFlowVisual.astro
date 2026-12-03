@@ -65,21 +65,21 @@ const top = (c: number): number => c - NODE_H / 2;
 
     <!-- Connectors: People -> bus -> Payroll -> bus -> Operations -> bus -> one output line -->
     {ROWS.map((c) => (
-      <path class="c-muted mf-draw" d={`M${FRAMES[0].x + NODE_OFFSET + NODE_W} ${c} H${BUS[0]}`} />
+      <path class="c-muted mf-draw" d={`M${FRAMES[0]!.x + NODE_OFFSET + NODE_W} ${c} H${BUS[0]}`} />
     ))}
     <path class="c-muted mf-draw" d={`M${BUS[0]} ${ROWS[0]} V${ROWS[3]}`} />
     {ROWS.map((c) => (
-      <path class="c-muted mf-draw" d={`M${BUS[0]} ${c} H${FRAMES[1].x + NODE_OFFSET}`} />
+      <path class="c-muted mf-draw" d={`M${BUS[0]} ${c} H${FRAMES[1]!.x + NODE_OFFSET}`} />
     ))}
     {ROWS.map((c) => (
-      <path class="c-muted mf-draw" d={`M${FRAMES[1].x + NODE_OFFSET + NODE_W} ${c} H${BUS[1]}`} />
+      <path class="c-muted mf-draw" d={`M${FRAMES[1]!.x + NODE_OFFSET + NODE_W} ${c} H${BUS[1]}`} />
     ))}
     <path class="c-muted mf-draw" d={`M${BUS[1]} ${ROWS[0]} V${ROWS[3]}`} />
     {ROWS.map((c) => (
-      <path class="c-muted mf-draw" d={`M${BUS[1]} ${c} H${FRAMES[2].x + NODE_OFFSET}`} />
+      <path class="c-muted mf-draw" d={`M${BUS[1]} ${c} H${FRAMES[2]!.x + NODE_OFFSET}`} />
     ))}
     {ROWS.map((c) => (
-      <path class="c-muted mf-draw" d={`M${FRAMES[2].x + NODE_OFFSET + NODE_W} ${c} H${BUS[2]}`} />
+      <path class="c-muted mf-draw" d={`M${FRAMES[2]!.x + NODE_OFFSET + NODE_W} ${c} H${BUS[2]}`} />
     ))}
     <path class="c-muted mf-draw" d={`M${BUS[2]} ${ROWS[0]} V${ROWS[3]}`} />
     <path class="c-fg mf-draw" d={`M${BUS[2]} ${OUTPUT_Y} H1166`} />
