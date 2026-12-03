@@ -60,6 +60,30 @@ Notes on the choices:
 - `src/pages/debug/v3-media.astro`: review page showing all six shots on Carbon and Alloy. It is
   `noindex` and not in the sitemap.
 
+## Reveal (optional, `reveal` prop)
+
+`<ProductShot ... reveal />` plays a one-time WebGL wipe of the screenshot when it nears the
+viewport: a left-to-right sweep with a slight diagonal and a small displacement at the edge,
+0.9 s, triggered by a GSAP ScrollTrigger (`top 85%`, once). It is hand-written GLSL (WebGL 1), with
+no design plugins and no three.js.
+
+- **Base image:** the `<picture>` is always there. No JS, reduced motion, or no WebGL keeps the
+  plain image, and the page never changes shape.
+- **Lazy:** `reveal/watch.ts` is the only code on the page's critical path (a few lines). It
+  marks each shot `data-reveal-pending` and loads `reveal/mount.ts` (GSAP, WebGL) only when a
+  shot is within 240 px of the viewport.
+- **No layout shift:** the canvas is absolutely positioned over the picture's box. It is removed
+  when the wipe ends, leaving the same pixels.
+- **Failure:** any error releases the pending state, so an image is never left hidden.
+- **Files:** `reveal/logic.ts` (pure decisions and wipe geometry, unit tested in
+  `tests/unit/product-reveal.test.ts`), `reveal/shader.ts` (GLSL), `reveal/mount.ts` (DOM, WebGL,
+  GSAP), `reveal/watch.ts` (observer).
+
+Checked in headless Chromium: the WebGL path plays and removes its canvas; the no-WebGL and
+reduced-motion paths show the plain picture with no canvas; the media box keeps the same height in
+all three. The wipe frames were checked in a standalone harness at progress 0, 0.25, 0.5, 0.75 and
+1 (empty, partial sweep, full image). Real GPU and iPhone Safari timing are not yet checked.
+
 ## Image sizes
 
 The PNG sources are large (about 12 MB in total, mostly the Sonobolt desktop captures). They are

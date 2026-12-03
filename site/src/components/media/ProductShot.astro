@@ -11,6 +11,8 @@
  *   Carbon or an Alloy surface without a theme switch.
  * - astro:assets <Picture>: AVIF and WebP, responsive widths, width and height set (no layout
  *   shift), lazy unless `eager`. The source is the real capture; nothing is drawn in the frame.
+ * - `reveal`: a one-time WebGL wipe of the image when it nears the viewport. The <Picture> is the
+ *   base: no JS, reduced motion or no WebGL all keep the plain image. See reveal/*.ts.
  */
 import { Picture } from 'astro:assets';
 import { getProductShot, type ProductKey, type ShotView } from '../../lib/product-media.ts';
@@ -20,10 +22,12 @@ interface Props {
   view: ShotView;
   /** Load now instead of lazily. Use for the one image above the fold on a page. */
   eager?: boolean;
+  /** Play the one-time shader wipe when the shot nears the viewport. Off by default. */
+  reveal?: boolean;
   class?: string;
 }
 
-const { product, view, eager = false, class: className } = Astro.props;
+const { product, view, eager = false, reveal = false, class: className } = Astro.props;
 const shot = getProductShot(product, view);
 const isPhone = shot.frame === 'phone';
 
@@ -32,7 +36,12 @@ const widths = isPhone ? [360, 540, 720] : [640, 960, 1280, 1600, 1920];
 const sizes = isPhone ? '(min-width: 48rem) 22rem, 72vw' : '(min-width: 80rem) 1200px, 92vw';
 ---
 
-<figure class:list={['shot', isPhone ? 'shot--phone' : 'shot--browser', className]} data-product={product} data-view={view}>
+<figure
+  class:list={['shot', isPhone ? 'shot--phone' : 'shot--browser', className]}
+  data-product={product}
+  data-view={view}
+  data-reveal={reveal ? '' : undefined}
+>
   {
     !isPhone && (
       <div class="shot__bar" aria-hidden="true">
@@ -57,6 +66,11 @@ const sizes = isPhone ? '(min-width: 48rem) 22rem, 72vw' : '(min-width: 80rem) 1
     />
   </div>
 </figure>
+
+<script>
+  import { watchShotReveals } from './reveal/watch.ts';
+  watchShotReveals();
+</script>
 
 <style>
   .shot {
@@ -100,6 +114,25 @@ const sizes = isPhone ? '(min-width: 48rem) 22rem, 72vw' : '(min-width: 80rem) 1
   .shot--phone .shot__media {
     border-radius: 34px;
     overflow: hidden;
+  }
+
+  /* Set by the watcher only while a reveal is armed: the picture waits, hidden, for its wipe. */
+  .shot[data-reveal-pending] .shot__media {
+    opacity: 0;
+  }
+
+  /* The reveal canvas covers the picture exactly, so nothing reflows when it appears or goes. */
+  .shot__media {
+    position: relative;
+  }
+
+  /* The canvas is created by the reveal at runtime, outside this component's scope: :global. */
+  :global(.shot__canvas) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
   }
 
   /* <Picture> renders its own img, outside this component's scope: reach it through the wrapper. */
