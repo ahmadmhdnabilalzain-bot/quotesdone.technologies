@@ -1,5 +1,6 @@
 /** Every route: status, one h1, no console errors, SEO tags, links, and no horizontal scroll. */
 import { expect, test } from '@playwright/test';
+import { SITE_ORIGIN } from '../../src/lib/site.ts';
 import { ROUTES, WIDTHS, watchErrors } from './support';
 
 for (const route of ROUTES) {
@@ -96,6 +97,6 @@ test('the sitemap lists every public route', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   for (const route of ROUTES) {
     const path = route === '/' ? '' : route;
-    expect(xml, route).toContain(`https://quotesdone-technologies.com${path}`);
+    expect(xml, route).toContain(`${SITE_ORIGIN}${path}`);
   }
 });

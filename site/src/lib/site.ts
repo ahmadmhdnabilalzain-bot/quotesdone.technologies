@@ -11,10 +11,10 @@
 export const INDEXING_ENABLED = false;
 
 /**
- * Canonical origin (ledger #73): the owner's .com domain. The .ae domain redirects here. DNS is not
- * pointed at a host yet, so INDEXING_ENABLED stays false until launch.
+ * Canonical origin (ledger #183): the owner's .ae domain is the main address of every site, and the
+ * .com domain redirects to it. INDEXING_ENABLED stays false until launch.
  */
-export const SITE_ORIGIN = 'https://quotesdone-technologies.com';
+export const SITE_ORIGIN = 'https://quotesdone-technologies.ae';
 
 /** Locales that have built pages. Add 'ar' when the Arabic pages exist: hreflang switches on by itself. */
 export const BUILT_LOCALES = ['en'] as const;
