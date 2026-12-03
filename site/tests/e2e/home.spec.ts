@@ -3,15 +3,15 @@ import { expect, test } from '@playwright/test';
 import { watchErrors } from './support';
 
 const HOME_SECTIONS = [
-  'Better software starts with a better question.',
   'Different problems. One way of thinking.',
+  'Better software starts with a better question.',
   'Understand the work. Design the system. Make it better.',
   'The right technology for the work that needs doing.',
   'Technology should make work feel lighter.',
   'Have a process that could work better?',
 ];
 
-test('home has the seven sections in brief order, the first one headed by the h1', async ({ page }) => {
+test('home has the seven sections in order (products straight after the hero), the first one headed by the h1', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   const sections = await page.$$eval('main > section', (list) =>

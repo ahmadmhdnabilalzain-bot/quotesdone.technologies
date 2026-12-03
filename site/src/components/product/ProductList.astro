@@ -37,10 +37,10 @@ const { headingLevel: Heading } = Astro.props;
 <style>
   .plist { margin: 0; padding: 0; list-style: none; }
   .pband {
-    --tile-pad: clamp(var(--s-10), 9vw, var(--s-16));
+    /* Compact: the three products fit in about one screen on a laptop (ledger #79). */
+    --tile-pad: clamp(var(--s-4), 3vw, var(--s-5));
     position: relative;
     overflow-x: clip;
-    transition: background-color var(--dur-swap) var(--ease-hover);
   }
   .pband__inner { display: grid; gap: var(--s-6); }
   /* Phones: the logo starts a little in, so the lines have room to arrive. */
@@ -61,11 +61,7 @@ const { headingLevel: Heading } = Astro.props;
   /* The whole band is the target; the link's own text stays the accessible name. */
   .pband__link::before { content: ""; position: absolute; inset: 0; }
   @media (hover: hover) {
-    .pband:hover { background-color: color-mix(in srgb, var(--bg) 96%, var(--alloy)); }
     .pband:hover .pband__link::after { transform: translateX(0.3em); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pband { transition: none; }
   }
   @media (min-width: 48rem) {
     .pband__inner {

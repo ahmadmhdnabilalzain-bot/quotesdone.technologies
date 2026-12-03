@@ -27,6 +27,8 @@ const LIVE_CLASS = 'hero-live';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 /** How long the move waits for the logo images before starting without them. */
 const IMAGE_WAIT_MS = 2500;
+/** The scene draws only while at least this share of the hero is on screen. */
+const ON_SCREEN_SHARE = 0.3;
 
 export interface HeroMountOptions {
   /** Image URLs for the product logos (transparent), in the scene's order. */
@@ -220,10 +222,11 @@ function runScene(
   const onLeave = (): void => scene.setPointer(0, 0);
   const observer = new IntersectionObserver(
     (entries) => {
-      onScreen = entries.some((entry) => entry.isIntersecting);
+      // Stop drawing once most of the hero has scrolled away, so scrolling the page below is free.
+      onScreen = entries.some((entry) => entry.intersectionRatio >= ON_SCREEN_SHARE);
       update();
     },
-    { threshold: 0 },
+    { threshold: ON_SCREEN_SHARE },
   );
   const governor = createFrameGovernor();
   function applySize(): void {

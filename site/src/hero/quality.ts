@@ -6,8 +6,11 @@
  * governor that lowers the resolution when measured frame times stay slow on the visitor's machine.
  */
 
-/** Most device pixels the scene draws per frame: a little over 1920 x 1080. */
-export const PIXEL_BUDGET = 2_400_000;
+/**
+ * Most device pixels the scene draws per frame: about 1536 x 864 at ratio 1, the usual 15-inch
+ * laptop at 125% scaling. Sized for integrated graphics (the owner's laptop is the bar, ledger #79).
+ */
+export const PIXEL_BUDGET = 1_400_000;
 export const MAX_DPR = 2;
 /** The lowest share of the budgeted resolution the governor will go to. */
 export const MIN_SCALE = 0.55;
@@ -28,8 +31,8 @@ export interface FrameGovernor {
 const WARM_UP_FRAMES = 20;
 /** Frames averaged before a decision. */
 const WINDOW_FRAMES = 40;
-/** Average frame time above this means the machine is not keeping up (under about 48 fps). */
-const SLOW_MS = 21;
+/** Average frame time above this means the machine is not keeping up (under about 52 fps). */
+const SLOW_MS = 19;
 /** A single frame this long is a pause (tab switch, GC), not a slow machine. */
 const PAUSE_MS = 250;
 const STEP = 0.8;

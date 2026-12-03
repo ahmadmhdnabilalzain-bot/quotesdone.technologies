@@ -21,7 +21,7 @@ const { slug, alt = '', lines = 'before', live = false, eager = false } = Astro.
 const logo = getProductLogo(slug);
 ---
 <div class="pmark" style={`--fit: ${logo.fit}`} data-lines={lines} data-live={live ? '' : undefined} data-product-logo={slug}>
-  <span class="pmark__lines" aria-hidden="true" data-signal-lines></span>
+  <span class="pmark__lines" aria-hidden="true"></span>
   <img
     src={logo.image.src}
     width={logo.image.width}
@@ -29,7 +29,6 @@ const logo = getProductLogo(slug);
     alt={alt}
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"
-    data-signal-logo
   />
 </div>
 
@@ -42,11 +41,16 @@ const logo = getProductLogo(slug);
   .pmark {
     --line-gap: 8px;
     --line-count: 9;
+    --hairlines: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--alloy) 24%, transparent) 0 1px,
+      transparent 1px var(--line-gap)
+    );
     position: relative;
     inline-size: min(calc(var(--fit) * 36rem), 64vw);
   }
   .pmark img { display: block; inline-size: 100%; block-size: auto; }
-  /* Nine ordered hairlines, as wide as the screen; the parent clips what runs past its edge. */
+  /* A window as wide as the screen beside the logo; the parent clips what runs past its edge. */
   .pmark__lines {
     position: absolute;
     inset-block-start: 50%;
@@ -54,25 +58,37 @@ const logo = getProductLogo(slug);
     inline-size: 100vw;
     block-size: calc((var(--line-count) - 1) * var(--line-gap) + 1px);
     translate: 0 -50%;
-    transform-origin: 0 50%;
-    background: repeating-linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--alloy) 24%, transparent) 0 1px,
-      transparent 1px var(--line-gap)
-    );
+    overflow: hidden;
   }
   .pmark[data-lines="after"] .pmark__lines {
     inset-inline-end: auto;
     inset-inline-start: calc(100% + var(--s-3));
   }
-  /* The accent stream of the hero, kept for the live product only. */
-  .pmark[data-live] .pmark__lines::after {
+  /* Nine ordered hairlines. They enter by sliding inside the window: a move the browser's
+     compositor does alone, with no redraw per frame (a scale redraws the whole strip). */
+  .pmark__lines::before {
     content: "";
     position: absolute;
-    inset-inline: 0;
-    inset-block-start: calc(5 * var(--line-gap));
-    block-size: 1px;
-    background: var(--signal);
+    inset: 0;
+    background: var(--hairlines);
   }
-  :global([dir="rtl"]) .pmark__lines { transform-origin: 100% 50%; }
+  /* The accent stream of the hero, kept for the live product only. */
+  .pmark[data-live] .pmark__lines::before {
+    background:
+      linear-gradient(var(--signal), var(--signal)) 0 calc(5 * var(--line-gap)) / 100% 1px no-repeat,
+      var(--hairlines);
+  }
+  /* Entrance (motion/product-signal.ts sets data-in once the mark is on screen). Only with JS and
+     only when motion is allowed; otherwise the mark is simply there. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .pmark__lines::before {
+      transition: translate 0.8s var(--ease-enter);
+    }
+    :global(html.js) .pmark img {
+      transition: opacity 0.4s var(--ease-enter) 0.4s;
+    }
+    :global(html.js) .pmark:not([data-in]) .pmark__lines::before { translate: -100% 0; will-change: translate; }
+    :global(html.js) .pmark:not([data-in]) img { opacity: 0; }
+    :global(html.js[dir="rtl"]) .pmark:not([data-in]) .pmark__lines::before { translate: 100% 0; }
+  }
 </style>

@@ -1,33 +1,35 @@
 /**
- * Product marks (components/product/ProductLogo.astro): as a mark scrolls into view, its signal lines
- * draw in from the screen edge and the logo settles once they arrive. Runs once per mark. Without
- * JS or under reduced motion nothing is registered and the mark is static and fully visible.
+ * Product marks (components/product/ProductLogo.astro): when a mark scrolls into view it gets
+ * `data-in`, and the stylesheet slides its signal lines in and shows the logo. One observer for the
+ * page, no per-frame script: the move runs on the browser's compositor. Runs once per mark.
+ * Without JS or under reduced motion the stylesheet never hides the mark.
  */
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { EASE } from './easing.ts';
 import { createLogger } from '../lib/log.ts';
 
 const log = createLogger('motion:signal');
-const DONE = 'signalReady';
+const MARK = '[data-product-logo]:not([data-in])';
+/** The mark enters once this share of it is on screen. */
+const VISIBLE_SHARE = 0.4;
+
+let observer: IntersectionObserver | undefined;
 
 export function initProductSignals(root: ParentNode = document): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  gsap.registerPlugin(ScrollTrigger);
-  for (const mark of root.querySelectorAll<HTMLElement>('[data-product-logo]')) {
-    if (mark.dataset[DONE]) continue;
-    mark.dataset[DONE] = 'true';
-    const lines = mark.querySelector<HTMLElement>('[data-signal-lines]');
-    const logo = mark.querySelector<HTMLElement>('[data-signal-logo]');
-    if (!lines || !logo) continue;
-    try {
-      gsap
-        .timeline({ scrollTrigger: { trigger: mark, start: 'top 82%', once: true } })
-        .from(lines, { scaleX: 0, duration: 0.9, ease: EASE.enter }, 0)
-        .from(logo, { opacity: 0, x: -12, duration: 0.5, ease: EASE.enter }, 0.45);
-    } catch (error) {
-      gsap.set([lines, logo], { clearProps: 'all' });
-      log.error('signal entrance failed; mark left static', error);
-    }
+  const marks = root.querySelectorAll<HTMLElement>(MARK);
+  if (!('IntersectionObserver' in window)) {
+    // No observer: show every mark at once rather than leave any hidden.
+    marks.forEach((mark) => mark.setAttribute('data-in', ''));
+    log.warn('IntersectionObserver missing; product marks shown without their entrance');
+    return;
   }
+  observer ??= new IntersectionObserver(
+    (entries, self) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-in', '');
+        self.unobserve(entry.target);
+      }
+    },
+    { threshold: VISIBLE_SHARE },
+  );
+  for (const mark of marks) observer.observe(mark);
 }

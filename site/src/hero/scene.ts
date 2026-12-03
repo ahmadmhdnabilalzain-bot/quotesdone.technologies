@@ -290,8 +290,9 @@ function buildStreamGeometry(lanes: readonly Lane[]): BufferGeometry {
 }
 
 export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOptions): HeroScene {
-  // Multisampling only where pixels are large; at higher ratios it costs more than it shows.
-  const renderer = new WebGLRenderer({ canvas, antialias: options.dpr <= 1.25, alpha: false, powerPreference: 'high-performance' });
+  // No multisampling: on integrated graphics it costs several times the scene itself, and the
+  // streams and logos already carry their own soft edges (shader falloff, texture filtering).
+  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   renderer.setClearColor(new Color(CARBON_HEX), 1);
 
   const scene = new Scene();
