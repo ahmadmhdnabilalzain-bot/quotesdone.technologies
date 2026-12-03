@@ -1,177 +1,200 @@
 ---
 /**
- * Signature hero: a machined monolith assembles from scattered cells, and three rhodamine channels run
- * out to the product names. The poster is the assembled object, pre-rendered from the same scene, so
- * the first paint, no-JS, reduced motion, no-WebGL and phones all show the finished object. The WebGL
- * scene (src/hero/scene.ts) replaces it on desktop after first paint. All words are in this HTML.
+ * Homepage hero. Left: the headline and calls to action. Right: "from complexity to clarity" as an
+ * object. Scattered, tumbling machined plates assemble (one ~3 s GSAP timeline, src/hero/mount.ts) into
+ * a single slab; three hair-thin Rhodamine lines run out of it to the product names.
+ *
+ * Everything in the words is plain HTML and paints first. The picture of the settled object is a poster
+ * rendered from the same scene (src/hero/tools/capture.mjs); it is the whole hero for no-JS, reduced
+ * motion, no WebGL and phones (which get a separately composed crop). On a desktop-class screen the
+ * live WebGL scene replaces it after first paint.
  */
 import hero from '../../content/en/home-v2/hero.json';
-import { labelAnchors, viewFor } from '../../hero/layout.ts';
+import { FIGURE_PX, labelAnchors, viewFor } from '../../hero/layout.ts';
 
-// Label anchors for both framings (the runtime recomputes them for the real viewport).
-const wideAnchors = labelAnchors(viewFor(1.6), hero.paths.length);
-const tallAnchors = labelAnchors(viewFor(0.52), hero.paths.length);
-const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
-const POSTER_WIDE = '/hero/wide.svg';
-const POSTER_TALL = '/hero/tall.svg';
+const desk = labelAnchors(viewFor('desk'));
+const phone = labelAnchors(viewFor('phone'));
+const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
 ---
 
-<section class="hero" data-hero data-paths="pending" aria-labelledby="hero-title">
-  <div class="hero__stage" data-hero-stage>
-    <picture>
-      <source media="(max-width: 47.99rem)" srcset={POSTER_TALL} width="460" height="1000" />
-      <img
-        class="hero__poster"
-        src={POSTER_WIDE}
-        alt=""
-        width="1600"
-        height="1000"
-        decoding="async"
-        fetchpriority="high"
-      />
-    </picture>
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <div class="hero__figure" data-hero-figure>
+    <div class="hero__media" data-hero-media>
+      <picture>
+        <source media="(max-width: 47.99rem)" srcset="/hero/phone.webp" width={FIGURE_PX.phone.w} height={FIGURE_PX.phone.h} />
+        <img
+          class="hero__poster"
+          src="/hero/desk.webp"
+          alt=""
+          width={FIGURE_PX.desk.w}
+          height={FIGURE_PX.desk.h}
+          decoding="async"
+          fetchpriority="high"
+        />
+      </picture>
+    </div>
+    <ul class="hero__paths">
+      {hero.paths.map((name, i) => (
+        <li
+          class="hero__label"
+          data-hero-label
+          style={`--x:${pct(desk[i]!.x)};--y:${pct(desk[i]!.y)};--px:${pct(phone[i]!.x)};--py:${pct(phone[i]!.y)}`}
+        >
+          {name}
+        </li>
+      ))}
+    </ul>
   </div>
-  <div class="hero__scrim" aria-hidden="true"></div>
 
   <div class="frame hero__inner">
-    <div class="hero__copy" data-hero-copy>
-      <p class="eyebrow hero__eyebrow">{hero.eyebrow}</p>
-      <h1 id="hero-title" class="type-hero hero__title">{hero.headline}</h1>
-      <p class="type-lead hero__lead">{hero.lead}</p>
-      <div class="hero__actions">
+    <div class="hero__copy">
+      <p class="eyebrow hero__eyebrow" data-hero-rise>{hero.eyebrow}</p>
+      <h1 id="hero-title" class="type-hero hero__title" data-hero-title data-hero-rise>{hero.headline}</h1>
+      <p class="type-lead hero__lead" data-hero-rise>{hero.lead}</p>
+      <div class="hero__actions" data-hero-rise>
         <a class="btn btn--primary" href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
         <a class="btn btn--ghost" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
       </div>
     </div>
   </div>
 
-  <ul class="hero__paths">
-    {hero.paths.map((name, i) => (
-      <li
-        class="type-mono hero__label"
-        data-hero-label
-        style={`--wx:${pct(wideAnchors[i]!.x)};--wy:${pct(wideAnchors[i]!.y)};--tx:${pct(tallAnchors[i]!.x)};--ty:${pct(tallAnchors[i]!.y)}`}
-      >
-        {name}
-      </li>
-    ))}
-  </ul>
+  <!-- Arms the intro before first paint when this visit can play it, so the poster and copy do not flash. -->
+  <script is:inline>
+    (function () {
+      var root = document.currentScript && document.currentScript.parentElement;
+      if (!root) return;
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm || window.innerWidth < 768 || !window.WebGL2RenderingContext) return;
+      root.setAttribute('data-intro', 'armed');
+      root.setAttribute('data-paths', 'pending');
+    })();
+  </script>
 </section>
 
 <style>
-  /* Header height (Header.astro sets it on :root); fallback when the header is absent. */
   .hero {
     --hero-top: var(--header-h, 4.8rem);
+    --figure-ar: 1400 / 1560;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
     min-block-size: 100svh;
     margin-block-start: calc(-1 * var(--hero-top));
-    padding-block: calc(var(--hero-top) + 40svh) var(--s-6);
+    padding-block: 0 var(--s-8);
     background: var(--bg);
     color: var(--fg);
   }
 
-  .hero__stage { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-  /* The picture wrapper adds no box: the image is positioned against the stage. */
-  .hero__stage picture { display: contents; }
+  /* ---- the figure: poster, canvas and labels share one fixed-aspect box, so they always agree ---- */
+  .hero__figure {
+    position: relative;
+    z-index: 0;
+    direction: ltr; /* the 3D scene is not mirrored, so its labels are positioned from the physical start */
+    inline-size: min(100%, calc(62svh * 1400 / 1560));
+    aspect-ratio: var(--figure-ar);
+    margin-inline: auto;
+    margin-block-start: var(--hero-top);
+    pointer-events: none;
+  }
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    /* The scatter fades out toward the box edge, so plates never end at a hard cut. */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .hero__media picture { display: contents; }
   .hero__poster,
-  .hero__canvas {
+  .hero__media :global(.hero__canvas) {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
-    object-fit: cover;
     max-inline-size: none;
   }
-  .hero__canvas { opacity: 0; transition: opacity var(--dur-swap) var(--ease-hover); }
-  .hero[data-webgl="on"] .hero__canvas { opacity: 1; }
-  .hero__poster { transition: opacity var(--dur-swap) var(--ease-hover); }
-  .hero[data-webgl="on"] .hero__poster { opacity: 0; }
+  .hero__media :global(.hero__canvas) { opacity: 0; transition: opacity 420ms var(--ease-hover); }
+  .hero[data-webgl="on"] .hero__media :global(.hero__canvas) { opacity: 1; }
+  .hero[data-webgl="on"] .hero__poster,
+  .hero[data-intro="armed"] .hero__poster { opacity: 0; }
 
-  /* Readability: a scrim from the ground on the text side, under the copy. */
-  .hero__scrim {
+  /* Product names at the ends of the lines. Placed from custom properties the runtime keeps live. */
+  .hero__paths {
     position: absolute;
     inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 42%, transparent 74%);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
+  .hero__label {
+    position: absolute;
+    inset-inline-start: var(--px);
+    inset-block-start: var(--py);
+    translate: -100% -170%;
+    margin: 0;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--t-xs);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .hero[data-paths="pending"] .hero__label { opacity: 0; }
 
-  .hero__inner { position: relative; z-index: 2; }
-  .hero__copy { max-inline-size: 60rem; }
+  .hero__inner { position: relative; z-index: 2; margin-block-start: var(--s-4); }
+  .hero__copy { max-inline-size: 38rem; }
   .hero__eyebrow { margin: 0 0 var(--s-3); color: var(--fg-muted); }
   .hero__title {
-    font-size: clamp(2.75rem, 4.9vw, 5.5rem);
-    max-inline-size: 10.6em;
+    font-size: clamp(2.5rem, 9.4vw, 3.6rem);
     letter-spacing: var(--track-hero);
     line-height: var(--lh-display);
     text-wrap: balance;
   }
+  .hero__title :global(.hero__line) { padding-block-end: 0.08em; }
   .hero__lead { margin-block-start: var(--s-4); max-inline-size: 34rem; color: var(--fg); }
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-    margin-block-start: var(--s-5);
-  }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-block-start: var(--s-5); }
 
-  /* Product labels: small mono at each channel's end. Hidden until the move has finished. */
-  .hero__paths {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    pointer-events: none;
-  }
-  .hero__label {
-    position: absolute;
-    inset-inline-start: var(--wx);
-    inset-block-start: var(--wy);
-    translate: var(--s-2) -50%;
-    margin: 0;
-    color: var(--fg);
-    white-space: nowrap;
-    transition: opacity 600ms var(--ease-enter);
-  }
-  .hero[data-paths="pending"] .hero__label { opacity: 0; }
-  /* Tall framing (phones, portrait windows): the label sits above its channel, ending at the marker. */
+  /* Tablet portrait: figure above the copy, a little smaller. */
   @media (max-width: 47.99rem) {
+    .hero { --figure-ar: 760 / 880; }
+    .hero__figure { inline-size: 100%; margin-block-start: 0; }
+  }
+
+  /* Desktop: copy left, object right. */
+  @media (min-width: 64rem) {
+    .hero {
+      justify-content: center;
+      padding-block: calc(var(--hero-top) + var(--s-6)) var(--s-10);
+    }
+    .hero__figure {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: max(0px, calc((100vw - 90rem) / 2));
+      inline-size: min(calc(100svh * 1400 / 1560), 56vw);
+      margin: 0;
+      translate: 0 -50%;
+    }
+    .hero__inner { margin-block-start: 0; }
+    .hero__copy { max-inline-size: min(38rem, 44vw); }
+    .hero__title { font-size: clamp(2.75rem, 4.2vw, 4.75rem); }
     .hero__label {
-      inset-inline-start: var(--tx);
-      inset-block-start: var(--ty);
-      translate: -100% -140%;
-    }
-  }
-  .hero[data-frame="tall"] .hero__label {
-    inset-inline-start: var(--tx);
-    inset-block-start: var(--ty);
-    translate: -100% -140%;
-  }
-  .hero[data-frame="wide"] .hero__label {
-    inset-inline-start: var(--wx);
-    inset-block-start: var(--wy);
-    translate: var(--s-2) -50%;
-  }
-
-  @media (min-width: 48rem) {
-    .hero { padding-block: calc(var(--hero-top) + var(--s-10)) var(--s-10); }
-    .hero__scrim {
-      background: linear-gradient(to right, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 34%, transparent 58%);
-    }
-    :global(:dir(rtl)) .hero__scrim {
-      background: linear-gradient(to left, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 34%, transparent 58%);
+      inset-inline-start: var(--x);
+      inset-block-start: var(--y);
+      translate: 0.9rem -50%;
     }
   }
 
+  /* Armed: wait for the timeline. If the script never answers, a CSS failsafe shows everything at 2.4 s. */
+  .hero[data-intro="armed"] [data-hero-rise] { opacity: 0; animation: hero-failsafe 1ms linear 2.4s forwards; }
+  .hero[data-intro="armed"] .hero__poster { animation: hero-failsafe 1ms linear 2.4s forwards; }
+  @keyframes hero-failsafe { to { opacity: 1; } }
 
-  /* Very narrow phones (320 to 384px): a smaller headline and a one-line eyebrow, so the first
-     button stays above the fold at 320 x 700. */
   @media (max-width: 24rem) {
     .hero__title { font-size: 2.25rem; }
     .hero__eyebrow { letter-spacing: 0.02em; }
@@ -180,7 +203,7 @@ const POSTER_TALL = '/hero/tall.svg';
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero__canvas, .hero__poster, .hero__label { transition: none; }
+    .hero__media :global(.hero__canvas), .hero__poster { transition: none; }
   }
 </style>
 

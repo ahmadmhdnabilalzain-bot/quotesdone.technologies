@@ -1,8 +1,8 @@
 ---
 /**
- * Hero capture page (noindex). Renders the hero scene full-viewport at a fixed move progress, with no
- * loop, so the poster images and intermediate frames are deterministic. Used by
- * src/hero/tools/capture-posters.mjs. Query: ?p=0..1 (progress, default 1).
+ * Hero capture page (noindex). Renders the hero scene at one fixed instant of the intro clock with no
+ * loop, so the posters and the evidence frames are deterministic. Used by src/hero/tools/capture.mjs.
+ * Query: ?variant=desk|phone  &t=0..3.15 (intro seconds, default settled)  &dpr=2  &bg=1 (opaque Carbon).
  */
 ---
 <!doctype html>
@@ -11,27 +11,38 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Capture page for the homepage hero scene. Not for visitors." />
     <title>Hero capture</title>
-    <style>
-      html, body { margin: 0; height: 100%; background: #0e1013; overflow: hidden; }
-      canvas { display: block; width: 100vw; height: 100vh; }
+    <style is:global>
+      html, body { margin: 0; background: transparent; }
+      html[data-opaque] body { background: #0e1013; }
+      h1 { position: absolute; margin: 0; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+      #stage { display: block; }
     </style>
   </head>
   <body>
+    <h1>Hero capture</h1>
     <canvas id="stage" aria-hidden="true"></canvas>
     <script>
       import { createHeroScene } from '../../hero/scene.ts';
-      const canvas = document.getElementById('stage') as HTMLCanvasElement;
+      import { FIGURE_PX, TIMELINE, type Variant } from '../../hero/layout.ts';
       const params = new URLSearchParams(location.search);
-      const progress = Math.min(1, Math.max(0, Number(params.get('p') ?? 1)));
-      const scene = createHeroScene(canvas, {
-        width: window.innerWidth,
-        height: window.innerHeight,
-        dpr: window.devicePixelRatio || 1,
-        seed: 1,
-      });
-      scene.setProgress(progress);
+      const variant: Variant = params.get('variant') === 'phone' ? 'phone' : 'desk';
+      const dpr = Number(params.get('dpr') ?? 2);
+      const seconds = Number(params.get('t') ?? TIMELINE.total);
+      if (params.get('bg')) document.documentElement.dataset.opaque = 'true';
+      const px = FIGURE_PX[variant];
+      const width = px.w / dpr;
+      const height = px.h / dpr;
+      const canvas = document.getElementById('stage') as HTMLCanvasElement;
+      canvas.style.inlineSize = `${width}px`;
+      canvas.style.blockSize = `${height}px`;
+      const scene = createHeroScene(canvas, { variant, width, height, dpr, idle: false });
+      scene.setSeconds(seconds);
       scene.render(0);
+      const labels = scene.labelPoints();
+      document.documentElement.dataset.labels = JSON.stringify(labels);
+      document.documentElement.dataset.info = JSON.stringify(scene.info());
       document.documentElement.dataset.ready = 'true';
     </script>
   </body>
