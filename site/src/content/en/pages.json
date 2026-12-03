@@ -40,10 +40,22 @@
   "privacy": {
     "meta": {
       "title": "Privacy. QuotesDone Technologies",
-      "description": "This site has no accounts, cookies or analytics. The contact form sends the details you enter to the company. Each product has its own privacy policy."
+      "description": "This site has no accounts, cookies or analytics. The contact form e-mails the details you enter to the company. Each product has its own privacy policy."
     },
     "headline": "Privacy",
-    "intro": "This site has no accounts, cookies or analytics. The contact form sends the details you enter to QuotesDone Technologies, and nothing else is collected.",
+    "intro": "This site has no accounts, cookies or analytics. The contact form e-mails the details you enter to QuotesDone Technologies. The only other data is a connection address, used for a moment to limit repeated requests.",
+    "contactForm": {
+      "heading": "The contact form",
+      "paragraphs": [
+        "The form asks for your name, your work e-mail address, your company (optional), the topic you are writing about and your message. A hidden field catches automated submissions. People never see it and leave it empty.",
+        "We use these details to answer your enquiry. You agree to that by ticking the box before you send. Until you send, you can leave the form at any time.",
+        "The message is delivered to us by e-mail. The delivery service runs on Cloudflare, which may process it inside or outside the UAE.",
+        "Your connection address is used only to limit repeated requests from the same connection. It is not written into the e-mail or into our logs.",
+        "We keep an enquiry for 12 months after the last message in that conversation, then delete it.",
+        "To see, correct or delete the details you sent, write to us through the contact form and say what you want. We may ask you to confirm who you are before we act.",
+        "If you think your details are not being handled properly, you can complain to the UAE Data Office."
+      ]
+    },
     "productsHeading": "Product privacy policies",
     "productsIntro": "Each product has its own privacy policy. Read the one for the product you use.",
     "devNote": "LAWYER-WRITTEN TEXT REQUIRED before launch. The statement above describes what this build does; confirm it against the final hosting setup and any analytics decision."

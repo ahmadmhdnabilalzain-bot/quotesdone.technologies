@@ -14,6 +14,9 @@ const p = pages.privacy;
   lede={p.intro}
   crumbs={[{ name: pages.common.privacy, path: '/privacy' }]}
 >
+  <Section heading={p.contactForm.heading} id="contact-form-privacy">
+    {p.contactForm.paragraphs.map((text) => <p class="page-prose">{text}</p>)}
+  </Section>
   <Section heading={p.productsHeading} id="product-privacy">
     <p class="page-prose">{p.productsIntro}</p>
     <ProductLegalLinks kind="privacy" />
