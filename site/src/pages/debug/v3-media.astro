@@ -28,11 +28,11 @@ const surfaces = [
             <div class="preview__product">
               <h2 class="preview__title">{product}</h2>
               <div class="preview__row preview__row--desktop">
-                <ProductShot product={product} view="hero" eager />
-                <ProductShot product={product} view="detail" />
+                <ProductShot product={product} view="hero" eager reveal />
+                <ProductShot product={product} view="detail" reveal />
               </div>
               <div class="preview__row preview__row--phone">
-                <ProductShot product={product} view="phone" />
+                <ProductShot product={product} view="phone" reveal />
               </div>
             </div>
           ))}
