@@ -2,6 +2,17 @@
 
 Resume point for any account/session. Update at every milestone; newest checkpoint on top.
 
+## START HERE (2026-12-03, 06:35Z; ledger at #147)
+Nothing is merged on `quotesdone`; no SQL run, no edge function deployed for the rebrand. Production writes, deploys and merges wait for the owner's explicit go-ahead.
+- QuotesDone gate (ledger #107), draft PRs on `ahmadmhdnabilalzain-bot/quotesdone`: #2099 brand, #2100 home, #2101 kit files, #2102 e-mails and PDFs (accepted as code at 783ffd2), #2103 all pages (`claude/all-pages-paper`, NOT ready: portal reviews 10/70 and 9/37 pass, fix lists S1-S13 and C1-C12 with session `session_013JoX2gkLjYkif1auKHSHCr`; two public-page reviews pending), #2104 legal (`claude/legal-no-phone` at 5ed468b, NOT accepted: Arabic check red, 45 lines, tanwin fix and an owner-facing list of changed Arabic requested from session `session_013JoX2eWn6KZDf3551eawci`).
+- Owner's rulings that narrow "no phone": assistants may give the registered contact when asked (#114); PDFs and letterhead keep licensed details (#116, #117); archives, suppliers mailbox, "final contact attempt by phone" kept (#119); info@quotesdone.com is the public address (#120). Ministry hotline stays (lead's call).
+- Arabic: any Arabic whose wording changes goes to the owner before the review lists are recorded; only the lead records them (`--write`), after his yes (#141, #143).
+- After the gate is green: combine branches, full `npm test` against `main`, render a real e-mail and PDF, then ask the owner before the two SQL scripts (`--apply --ddl`), function deploys and merges (#2099, #2100, #2103, #2104, #2102, #2101).
+- MubinFlow website: repo `MubinFlow`, PR #2, branch `claude/mubinflow-website` at 42ceab2, session `session_013JoX2gtiWyAgdX1SWQ7rrY` (Fable). Benchmark is Odoo (#136, #139, #142): statement first screen, grid of 23 modules opening in place, no module pages (#110), no build states (#127), no prices (#139). Preview https://mubinflow.pages.dev (Cloudflare Pages project `mubinflow`, direct upload, noindex; `mubinflow.com` not attached; contact form function not deployed). Open for the owner: real screens of the application demo; Arabic list `site/docs/review/arabic-for-review.md`.
+- MubinFlow redeploy: in the clone `site/`, `pnpm install --frozen-lockfile && pnpm build`; get an upload JWT through the Cloudflare connector (`GET /accounts/{id}/pages/projects/mubinflow/upload-token`); upload `dist` (check-missing, upload, upsert-hashes; hash = blake3(base64 + extension), first 32 hex; Node needs `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`); `POST .../deployments` with form fields `manifest`, `branch=main` and the `_headers` file as plain text. `*.pages.dev` cannot be opened from a session: confirm by the deployment status.
+- Connectors: Firecrawl (reads pages the session cannot reach, e.g. odoo.com; generic queries only, read credits only), 21st Dev (reference only, #122), Cloudflare, Supabase (read-only so far apart from the logo swap).
+- Then: Sonobolt rebrand, this site (list under ORDER OF WORK), later a round of QuotesDone platform fixes.
+
 ## ORDER OF WORK (owner, ledger #81 to #83, 2026-12-03)
 1. QuotesDone website (`quotesdone` repo, no longer read-only for this): new logo (owner dislikes the ring and check mark), MubinFlow colours on everything (ink #10151c, paper #f4f6f8), upgrade, fix issues found, owner's contact details removed and replaced by a form.
 2. Sonobolt (`djai-engine` repo): same.
