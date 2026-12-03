@@ -393,6 +393,20 @@ html.menu-open { overflow: hidden; }
   padding-block-start: var(--s-3);
   border-block-start: var(--hairline) solid var(--rule);
 }
+.site-footer__social ul { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.site-footer__social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  color: var(--fg-muted);
+  text-decoration-line: none;
+}
+.site-footer__icon { inline-size: 24px; block-size: 24px; fill: none; }
+@media (hover: hover) and (pointer: fine) {
+  .site-footer__social a:hover { color: var(--fg); }
+}
 .site-footer p { margin: 0; }
 .site-footer__identity { color: var(--fg); }
 

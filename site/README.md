@@ -86,23 +86,26 @@ exceptions to the copy rules (`BRIEF_EXEMPT_PHRASES`). Nothing else is exempt.
 Each product is one file: `src/content/en/products/<slug>.json`. `src/lib/products.ts` validates it when
 the build starts, and a bad combination stops the build with the file name in the message.
 
-- `status`: `live`, `in-development` or `private-preview`.
+- `status`: `live`, `available`, `in-development` or `private-preview`. `live` and `available` are on sale
+  (both need `externalUrl` and `detail.applicationCategory`).
 - `statusLabel`: the words shown next to the status dot (for example "Live product" or "Launching soon").
 - `externalUrl`: the product's own https site. Required for `live`. Optional for `in-development`
   (Sonobolt has its site up while ordering is closed).
 - `detail.applicationCategory`: required for `live` (it feeds the SoftwareApplication JSON-LD).
 - `detail.whereItStands`: the status note on the product page.
 
-Current state (2026-12-02, owner decision): QuotesDone is `live`. Sonobolt is `in-development`,
-labelled "Launching soon". MubinFlow is `in-development`, with no public site.
+Current state (2026-12-03, owner decision): QuotesDone is `live`. MubinFlow is `available`, labelled
+"Available", with the line "Delivered customised for each client", and links to mubinflow.ae. Sonobolt is
+`in-development`, labelled "Launching soon". MubinFlow is never described as in development.
 
 ## The launch switch
 
 `INDEXING_ENABLED` in `src/lib/site.ts` is `false` for the preview. While it is false every page is
 `noindex` and `robots.txt` disallows everything. Set it to `true` only at launch, after the items below.
 
-`SITE_ORIGIN` in the same file is the canonical origin. It is the planned domain and must be changed to
-the real one before launch (canonical URLs, sitemap, Open Graph image URL and JSON-LD all use it).
+`SITE_ORIGIN` in the same file is the canonical origin: `https://quotesdone-technologies.ae`, the main
+address of the company's sites (ledger #183). The `.com` domain redirects to it. Canonical URLs, sitemap,
+Open Graph image URL and JSON-LD all use it.
 
 ## The contact form
 

@@ -11,7 +11,11 @@ import mubinflow from '../content/en/products/mubinflow.json';
 import { COMPANY } from './site.ts';
 
 export type ProductSlug = 'sonobolt' | 'quotesdone' | 'mubinflow';
-export type ProductStatus = 'live' | 'private-preview' | 'in-development';
+/**
+ * live: on sale and running (QuotesDone). available: on sale, delivered customised for each client
+ * (MubinFlow). in-development: not on sale yet (Sonobolt, "Launching soon"). private-preview: reserved.
+ */
+export type ProductStatus = 'live' | 'available' | 'private-preview' | 'in-development';
 
 export interface ProductWorkflow {
   /** Sub-heading for the workflow. Empty when the product has only one. */
@@ -41,20 +45,25 @@ export interface PortfolioProduct {
   /** Sentence case, e.g. "Music technology". Shown as the eyebrow. */
   category: string;
   status: ProductStatus;
-  /** Label shown next to the status dot, e.g. "Live product" or "In development". */
+  /** Label shown next to the status dot, e.g. "Live product", "Available" or "Launching soon". */
   statusLabel: string;
   /** Portfolio headline on the index and the home page. */
   headline: string;
   shortDescription: string;
   corporatePath: string;
-  /** The product's own site. Absent for MubinFlow, which has none yet. Present for a live product; may be present while in development. */
+  /** The product's own https site. Required when on sale (live, available); may be present while in development. */
   externalUrl?: string;
   primaryActionLabel: string;
   primaryActionHref: string;
   detail: ProductDetail;
 }
 
-const STATUSES: readonly ProductStatus[] = ['live', 'private-preview', 'in-development'];
+const STATUSES: readonly ProductStatus[] = ['live', 'available', 'private-preview', 'in-development'];
+
+/** A product that is on sale: it needs its own https site and a schema.org category. */
+function isOnSale(status: ProductStatus): boolean {
+  return status === 'live' || status === 'available';
+}
 const SLUGS: readonly ProductSlug[] = ['sonobolt', 'quotesdone', 'mubinflow'];
 
 /* ---- validation -------------------------------------------------------------------------- */
@@ -114,7 +123,7 @@ export function parseProduct(raw: unknown, source: string): PortfolioProduct {
   if (!STATUSES.includes(status)) fail(source, `unknown status "${status}"`);
 
   const externalUrl = optionalText(obj, 'externalUrl', source);
-  if (status === 'live' && !externalUrl) fail(source, 'a live product needs an externalUrl');
+  if (isOnSale(status) && !externalUrl) fail(source, `a ${status} product needs an externalUrl`);
   // A product in development may already have its own site up (Sonobolt): the link is allowed, the status is not "live".
   if (externalUrl && !/^https:\/\/[^\s]+$/.test(externalUrl)) fail(source, `externalUrl must be https: ${externalUrl}`);
 
@@ -161,7 +170,7 @@ export function parseProduct(raw: unknown, source: string): PortfolioProduct {
   }
   const applicationCategory = optionalText(detailObj, 'applicationCategory', source);
   if (applicationCategory) detail.applicationCategory = applicationCategory;
-  if (status === 'live' && !applicationCategory) fail(source, 'a live product needs detail.applicationCategory (SoftwareApplication JSON-LD)');
+  if (isOnSale(status) && !applicationCategory) fail(source, `a ${status} product needs detail.applicationCategory (SoftwareApplication JSON-LD)`);
 
   return {
     slug,
@@ -209,12 +218,12 @@ export function nextProduct(slug: string): PortfolioProduct {
 
 /** The status dot's state for the `.status` component. Meaning is always in the text too. */
 export function statusState(status: ProductStatus): 'live' | 'in-development' {
-  return status === 'live' ? 'live' : 'in-development';
+  return isOnSale(status) ? 'live' : 'in-development';
 }
 
-/** SoftwareApplication JSON-LD for a live product: name, url, description, category, publisher. No ratings or offers. */
+/** SoftwareApplication JSON-LD for a product on sale: name, url, description, category, publisher. No ratings or offers. */
 export function softwareApplicationJsonLd(product: PortfolioProduct): Record<string, unknown> | null {
-  if (product.status !== 'live' || !product.externalUrl || !product.detail.applicationCategory) return null;
+  if (!isOnSale(product.status) || !product.externalUrl || !product.detail.applicationCategory) return null;
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',

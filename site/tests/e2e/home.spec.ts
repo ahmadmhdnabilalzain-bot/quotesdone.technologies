@@ -1,6 +1,7 @@
 /** Homepage: section order, the hero CTA, the header and mobile menu, the contact form, and the no-JS and reduced-motion states. */
 import { expect, test } from '@playwright/test';
 import { watchErrors } from './support';
+import { SOCIAL_LINKS } from '../../src/lib/social.ts';
 
 const HOME_SECTIONS = [
   'Different problems. One way of thinking.',
@@ -118,4 +119,24 @@ test.describe('reduced motion', () => {
     await expect(poster).toBeVisible();
     expect(await poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   });
+});
+
+test('the footer shows the five social links, each opening in a new tab with a safe rel and a 44 px target', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(request.url()));
+  await page.goto('/');
+  const footer = page.locator('footer');
+  const social = footer.getByRole('navigation', { name: 'Social accounts' }).getByRole('link');
+  await expect(social).toHaveCount(SOCIAL_LINKS.length);
+  for (const link of SOCIAL_LINKS) {
+    const anchor = footer.getByRole('link', { name: `QuotesDone Technologies on ${link.name}`, exact: true });
+    await expect(anchor, link.name).toHaveAttribute('href', link.url);
+    await expect(anchor, link.name).toHaveAttribute('target', '_blank');
+    await expect(anchor, link.name).toHaveAttribute('rel', 'noopener noreferrer');
+    const box = await anchor.boundingBox();
+    expect(box?.width ?? 0, link.name).toBeGreaterThanOrEqual(44);
+    expect(box?.height ?? 0, link.name).toBeGreaterThanOrEqual(44);
+  }
+  const hosts = SOCIAL_LINKS.map((link) => new URL(link.url).hostname);
+  expect(requested.filter((url) => hosts.some((host) => url.includes(host)))).toEqual([]);
 });

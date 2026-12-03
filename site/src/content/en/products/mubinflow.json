@@ -2,20 +2,21 @@
   "slug": "mubinflow",
   "name": "MubinFlow",
   "category": "HR, payroll and operations",
-  "status": "in-development",
-  "statusLabel": "In development",
+  "status": "available",
+  "statusLabel": "Available",
   "headline": "Bring people and operations into better focus.",
-  "shortDescription": "MubinFlow is being developed for UAE businesses that want a more connected way to manage people, payroll and the work around them, with clearer workflows and more explainable decisions.",
+  "shortDescription": "MubinFlow is built for UAE businesses that want a more connected way to manage people, payroll and the work around them, with clearer workflows and more explainable decisions.",
   "corporatePath": "/products/mubinflow",
-  "primaryActionLabel": "Discover MubinFlow",
-  "primaryActionHref": "/products/mubinflow",
+  "externalUrl": "https://mubinflow.ae",
+  "primaryActionLabel": "Explore MubinFlow",
+  "primaryActionHref": "https://mubinflow.ae",
   "detail": {
     "opening": "A clearer way to run the work behind your people.",
-    "supporting": "MubinFlow is being developed to connect HR, payroll and day-to-day operations in a more organised experience for UAE businesses.",
+    "supporting": "MubinFlow connects HR, payroll and day-to-day operations in a more organised experience for UAE businesses. It is delivered customised for each client.",
     "howItWorks": [],
     "coverage": {
-      "heading": "What it is being built to cover",
-      "intro": "These areas describe the development direction of MubinFlow. None of them is available yet.",
+      "heading": "What it covers",
+      "intro": "The areas MubinFlow covers.",
       "items": [
         "People records and HR workflows",
         "Payroll preparation and explainable calculations",
@@ -28,12 +29,13 @@
     },
     "whereItStands": {
       "heading": "Where it stands",
-      "body": "In development and not yet available. MubinFlow will have its own website; until then, this page is where to follow it."
+      "body": "Delivered customised for each client."
     },
-    "cta": { "label": "Ask about MubinFlow", "href": "/contact" },
+    "cta": { "label": "Visit mubinflow.ae", "href": "https://mubinflow.ae" },
+    "applicationCategory": "BusinessApplication",
     "seo": {
       "title": "MubinFlow: HR, payroll, operations. QuotesDone Technologies",
-      "description": "MubinFlow is in development: HR, payroll and connected operations for UAE businesses. It is not yet available. A product of QuotesDone Technologies."
+      "description": "MubinFlow: HR, payroll and connected operations for UAE businesses, delivered customised for each client. A product of QuotesDone Technologies."
     }
   }
 }

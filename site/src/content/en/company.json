@@ -2,7 +2,7 @@
   "$source": "docs/website/copy-v1.md section 3 (home keys, used by components/home) and docs/website/MASTER_BRIEF.md section 8.1 (the `page` block, used by /company). Edit the deck or the brief first, then this file.",
   "meta": {
     "title": "Company. QuotesDone Technologies",
-    "description": "QuotesDone Technologies is a software company in Dubai. It builds independent products, among them Sonobolt and QuotesDone, and MubinFlow in development."
+    "description": "QuotesDone Technologies is a software company in Dubai. It builds independent products, among them Sonobolt, QuotesDone and MubinFlow."
   },
   "page": {
     "headline": "A software company built around better ways to work.",
@@ -46,8 +46,8 @@
         {
           "slug": "mubinflow",
           "name": "MubinFlow",
-          "status": "In development",
-          "state": "in-development",
+          "status": "Available",
+          "state": "live",
           "line": "HR, payroll and operations for UAE businesses.",
           "href": "/products/mubinflow"
         }
@@ -85,7 +85,7 @@
   "about": [
     "QuotesDone Technologies is a technology company in Dubai, licensed by the Dubai Department of Economy and Tourism.",
     "We design software, build products from it and run them after launch. Each product has its own name, its own site and its own rules for what it says.",
-    "Today that is QuotesDone and Sonobolt. MubinFlow is in development."
+    "Today that is QuotesDone, Sonobolt and MubinFlow. MubinFlow is delivered customised for each client."
   ],
   "principles": [
     {
