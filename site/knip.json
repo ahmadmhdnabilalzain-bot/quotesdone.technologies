@@ -4,10 +4,22 @@
     "scripts/check-*.mjs",
     "scripts/lint-source.mjs",
     "scripts/make-og.mjs",
-    "scripts/capture-hero-posters.mjs"
+    "scripts/capture-hero-posters.mjs",
+    "functions/api/*.ts",
+    "workers/contact-sender/src/index.ts"
   ],
-  "project": ["src/**/*.{ts,mjs,astro}", "scripts/**/*.mjs", "tests/**/*.ts", "*.{ts,mjs}"],
-  "ignore": ["tests/artifacts/**", "public/**"],
+  "project": [
+    "src/**/*.{ts,mjs,astro}",
+    "scripts/**/*.mjs",
+    "tests/**/*.ts",
+    "*.{ts,mjs}",
+    "functions/**/*.ts",
+    "workers/**/*.ts"
+  ],
+  "ignore": [
+    "tests/artifacts/**",
+    "public/**"
+  ],
   "ignoreDependencies": [
     "@fontsource-variable/archivo",
     "@fontsource/fragment-mono"

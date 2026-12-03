@@ -4,3 +4,7 @@ dist/
 tests/artifacts/
 test-results/
 playwright-report/
+# Pages Functions bundle and the sender Worker's dry-run output (rebuilt by npm run build:*).
+artefacts/
+workers/contact-sender/dist/
+.wrangler/

@@ -2,30 +2,29 @@
 /**
  * The contact form (docs/website/MASTER_BRIEF.md section 9).
  *
- * Everything a person reads is in the HTML, so the labels, hints and error containers exist with
- * JavaScript off. The script below only adds: validation on blur and on submit (rules in
- * src/lib/contact-form.ts), and the send. With CONTACT_ENDPOINT empty, a valid form is NOT sent:
- * the status says so. Never fake a success.
+ * The form posts to /api/contact (functions/api/contact.ts). With JavaScript off the browser posts
+ * it as a plain form and the server answers with a result page; with JavaScript on, the script
+ * below posts JSON and shows the answer in place. Everything a person reads is in the HTML, so the
+ * labels, hints and error containers exist before the script runs. Rules: src/lib/contact-form.ts.
  */
-import { CONTACT_ENDPOINT } from '../../lib/site.ts';
 import { CONTACT_TOPICS } from '../../lib/contact-form.ts';
 import copy from '../../content/en/contact.json';
 
 const f = copy.form;
-const hasEndpoint = CONTACT_ENDPOINT.length > 0;
 ---
 <form
   id="contact-form"
   class="contact-form"
   method="post"
+  action="/api/contact"
   novalidate
-  action={hasEndpoint ? CONTACT_ENDPOINT : undefined}
-  data-endpoint={CONTACT_ENDPOINT}
   data-msg-sending={f.sending}
   data-msg-success={f.success}
   data-msg-failure={f.failure}
-  data-msg-preview={f.previewNotice}
+  data-msg-rate-limited={f.rateLimited}
+  data-msg-timeout={f.timeout}
   data-msg-summary={f.summaryHeading}
+  data-msg-submitting={f.submitting}
 >
   <p class="form-intro" id="cf-intro">{f.intro}</p>
 
@@ -86,11 +85,6 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
   <p class="form-status" id="cf-status" role="status"></p>
 </form>
 
-<noscript>
-  {!hasEndpoint && <style>{'.contact-form { display: none; }'}</style>}
-  <p class="form-noscript">{f.noscript}</p>
-</noscript>
-
 <script>
   import {
     CONTACT_FIELDS,
@@ -102,21 +96,25 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
     type ContactField,
     type ContactInput,
   } from '../../lib/contact-form.ts';
+  import { outcomeFor, type SendOutcome } from '../../lib/contact-client.ts';
 
   type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  /** A visitor on a slow connection waits this long; the server answers by 25 s at the latest. */
+  const CLIENT_WAIT_MS = 30_000;
 
   const form = document.getElementById('contact-form');
   if (form instanceof HTMLFormElement) setup(form);
 
   function setup(form: HTMLFormElement): void {
-    const endpoint = form.dataset.endpoint ?? '';
     const summary = document.getElementById('cf-summary');
     const status = document.getElementById('cf-status');
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (!summary || !status) {
-      console.warn('[contact] status regions are missing; the form is left without script.');
+    if (!summary || !status || !submit) {
+      console.warn('[contact] the form is missing its status regions or button; it is left as a plain form.');
       return;
     }
+    const idleLabel = submit.textContent ?? '';
     let sending = false;
 
     const control = (field: ContactField): Control | null => {
@@ -125,10 +123,7 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
     };
 
     const readInput = (): ContactInput => {
-      const text = (name: string): string => {
-        const el = control(name as ContactField);
-        return el ? el.value : '';
-      };
+      const text = (name: string): string => control(name as ContactField)?.value ?? '';
       const privacy = control('privacy');
       return {
         name: text('name'),
@@ -161,17 +156,13 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
       }
     };
 
-    const checkField = (field: ContactField): void => {
-      showFieldError(field, validateField(field, readInput()));
-    };
-
     for (const field of CONTACT_FIELDS) {
       const el = control(field);
       if (!el) continue;
-      el.addEventListener('blur', () => checkField(field));
+      el.addEventListener('blur', () => showFieldError(field, validateField(field, readInput())));
       // Once a field is in error, its message follows what the person types until it is fixed.
       const recheck = (): void => {
-        if (el.getAttribute('aria-invalid') === 'true') checkField(field);
+        if (el.getAttribute('aria-invalid') === 'true') showFieldError(field, validateField(field, readInput()));
       };
       el.addEventListener('input', recheck);
       el.addEventListener('change', recheck);
@@ -182,7 +173,7 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
     };
 
     /** Puts a list of problems (or one message) in the alert region and moves focus there. */
-    const showSummary = (heading: string, items: Array<{ href?: string; text: string }>): void => {
+    const showSummary = (heading: string, items: Array<{ href: string; text: string }>): void => {
       const paragraph = document.createElement('p');
       paragraph.textContent = heading;
       const nodes: HTMLElement[] = [paragraph];
@@ -190,14 +181,10 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
         const list = document.createElement('ul');
         for (const item of items) {
           const li = document.createElement('li');
-          if (item.href) {
-            const link = document.createElement('a');
-            link.href = item.href;
-            link.textContent = item.text;
-            li.append(link);
-          } else {
-            li.textContent = item.text;
-          }
+          const link = document.createElement('a');
+          link.href = item.href;
+          link.textContent = item.text;
+          li.append(link);
           list.append(li);
         }
         nodes.push(list);
@@ -208,7 +195,8 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
 
     const clearSummary = (): void => summary.replaceChildren();
 
-    const showErrors = (errors: ContactErrors): void => {
+    const showInvalid = (errors: ContactErrors): void => {
+      for (const field of CONTACT_FIELDS) showFieldError(field, errors[field]);
       const items = CONTACT_FIELDS.filter((field) => errors[field]).map((field) => ({
         href: `#cf-${field}`,
         text: `${labelFor(field)} ${errors[field]}`,
@@ -216,35 +204,64 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
       showSummary(form.dataset.msgSummary ?? '', items);
     };
 
-    /** The honeypot was filled: answer as a normal visit would, and send nothing. */
-    const acknowledgeWithoutSending = (): void => {
-      setStatus(endpoint.length > 0 ? (form.dataset.msgSuccess ?? '') : (form.dataset.msgPreview ?? ''));
+    /** Shows a sent, refused or failed outcome. Only a sent message clears the entered values. */
+    const show = (outcome: SendOutcome): void => {
+      switch (outcome.kind) {
+        case 'sent':
+          form.reset();
+          for (const field of CONTACT_FIELDS) showFieldError(field, undefined);
+          clearSummary();
+          setStatus(form.dataset.msgSuccess ?? '');
+          return;
+        case 'invalid':
+          setStatus('');
+          showInvalid(outcome.errors);
+          return;
+        case 'rate-limited':
+          setStatus('');
+          showSummary(form.dataset.msgRateLimited ?? '', []);
+          return;
+        case 'timeout':
+          setStatus('');
+          showSummary(form.dataset.msgTimeout ?? '', []);
+          return;
+        case 'failed':
+          setStatus('');
+          showSummary(form.dataset.msgFailure ?? '', []);
+          return;
+      }
+    };
+
+    const post = async (input: ContactInput): Promise<SendOutcome> => {
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(toPayload(input)),
+          signal: AbortSignal.timeout(CLIENT_WAIT_MS),
+        });
+        const body: unknown = await response.json().catch(() => null);
+        return outcomeFor(response.status, body);
+      } catch (error) {
+        // A wait that ran out here may still have ended in a sent e-mail: say so.
+        if (error instanceof DOMException && error.name === 'TimeoutError') return { kind: 'timeout' };
+        console.warn('[contact] the enquiry could not be sent', error);
+        return { kind: 'failed' };
+      }
     };
 
     const send = async (input: ContactInput): Promise<void> => {
       sending = true;
-      submit?.setAttribute('aria-disabled', 'true');
+      submit.disabled = true;
+      submit.textContent = form.dataset.msgSubmitting ?? idleLabel;
       form.setAttribute('aria-busy', 'true');
       setStatus(form.dataset.msgSending ?? '');
       try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(toPayload(input)),
-        });
-        if (!response.ok) throw new Error(`Contact endpoint answered ${response.status}`);
-        form.reset();
-        for (const field of CONTACT_FIELDS) showFieldError(field, undefined);
-        clearSummary();
-        setStatus(form.dataset.msgSuccess ?? '');
-      } catch (error) {
-        // The entered values stay in the form so the person can try again.
-        console.warn('[contact] send failed', error);
-        setStatus('');
-        showSummary(form.dataset.msgFailure ?? '', []);
+        show(await post(input));
       } finally {
         sending = false;
-        submit?.removeAttribute('aria-disabled');
+        submit.disabled = false;
+        submit.textContent = idleLabel;
         form.removeAttribute('aria-busy');
       }
     };
@@ -253,23 +270,17 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
       event.preventDefault();
       if (sending) return;
       const input = readInput();
+      // The honeypot was filled in: answer as a normal visit would, and send nothing.
       if (isHoneypotFilled(input.website)) {
-        acknowledgeWithoutSending();
+        setStatus(form.dataset.msgSuccess ?? '');
         return;
       }
       const result = validateContact(input);
-      for (const field of CONTACT_FIELDS) showFieldError(field, result.errors[field]);
       if (!result.valid) {
-        setStatus('');
-        showErrors(result.errors);
+        showInvalid(result.errors);
         return;
       }
       clearSummary();
-      if (endpoint.length === 0) {
-        // No inbox is connected yet. Say so; never pretend the message was sent.
-        setStatus(form.dataset.msgPreview ?? '');
-        return;
-      }
       void send(input);
     });
   }
@@ -348,11 +359,11 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
 
   .form-actions { display: flex; }
   .form-actions .btn { inline-size: 100%; }
+  .form-actions .btn:disabled { opacity: 0.6; cursor: progress; }
   @media (min-width: 48rem) {
     .form-actions .btn { inline-size: auto; min-inline-size: 12rem; }
   }
 
   /* Stays in the DOM when empty (no display:none): a live region has to exist before it changes. */
   .form-status { margin: 0; font-size: var(--t-md); line-height: var(--leading-md); }
-  .form-noscript { font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
 </style>

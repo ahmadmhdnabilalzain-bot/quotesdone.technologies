@@ -46,8 +46,8 @@ src/
     contact/        the contact form and page head
     inner/          shared inner-page pieces (identity list, legal links, section)
   content/en/       all visible copy, as JSON (see below)
-  lib/              products.ts (product data and validation), site.ts (launch switch, contact endpoint,
-                    company identity), seo.ts, contact-form.ts, boot.ts, log.ts, budgets.ts, svg.ts
+  lib/              products.ts (product data and validation), site.ts (launch switch, canonical
+                    origin, company identity), seo.ts, contact-form.ts, boot.ts, log.ts, budgets.ts, svg.ts
   hero/             the hero: layout (pure geometry), poster (static SVG), scene (three.js), mount (DOM side)
   motion/           the GSAP clock, line reveals and easing
   styles/           tokens.css (every colour, space, size and easing), base.css, ui.css (shared classes),
@@ -109,10 +109,29 @@ Open Graph image URL and JSON-LD all use it.
 
 ## The contact form
 
-`CONTACT_ENDPOINT` in `src/lib/site.ts` is the URL the form POSTs its JSON to. It is empty now, so the
-form validates the entry and then says plainly that nothing was sent ("This preview is not connected to
-an inbox yet"). Set it to the company's own inbox or CRM endpoint when one is confirmed. Do not put a
-personal address or a guessed endpoint there. The form has a hidden honeypot field (`website`).
+The form posts to `/api/contact`, a Pages Function (`functions/api/contact.ts`). The function checks the
+request (same-site origin, consent, field rules, a honeypot) and forwards the enquiry to the sender Worker
+`qdt-contact` (`workers/contact-sender/`) through the service binding `CONTACT_SENDER`. The Worker sends
+one e-mail with Cloudflare Email Routing's `send_email` binding and never retries a send.
+
+- Worker bindings: `EMAIL` (send_email, restricted to the one verified destination address), `RATE_LIMIT`
+  (5 submissions per 60 seconds per connection address), secret `CONTACT_TO` (the inbox, set with
+  `wrangler secret put`, never in the repo). Invocation logs are off, so the visitor's address is not kept.
+- The `EMAIL` restriction to the one verified destination is applied at deploy time by the lead, through the
+  Cloudflare API, because the address cannot be written in the repo. It must be re-applied at every sender
+  upload: a new upload that omits it leaves the binding unrestricted. Check it after each upload.
+- Email Routing is enabled on `quotesdone-technologies.com`; the sender address is
+  `contact@quotesdone-technologies.com`.
+- Timeouts: Worker send 20 s, Function forward 25 s, rate limiter 2 s, browser 30 s. A timed-out send is
+  reported as "may have been sent" and is not repeated.
+- Deploy order: the Pages site first (with its Functions bundle), then the sender Worker. A deployment must
+  send `artefacts/functions/_worker.bundle`, `_routes.json` and `functions-filepath-routing-config.json`
+  (`npm run build:functions` writes them).
+- Without JavaScript the same post answers 303 to `/contact/sent/`, `/contact/not-sent/`,
+  `/contact/check-form/` or `/contact/maybe-sent/` (all noindex).
+
+No address, account identifier or secret value belongs in this repository. Contact details on pages are
+the company's public address and the form only.
 
 ## Before launch (blocking)
 

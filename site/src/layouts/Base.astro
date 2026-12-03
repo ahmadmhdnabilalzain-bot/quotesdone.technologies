@@ -42,13 +42,8 @@ const socialImage = new URL('/og.png', SITE_ORIGIN).href;
     <meta charset="utf-8" />
     <!-- Before first paint, so the layout never changes when scripts arrive: `js` (scripted layout)
          and `hero-live` (a desktop-class screen that allows motion gets the live hero scene). -->
-    <script is:inline>
-      (function (d) {
-        d.classList.add('js');
-        var roomy = Math.min(innerWidth, innerHeight) >= 600 && innerWidth >= 768;
-        if (roomy && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('hero-live');
-      })(document.documentElement);
-    </script>
+    <!-- Sets the js and hero-live classes before first paint. Static file so the CSP can stay free of 'unsafe-inline'. -->
+    <script is:inline src="/boot-early.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />

@@ -1,0 +1,26 @@
+{
+  "sent": {
+    "title": "Message sent. QuotesDone Technologies",
+    "description": "Your message to QuotesDone Technologies was sent. We will reply to the e-mail address you gave.",
+    "headline": "Message sent",
+    "body": "Thank you. We will reply to the e-mail address you gave."
+  },
+  "not-sent": {
+    "title": "Message not sent. QuotesDone Technologies",
+    "description": "Your message to QuotesDone Technologies could not be sent. Try again in a moment.",
+    "headline": "Your message was not sent",
+    "body": "Something went wrong while sending. Please try again in a moment."
+  },
+  "check-form": {
+    "title": "Check the form. QuotesDone Technologies",
+    "description": "Some fields in your message to QuotesDone Technologies need attention. Check them and send the form again.",
+    "headline": "Check the form",
+    "body": "Some fields need attention. Go back to the form, check the fields marked in error and send it again."
+  },
+  "maybe-sent": {
+    "title": "Message may have been sent. QuotesDone Technologies",
+    "description": "Sending your message to QuotesDone Technologies took longer than usual. It may have been sent, so wait before you try again.",
+    "headline": "This is taking longer than usual",
+    "body": "Your message may have been sent. Please wait before you try again, so that it is not sent twice."
+  }
+}

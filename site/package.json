@@ -15,7 +15,9 @@
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test",
     "check": "node scripts/check-content.mjs && node scripts/check-budgets.mjs",
-    "lint": "astro check && node scripts/lint-source.mjs",
+    "lint": "astro check && tsc --noEmit -p tsconfig.server.json && node scripts/lint-source.mjs",
+    "build:functions": "node scripts/build-functions.mjs",
+    "build:sender": "wrangler deploy --dry-run --outdir dist --config workers/contact-sender/wrangler.jsonc",
     "check:dead": "node scripts/check-dead.mjs",
     "check:dupes": "jscpd",
     "og": "node scripts/make-og.mjs",
@@ -37,6 +39,7 @@
     "knip": "6.50.0",
     "sharp": "0.35.5",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
   }
 }
