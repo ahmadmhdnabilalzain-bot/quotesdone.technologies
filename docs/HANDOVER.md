@@ -2,6 +2,20 @@
 
 Resume point for any account/session. Update at every milestone; newest checkpoint on top.
 
+## CURRENT STATE (2026-12-03): v3 design round in progress
+- Branch: `claude/gifted-maxwell-ne88ec` (push only here). Draft PR: ahmadmhdnabilalzain-bot/quotesdone.technologies#1.
+- Spec: `docs/website/MASTER_BRIEF.md` (owner's brief, wins over everything). Day-1 3D build discarded (ledger #51).
+- v2 (built without skills) rejected by owner (ledger #56). It remains only as skeleton: routes, copy JSON, `src/lib`, tests. Gate was green at merge: astro check 0, lint ok, 96 unit, build 12 pages, budgets ok, e2e 72.
+- v3 = redo the LOOK with the owner's skills. Direction + worker contracts: `docs/website/v3-design.md` (Apple-style product tiles with REAL product screenshots, surface-separated sections, lit 3D hero object, owner's `my-design-standard`).
+- Method (owner, standing): lead session plans/briefs/reviews only; every task runs in its own cloud sub-session on Haiku 5.5, effort medium, branch `claude/v3-<task>`, env `env_01RGeGJecB8wqWKuCzgMwiCH` (allows quotesdone.com, sonobolt.com); lead checks every 5 minutes, merges, runs the gate, reviews screenshots.
+- v3 workers: foundation, media, hero, home, inner. Next: merge in that order, gate, review at 375/768/1280/1440 against `my-design-standard`, fix rounds, then a private preview link for the owner; owner buys the domain after approving.
+- Owner's setup: `docs/engineering-standards.md` + skills in `.claude/skills/` (my-design-standard, my-ux-laws, threejs-*, site-check, ...). `~/.claude` in a cloud session is ephemeral: re-run the owner's `claude-setup.sh` (case B) if more skills are needed.
+- Facts: Sonobolt = "Launching soon" (not live), MubinFlow = "In development", QuotesDone = live. Never "L.L.C."; never link app.sonobolt.com. Fact-check: `site/docs/fact-check-2026-12-02.md`.
+- Open owner items: approve product screenshots; company inbox for the contact form (`CONTACT_ENDPOINT` empty); domain purchase after design approval.
+- Run: `cd site && npm ci && npm run dev`. Gate: `npm run lint && npx astro check && npx vitest run && npm run build && npm run check && npm run test:e2e -- --trace off`.
+
+Everything below is history from 2026-11-26 (day-1 build, logo work); the branch note there is stale.
+
 ## How to resume
 1. Read `.claude/skills/session-rules/SKILL.md` (standing rules), this file, `docs/LEDGER.md`.
 2. Work on branch `claude/sleepy-newton-64snxe`; push there only.
