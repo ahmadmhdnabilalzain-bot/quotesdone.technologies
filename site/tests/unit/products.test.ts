@@ -36,7 +36,7 @@ describe('portfolio order and statuses', () => {
     expect(products.map((p) => [p.status, p.statusLabel])).toEqual([
       ['in-development', 'Launching soon'],
       ['live', 'Live product'],
-      ['in-development', 'In development'],
+      ['available', 'Available'],
     ]);
   });
 
@@ -46,17 +46,26 @@ describe('portfolio order and statuses', () => {
 
   it('maps statuses to the two .status dot states', () => {
     expect(statusState('live')).toBe('live');
+    expect(statusState('available')).toBe('live');
     expect(statusState('in-development')).toBe('in-development');
     expect(statusState('private-preview')).toBe('in-development');
   });
 });
 
 describe('CTA and link rules', () => {
-  it('MubinFlow has no external URL, is not live, and links to its own page', () => {
+  it('MubinFlow is available on sale and its own https site is the primary action', () => {
     const m = byName('mubinflow');
-    expect(m.externalUrl).toBeUndefined();
-    expect(m.status).not.toBe('live');
-    expect(m.primaryActionHref).toBe('/products/mubinflow');
+    expect(m.status).toBe('available');
+    expect(m.statusLabel).toBe('Available');
+    expect(m.externalUrl).toBe('https://mubinflow.ae');
+    expect(m.primaryActionHref).toBe('https://mubinflow.ae');
+    expect(m.detail.cta).toEqual({ label: 'Visit mubinflow.ae', href: 'https://mubinflow.ae' });
+  });
+
+  it('MubinFlow carries the status line and never says it is in development, launching or in early access', () => {
+    const m = byName('mubinflow');
+    expect(m.detail.whereItStands?.body).toBe('Delivered customised for each client.');
+    expect(JSON.stringify(m)).not.toMatch(/in development|in-development|coming soon|launching|early access|not yet available/i);
   });
 
   it('QuotesDone is live and its https site is the primary action', () => {
@@ -86,10 +95,6 @@ describe('CTA and link rules', () => {
     const s = byName('sonobolt');
     expect(s.externalUrl).toBe('https://sonobolt.com');
     expect(JSON.stringify(s)).not.toContain('app.sonobolt.com');
-  });
-
-  it('MubinFlow asks by contact, not by walkthrough or preview request', () => {
-    expect(byName('mubinflow').detail.cta).toEqual({ label: 'Ask about MubinFlow', href: '/contact' });
   });
 
   it('every corporate path is the product slug under /products', () => {
@@ -128,8 +133,9 @@ describe('validation', () => {
     expect(() => parseProduct(withChange({ externalUrl: 'https://mubinflow.example' }), 'bad.json')).toThrow(/primaryActionHref must be/);
   });
 
-  it('rejects a live product without an external URL', () => {
-    expect(() => parseProduct(withChange({ status: 'live' }), 'bad.json')).toThrow(/needs an externalUrl/);
+  it('rejects a live or available product without an external URL', () => {
+    expect(() => parseProduct(withChange({ status: 'live', externalUrl: undefined }), 'bad.json')).toThrow(/live product needs an externalUrl/);
+    expect(() => parseProduct(withChange({ status: 'available', externalUrl: undefined }), 'bad.json')).toThrow(/available product needs an externalUrl/);
   });
 
   it('rejects an unknown status and a non-https URL', () => {
@@ -166,10 +172,9 @@ describe('SEO and structured data', () => {
     }
   });
 
-  it('SoftwareApplication JSON-LD only for the live products, with no ratings or offers', () => {
-    expect(softwareApplicationJsonLd(byName('mubinflow'))).toBeNull();
+  it('SoftwareApplication JSON-LD only for the products on sale, with no ratings or offers', () => {
     expect(softwareApplicationJsonLd(byName('sonobolt'))).toBeNull();
-    for (const slug of ['quotesdone']) {
+    for (const slug of ['quotesdone', 'mubinflow']) {
       const ld = softwareApplicationJsonLd(byName(slug));
       expect(ld).toMatchObject({
         '@type': 'SoftwareApplication',
@@ -211,11 +216,10 @@ describe('Sonobolt and QuotesDone facts', () => {
     expect(everything).not.toMatch(/every supplier|every trade|guaranteed/i);
   });
 
-  it('MubinFlow lists the seven development areas and claims no compliance, accuracy or approval', () => {
+  it('MubinFlow lists its seven areas and claims no compliance, accuracy or approval', () => {
     const m = byName('mubinflow');
     expect(m.detail.coverage?.items).toHaveLength(7);
-    expect(m.detail.coverage?.intro).toMatch(/development direction/);
-    expect(m.detail.coverage?.intro).toMatch(/None of them is available yet/);
+    expect(m.detail.coverage?.intro).toBe('The areas MubinFlow covers.');
     expect(JSON.stringify(m)).not.toMatch(/compliant|accurate|certif|approved|regulator|Ministry|decides|calculates pay/i);
   });
 });
