@@ -1,35 +1,112 @@
 ---
 /**
- * STAND-IN (v3 home worker). The media worker owns the real component; this one keeps the same
- * props so the home sections render before the merge. It draws a neutral 16:10 placeholder block,
- * never a fake screenshot. Replace this file with the real one at merge.
+ * A real capture of a live product page, optimised and framed.
  *
- * Props: product ('sonobolt' | 'quotesdone'), view ('hero' | 'detail' | 'phone'), eager (optional).
+ *   <ProductShot product="sonobolt" view="hero" eager />
+ *   <ProductShot product="quotesdone" view="phone" />
+ *
+ * - Desktop views (hero, detail) sit in a browser frame: a thin top bar with three neutral dots.
+ * - The phone view sits in a plain rounded bezel.
+ * - The frame takes its colours from `currentColor`, so the same hairline reads correctly on a
+ *   Carbon or an Alloy surface without a theme switch.
+ * - astro:assets <Picture>: AVIF and WebP, responsive widths, width and height set (no layout
+ *   shift), lazy unless `eager`. The source is the real capture; nothing is drawn in the frame.
  */
+import { Picture } from 'astro:assets';
+import { getProductShot, type ProductKey, type ShotView } from '../../lib/product-media.ts';
+
 interface Props {
-  product: 'sonobolt' | 'quotesdone';
-  view?: 'hero' | 'detail' | 'phone';
+  product: ProductKey;
+  view: ShotView;
+  /** Load now instead of lazily. Use for the one image above the fold on a page. */
   eager?: boolean;
+  class?: string;
 }
 
-const { product, view = 'hero' } = Astro.props;
-const label = product === 'sonobolt' ? 'Sonobolt' : 'QuotesDone';
+const { product, view, eager = false, class: className } = Astro.props;
+const shot = getProductShot(product, view);
+const isPhone = shot.frame === 'phone';
+
+// Widths cover 1x and 2x on the largest size each frame reaches; the browser never downloads more.
+const widths = isPhone ? [360, 540, 720] : [640, 960, 1280, 1600, 1920];
+const sizes = isPhone ? '(min-width: 48rem) 22rem, 72vw' : '(min-width: 80rem) 1200px, 92vw';
 ---
-<div class={`shot shot--browser shot--${view}`} data-product={product}>
-  <div class="shot__placeholder" role="img" aria-label={`${label} product screenshot (placeholder)`}></div>
-</div>
+
+<figure class:list={['shot', isPhone ? 'shot--phone' : 'shot--browser', className]} data-product={product} data-view={view}>
+  {
+    !isPhone && (
+      <div class="shot__bar" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+    )
+  }
+  <div class="shot__media">
+    <Picture
+      src={shot.import}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={widths}
+      sizes={sizes}
+      quality={isPhone ? 74 : 72}
+      alt={shot.alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      decoding="async"
+    />
+  </div>
+</figure>
 
 <style>
   .shot {
+    margin: 0;
     inline-size: 100%;
+    color: inherit;
+  }
+
+  /* Browser frame: one radius, one hairline, no shadow. Colours follow the surface's text colour. */
+  .shot--browser {
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
     border-radius: 12px;
     overflow: hidden;
-    background: var(--graphite, #23262c);
   }
-  .shot__placeholder {
-    aspect-ratio: 16 / 10;
-    background: var(--graphite, #23262c);
-    border: 1px solid color-mix(in oklab, var(--alloy, #eceae4) 14%, transparent);
-    border-radius: 12px;
+
+  .shot__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    block-size: 28px;
+    padding-inline: 12px;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+    border-block-end: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .shot__bar span {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentColor 24%, transparent);
+  }
+
+  /* Phone frame: a plain rounded bezel around the capture. */
+  .shot--phone {
+    padding: 10px;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: 44px;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+  }
+
+  .shot--phone .shot__media {
+    border-radius: 34px;
+    overflow: hidden;
+  }
+
+  /* <Picture> renders its own img, outside this component's scope: reach it through the wrapper. */
+  .shot__media :global(picture),
+  .shot__media :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
   }
 </style>
