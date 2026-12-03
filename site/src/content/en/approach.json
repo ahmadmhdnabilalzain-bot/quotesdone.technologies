@@ -1,7 +1,7 @@
 {
   "$source": "docs/website/MASTER_BRIEF.md section 8.2. Edit the brief first, then this file.",
   "meta": {
-    "title": "Our approach. QuotesDone Technologies",
+    "title": "Our approach: how we build software. QuotesDone Technologies",
     "description": "How QuotesDone Technologies works: start with the real process, design for the people who use it, and automate only the repetitive work."
   },
   "crumb": "Our approach",

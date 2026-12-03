@@ -1,7 +1,7 @@
 {
   "$source": "docs/website/copy-v1.md section 3 (home keys, used by components/home) and docs/website/MASTER_BRIEF.md section 8.1 (the `page` block, used by /company). Edit the deck or the brief first, then this file.",
   "meta": {
-    "title": "Company. QuotesDone Technologies",
+    "title": "Company: who we are and how we work. QuotesDone Technologies",
     "description": "QuotesDone Technologies is a software company in Dubai. It builds independent products, among them Sonobolt, QuotesDone and MubinFlow."
   },
   "page": {

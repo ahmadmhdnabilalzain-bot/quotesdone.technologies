@@ -40,11 +40,13 @@ const socialImage = new URL('/og.png', SITE_ORIGIN).href;
 <html lang={lang} dir={dir}>
   <head>
     <meta charset="utf-8" />
-    <!-- Before first paint, so the layout never changes when scripts arrive: `js` (scripted layout)
-         and `hero-live` (a desktop-class screen that allows motion gets the live hero scene). -->
-    <!-- Sets the js and hero-live classes before first paint. Static file so the CSP can stay free of 'unsafe-inline'. -->
-    <script is:inline src="/boot-early.js"></script>
+    <!-- The viewport comes first: boot-early.js reads innerWidth, and before this tag is applied a phone
+         reports a 980 px desktop width and would fetch the 3D scene (ledger #182, #186). -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Before first paint, so the layout never changes when scripts arrive: `js` (scripted layout)
+         and `hero-live` (a desktop-class screen that allows motion gets the live hero scene).
+         Static file so the CSP can stay free of 'unsafe-inline'. -->
+    <script is:inline src="/boot-early.js"></script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark" />
@@ -69,6 +71,8 @@ const socialImage = new URL('/og.png', SITE_ORIGIN).href;
     <meta name="twitter:image" content={socialImage} />
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     {ldBlocks.map((block) => <script type="application/ld+json" set:html={block} />)}
   </head>
   <body>

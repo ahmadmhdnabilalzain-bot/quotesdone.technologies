@@ -42,6 +42,8 @@ const trail: Crumb[] = [{ name: pages.common.home, path: '/' }, ...crumbs];
 <style>
   .product-head {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: clip;
     gap: var(--s-3);
     padding-block: var(--s-6) var(--s-8);
     justify-items: start;

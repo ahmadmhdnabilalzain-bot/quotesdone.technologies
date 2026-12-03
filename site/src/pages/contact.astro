@@ -60,7 +60,9 @@ const crumbs = [
   .contact-products__link { display: inline-flex; align-items: center; min-block-size: 44px; overflow-wrap: anywhere; }
   .contact-address { display: grid; gap: var(--s-half); font-style: normal; color: var(--fg-muted); }
   .contact-address p { margin: 0; }
-  .contact-main { display: grid; gap: var(--s-6); align-content: start; min-inline-size: 0; }
+  /* One track of zero minimum: the form's own minimum width must not widen the page at 320 px (reflow). */
+  .contact-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-content: start; min-inline-size: 0; }
+  :global(.contact-main > *) { min-inline-size: 0; }
   .contact-main__title { font-size: var(--t-lg); }
   @media (min-width: 48rem) {
     .contact-layout { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }

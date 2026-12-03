@@ -10,7 +10,7 @@ describe('content', () => {
   it('the homepage title and description are the approved ones', () => {
     expect(meta.title).toBe('QuotesDone Technologies. Software that moves work forward.');
     expect(meta.description).toBe(
-      'QuotesDone Technologies is a Dubai software company building focused products: Sonobolt, QuotesDone and MubinFlow.',
+      'QuotesDone Technologies is a Dubai software company building focused products: Sonobolt, QuotesDone and MubinFlow. Read how we work.',
     );
   });
 
@@ -45,7 +45,7 @@ describe('content', () => {
 
   it('meta title and description lengths (structure-v1 §4.5)', () => {
     expect(meta.title.length).toBeLessThanOrEqual(60);
-    expect(meta.description.length).toBeGreaterThanOrEqual(110);
+    expect(meta.description.length).toBeGreaterThanOrEqual(120);
     expect(meta.description.length).toBeLessThanOrEqual(160);
   });
 });

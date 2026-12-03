@@ -111,6 +111,7 @@
   gap: var(--s-1);
   box-sizing: border-box;
   min-block-size: 44px;
+  max-inline-size: 100%;
   padding-inline: var(--s-3);
   border: var(--hairline) solid transparent;
   border-radius: var(--radius-control);
@@ -120,7 +121,10 @@
   line-height: 1.2;
   letter-spacing: var(--track-sm);
   text-decoration-line: none;
-  white-space: nowrap;
+  /* Wraps inside its container only when the text cannot fit (reflow at 320 px with a doubled font). */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
   cursor: pointer;
   transition:
     transform var(--dur-press) var(--ease-seat),
@@ -179,6 +183,8 @@
   align-items: center;
   gap: 0.4em;
   min-block-size: 44px;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   color: var(--fg);
   text-decoration-line: underline;
   text-decoration-thickness: var(--hairline);
@@ -308,6 +314,28 @@ html.js .site-header[data-menu="open"] .site-header__cta {
 .site-footer__col a {
   color: var(--fg);
   font-size: var(--t-sm);
+}
+
+/* Touch targets (owner's 44 px bar, ledger #182): every link in the page content, the header and
+   the footer gets a hit area at least 44 px tall and wide. The padding is cancelled by a negative
+   margin, so the text and the layout stay where they are; nothing visible changes. Buttons (.btn)
+   keep their own box. */
+:is(main, .site-header) a:not(.btn) {
+  --hit-pad-block: 1rem;
+  --hit-pad-inline: 0.5em;
+  padding-block: var(--hit-pad-block);
+  margin-block: calc(var(--hit-pad-block) * -1);
+  padding-inline: var(--hit-pad-inline);
+  margin-inline: calc(var(--hit-pad-inline) * -1);
+}
+/* Footer links are stacked in columns: a vertical padding would cover the next link (the Privacy
+   hit area took the clicks meant for Legal). Their 44 px comes from the line box instead. */
+.site-footer a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 0.5em;
+  margin-inline: -0.5em;
 }
 @media (min-width: 48rem) {
   .site-footer__heading { padding-block-start: 0; border-block-start: 0; }

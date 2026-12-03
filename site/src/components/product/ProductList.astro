@@ -42,7 +42,7 @@ const { headingLevel: Heading } = Astro.props;
     position: relative;
     overflow-x: clip;
   }
-  .pband__inner { display: grid; gap: var(--s-6); }
+  .pband__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
   /* Phones: the logo starts a little in, so the lines have room to arrive. */
   .pband__mark { padding-inline-start: 18%; }
   .pband__text { display: grid; gap: var(--s-2); justify-items: start; min-inline-size: 0; }

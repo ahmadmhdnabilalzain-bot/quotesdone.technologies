@@ -37,7 +37,8 @@ test('every route has its own title, description, canonical and Open Graph tags'
       twitterCard: document.querySelector('meta[name="twitter:card"]')?.getAttribute('content') ?? '',
     }));
     expect(head.title, route).not.toBe('');
-    expect(head.description.length, route).toBeGreaterThanOrEqual(110);
+    expect(head.description.length, route).toBeGreaterThanOrEqual(120);
+    expect(head.description.length, route).toBeLessThanOrEqual(160);
     expect(head.canonical, route).toMatch(/^https:\/\//);
     expect(head.ogTitle, route).toBe(head.title);
     expect(head.ogImage, route).toMatch(/\/og\.png$/);

@@ -21,7 +21,8 @@
     "check:dead": "node scripts/check-dead.mjs",
     "check:dupes": "jscpd",
     "og": "node scripts/make-og.mjs",
-    "hero:screens": "node scripts/make-hero-screens.mjs"
+    "hero:screens": "node scripts/make-hero-screens.mjs",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "astro": "7.4.13",

@@ -14,6 +14,7 @@ export const ROUTES = [
   '/legal',
   '/privacy',
   '/terms',
+  '/accessibility',
 ] as const;
 
 /** Widths the brief names: small phone, phone, tablet, laptop, desktop, large desktop. */

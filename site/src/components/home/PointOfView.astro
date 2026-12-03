@@ -39,6 +39,7 @@ const { heading, questions, resolution } = story.pointOfView;
     margin: 0;
   }
   .pov__questions {
+    grid-template-columns: minmax(0, 1fr);
     list-style: none;
     margin: clamp(3rem, 6vw, 5rem) 0 0;
     padding: 0;
@@ -49,6 +50,7 @@ const { heading, questions, resolution } = story.pointOfView;
   .pov__question {
     font-size: clamp(1.5rem, 2.6vw, 2.25rem);
     line-height: 1.2;
+    overflow-wrap: anywhere;
     letter-spacing: -0.02em;
     color: color-mix(in oklab, var(--alloy, #eceae4) 62%, transparent);
   }
@@ -58,5 +60,6 @@ const { heading, questions, resolution } = story.pointOfView;
     line-height: 1.35;
     font-weight: 500;
     max-inline-size: 36rem;
+    overflow-wrap: anywhere;
   }
 </style>

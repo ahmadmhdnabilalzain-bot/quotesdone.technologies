@@ -149,9 +149,9 @@ describe('validation', () => {
     expect(() => parseProduct({ ...sonobolt, primaryActionHref: 'https://example.com' }, 'bad.json')).toThrow(/primaryActionHref must be/);
   });
 
-  it('rejects a description outside the 110 to 160 character range', () => {
+  it('rejects a description outside the 120 to 160 character range', () => {
     const short = { ...sonobolt, detail: { ...sonobolt.detail, seo: { ...sonobolt.detail.seo, description: 'Too short.' } } };
-    expect(() => parseProduct(short, 'bad.json')).toThrow(/110 to 160/);
+    expect(() => parseProduct(short, 'bad.json')).toThrow(/120 to 160/);
   });
 });
 
@@ -165,9 +165,9 @@ describe('SEO and structured data', () => {
     }
   });
 
-  it('every meta description is 110 to 160 characters', () => {
+  it('every meta description is 120 to 160 characters', () => {
     for (const p of products) {
-      expect(p.detail.seo.description.length).toBeGreaterThanOrEqual(110);
+      expect(p.detail.seo.description.length).toBeGreaterThanOrEqual(120);
       expect(p.detail.seo.description.length).toBeLessThanOrEqual(160);
     }
   });

@@ -28,7 +28,7 @@
   },
   "legal": {
     "meta": {
-      "title": "Legal. QuotesDone Technologies",
+      "title": "Legal information and licence. QuotesDone Technologies",
       "description": "Who operates this site: QuotesDone Technologies, a Sole Establishment in Dubai, licensed by the Dubai Department of Economy and Tourism."
     },
     "headline": "Legal",
@@ -39,7 +39,7 @@
   },
   "privacy": {
     "meta": {
-      "title": "Privacy. QuotesDone Technologies",
+      "title": "Privacy: how the contact form uses your details. QuotesDone",
       "description": "This site has no accounts, cookies or analytics. The contact form sends the details you enter to the company by e-mail. Each product has its own privacy policy."
     },
     "headline": "Privacy",
@@ -116,7 +116,7 @@
   },
   "terms": {
     "meta": {
-      "title": "Terms. QuotesDone Technologies",
+      "title": "Terms of use for this website. QuotesDone Technologies",
       "description": "This site describes QuotesDone Technologies and its products. Each product is offered under its own terms, linked from this page."
     },
     "headline": "Terms",

@@ -1,0 +1,45 @@
+---
+/**
+ * Accessibility statement (ledger #182, #186): what we aim for, what we check, the known limits and
+ * how to report a barrier. Linked from the footer. Copy: src/content/en/accessibility.json.
+ */
+import Inner from '../layouts/Inner.astro';
+import Section from '../components/inner/Section.astro';
+import pages from '../content/en/pages.json';
+import page from '../content/en/accessibility.json';
+
+const crumbs = [{ name: page.crumb, path: '/accessibility' }];
+---
+<Inner
+  title={page.meta.title}
+  description={page.meta.description}
+  headline={page.headline}
+  lede={page.lede}
+  crumbs={crumbs}
+>
+  <Section heading={page.aimHeading} id="aim">
+    <p class="prose">{page.aim}</p>
+  </Section>
+  <Section heading={page.checkHeading} id="checks">
+    <ul class="page-list">
+      {page.checks.map((check) => (
+        <li>
+          <h3 class="page-list__title">{check.title}</h3>
+          <p class="page-list__body">{check.body}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+  <Section heading={page.limitsHeading} id="limits">
+    <ul class="page-list">
+      {page.limits.map((limit) => (
+        <li><p class="page-list__body">{limit}</p></li>
+      ))}
+    </ul>
+  </Section>
+  <Section heading={page.reportHeading} id="report">
+    <p class="prose">{page.report}</p>
+    <p class="prose"><a href="/contact">{pages.common.contact}</a></p>
+    <p class="prose">{page.reviewed}</p>
+  </Section>
+</Inner>

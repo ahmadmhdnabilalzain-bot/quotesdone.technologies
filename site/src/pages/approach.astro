@@ -63,7 +63,7 @@ const stages = method.approach.stages;
   .principle { display: grid; gap: var(--s-3); }
   .principle__title { font-size: var(--t-lg); max-inline-size: 26em; }
   .principle__body { color: var(--fg-muted); }
-  .cta { display: grid; gap: var(--s-6); justify-items: start; }
+  .cta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); justify-items: start; }
   .cta__title { font-size: var(--t-xl); max-inline-size: 22ch; }
   @media (min-width: 48rem) {
     .stages__list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-6); }

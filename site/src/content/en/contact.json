@@ -1,7 +1,7 @@
 {
   "$source": "docs/website/MASTER_BRIEF.md section 9 (copy and fields). Product contacts from pages.json (verified 2026-11-26). Validation messages live in src/lib/contact-form.ts; the reply states in src/lib/contact-client.ts. Edit the brief first, then this file.",
   "meta": {
-    "title": "Contact. QuotesDone Technologies",
+    "title": "Contact QuotesDone Technologies: tell us what you need",
     "description": "Contact QuotesDone Technologies, a Sole Establishment in Dubai. For help with a product, write to that product directly: Sonobolt or QuotesDone."
   },
   "crumb": "Contact",

@@ -28,8 +28,8 @@ for (const file of files.filter((f) => f.endsWith('.html'))) {
   for (const img of html.match(/<img\b[^>]*>/gi) ?? []) if (!/\balt=/.test(img)) problems.push(`${rel}: <img> without alt`);
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';
   const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
-  if (title.length === 0 || title.length > 60) problems.push(`${rel}: <title> length ${title.length} (1..60)`);
-  if (description.length < 110 || description.length > 160) problems.push(`${rel}: description length ${description.length} (110..160)`);
+  if (title.length < 50 || title.length > 60) problems.push(`${rel}: <title> length ${title.length} (50..60)`);
+  if (description.length < 120 || description.length > 160) problems.push(`${rel}: description length ${description.length} (120..160)`);
   if (!/<h1[\s>]/.test(html)) problems.push(`${rel}: no <h1>`);
 }
 

@@ -141,7 +141,7 @@ export function parseProduct(raw: unknown, source: string): PortfolioProduct {
 
   const seo = asObject(detailObj.seo, 'detail.seo', source);
   const seoDescription = text(seo, 'description', source, 'detail.seo.description');
-  if (seoDescription.length < 110 || seoDescription.length > 160) fail(source, `detail.seo.description is ${seoDescription.length} characters (110 to 160)`);
+  if (seoDescription.length < 120 || seoDescription.length > 160) fail(source, `detail.seo.description is ${seoDescription.length} characters (120 to 160)`);
   const seoTitle = text(seo, 'title', source, 'detail.seo.title');
   if (seoTitle.length > 60) fail(source, `detail.seo.title is ${seoTitle.length} characters (60 at most)`);
 

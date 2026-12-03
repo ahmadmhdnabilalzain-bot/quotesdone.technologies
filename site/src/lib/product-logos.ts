@@ -6,7 +6,7 @@
 import type { ImageMetadata } from 'astro';
 import settings from '../assets/products/logos/logos.json';
 import mubinflow from '../assets/products/logos/mubinflow.svg';
-import quotesdone from '../assets/products/logos/quotesdone-paper.png';
+import quotesdone from '../assets/products/logos/quotesdone-word-paper.png';
 import sonobolt from '../assets/products/logos/sonobolt.svg';
 import type { ProductSlug } from './products.ts';
 
