@@ -5,7 +5,7 @@
     "scripts/lint-source.mjs",
     "scripts/make-og.mjs",
     "scripts/capture-hero-posters.mjs",
-    "functions/**/*.ts",
+    "functions/api/*.ts",
     "workers/contact-sender/src/index.ts"
   ],
   "project": [

@@ -117,6 +117,9 @@ one e-mail with Cloudflare Email Routing's `send_email` binding and never retrie
 - Worker bindings: `EMAIL` (send_email, restricted to the one verified destination address), `RATE_LIMIT`
   (5 submissions per 60 seconds per connection address), secret `CONTACT_TO` (the inbox, set with
   `wrangler secret put`, never in the repo). Invocation logs are off, so the visitor's address is not kept.
+- The `EMAIL` restriction to the one verified destination is applied at deploy time by the lead, through the
+  Cloudflare API, because the address cannot be written in the repo. It must be re-applied at every sender
+  upload: a new upload that omits it leaves the binding unrestricted. Check it after each upload.
 - Email Routing is enabled on `quotesdone-technologies.com`; the sender address is
   `contact@quotesdone-technologies.com`.
 - Timeouts: Worker send 20 s, Function forward 25 s, rate limiter 2 s, browser 30 s. A timed-out send is
