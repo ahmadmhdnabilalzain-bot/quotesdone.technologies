@@ -52,16 +52,40 @@ describe('contact form: required fields', () => {
 });
 
 describe('contact form: email shape', () => {
-  it.each(['layla@example.com', 'a.b+c@sub.example.ae', 'x@y.co'])('accepts %s', (email) => {
+  it.each(['layla@example.com', 'a.b+c@sub.example.ae', 'x@y.co', 'first.last+tag@sub.example.ae', "o'neil@example.ae", 'a!#$%&*+/=?^_{|}~-b@x-y.example.ae'])('accepts %s', (email) => {
     expect(validateField('email', withChange({ email }))).toBeUndefined();
   });
 
-  it.each(['layla', 'layla@', '@example.com', 'layla@example', 'layla@example.c', 'la yla@example.com', 'a@b@c.com'])(
+  it.each([
+    'layla',
+    'layla@',
+    '@example.com',
+    'layla@example',
+    'layla@example.c',
+    'la yla@example.com',
+    'a@b@c.com',
+    'x@a.b>,bcc:c.tld',
+    'a@b.c;d@e.fg',
+    '"a b"@c.de',
+    'a@b.c<x>',
+    'a@-b.com',
+    'a@b..com',
+    'a@exa_mple.com',
+    'a(b)@c.de',
+    'a,b@c.de',
+    'ünal@example.ae',
+    'a@ex\u0430mple.ae',
+  ])(
     'rejects %s',
     (email) => {
       expect(validateField('email', withChange({ email }))).toBe(CONTACT_ERRORS.emailInvalid);
     },
   );
+
+  it('reports a well-formed address over 254 characters as too long, not as malformed', () => {
+    const long = `${'a'.repeat(250)}@b.co`;
+    expect(validateField('email', withChange({ email: long }))).toBe(CONTACT_ERRORS.emailTooLong);
+  });
 
   it('trims surrounding spaces before checking', () => {
     expect(validateField('email', withChange({ email: '  layla@example.com  ' }))).toBeUndefined();

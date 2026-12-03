@@ -71,14 +71,29 @@ export const CONTACT_ERRORS = {
   privacyRequired: 'Tick the box to agree, so we can answer your enquiry.',
 } as const;
 
-/** Simple shape check: something@something.tld. Deliverability is the inbox's job, not the form's. */
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Local part: ASCII letters, digits and the dot-atom specials. No space, quote, comma, angle bracket or colon. */
+const EMAIL_LOCAL = /^[A-Za-z0-9.!#$%&'*+/=?^_{|}~-]+$/;
+/** One domain label: letters, digits and inner hyphens. */
+const EMAIL_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
+const EMAIL_TLD = /^[A-Za-z]{2,}$/;
+/** Printable ASCII with no space: refuses control characters, bidi marks and look-alike Unicode in one check. */
+const PRINTABLE_ASCII_NO_SPACE = /^[\x21-\x7E]+$/;
 
 /**
- * Control characters and format marks (bidi overrides, isolates, zero-width characters). None
- * belongs in an address, and the address becomes the reply-to of the enquiry e-mail.
+ * The one address rule, used by the form in the browser and by the function on the server. Stricter
+ * than a general mail parser on purpose: anything that could smuggle a second recipient or a header
+ * into the reply-to is refused. Deliverability is the inbox's job, not the form's.
  */
-const UNSAFE_IN_ADDRESS = /[\p{Cc}\p{Cf}]/u;
+function isPlausibleEmail(value: string): boolean {
+  if (value.length > CONTACT_LIMITS.emailMax || !PRINTABLE_ASCII_NO_SPACE.test(value)) return false;
+  const at = value.lastIndexOf('@');
+  if (at <= 0) return false;
+  const local = value.slice(0, at);
+  const labels = value.slice(at + 1).split('.');
+  if (!EMAIL_LOCAL.test(local) || labels.length < 2) return false;
+  const tld = labels.pop() ?? '';
+  return EMAIL_TLD.test(tld) && labels.every((label) => EMAIL_LABEL.test(label));
+}
 
 /** Length in characters as a person counts them (code points, so emoji count once). */
 function charCount(text: string): number {
@@ -103,7 +118,7 @@ export function validateField(field: ContactField, input: ContactInput): string 
       const value = input.email.trim();
       if (value.length === 0) return CONTACT_ERRORS.emailRequired;
       if (charCount(value) > CONTACT_LIMITS.emailMax) return CONTACT_ERRORS.emailTooLong;
-      if (!EMAIL_SHAPE.test(value) || UNSAFE_IN_ADDRESS.test(value)) return CONTACT_ERRORS.emailInvalid;
+      if (!isPlausibleEmail(value)) return CONTACT_ERRORS.emailInvalid;
       return undefined;
     }
     case 'company': {
