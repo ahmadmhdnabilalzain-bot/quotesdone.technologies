@@ -171,3 +171,16 @@ export function panelRevealAt(index: number, progress: number): number {
 export function dollyAt(progress: number): number {
   return 1 - easeOutQuart(progress);
 }
+
+/** Empty margin left of the logo in its texture (scripts/make-hero-screens.mjs uses the same). */
+const LOGO_LEFT_GAP = 0.03;
+/** Half the height of the clickable band around a logo, as a share of its plane's height. */
+const LOGO_HALF_HEIGHT = 0.13;
+
+/**
+ * Whether a point on a logo's plane (u, v in 0..1) is on the logo itself. `fit` is the share of
+ * the plane's width the logo takes. The rest of the plane is empty and must not catch clicks.
+ */
+export function logoHit(u: number, v: number, fit: number): boolean {
+  return u >= 0 && u <= LOGO_LEFT_GAP * 2 + fit && Math.abs(v - 0.5) <= LOGO_HALF_HEIGHT;
+}

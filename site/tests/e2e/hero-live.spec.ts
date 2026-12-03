@@ -14,6 +14,7 @@ import { watchErrors } from './support';
 const DESKTOP_ONLY = 'hero-live runs on the desktop project; the iPhone project covers the still';
 const PHONE = { width: 375, height: 812 };
 const DESKTOP = { width: 1440, height: 900 };
+const SONOBOLT_LOGO = { x: 1070, y: 427 };
 /**
  * A blank or single-colour canvas has one value. The rendered scene measured 37,197 distinct RGBA
  * values in headless software GL, so 1,000 separates a real frame from a broken one with margin.
@@ -46,6 +47,19 @@ test('live mode: the canvas draws, the paths resolve and the headline shows', as
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('h1')).toHaveCSS('opacity', '1', { timeout: HEADLINE_TIMEOUT_MS });
   expect(errors).toEqual([]);
+});
+
+test('clicking a product logo in the scene opens that product page', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  const hero = page.locator('[data-hero]');
+  await expect(hero).toHaveAttribute('data-paths', 'resolved', { timeout: LIVE_TIMEOUT_MS });
+  // The middle of the Sonobolt logo at 1440 x 900 (see docs/website/review/hero-v5).
+  await page.mouse.move(SONOBOLT_LOGO.x, SONOBOLT_LOGO.y);
+  await expect.poll(() => hero.evaluate((node) => (node as HTMLElement).style.cursor)).toBe('pointer');
+  await page.mouse.click(SONOBOLT_LOGO.x, SONOBOLT_LOGO.y);
+  await expect(page).toHaveURL(/\/products\/sonobolt\/?$/);
 });
 
 test('the captured frame is not blank', async ({ page }) => {

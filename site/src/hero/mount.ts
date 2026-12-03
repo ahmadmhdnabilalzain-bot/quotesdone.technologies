@@ -33,6 +33,9 @@ const ON_SCREEN_SHARE = 0.3;
 export interface HeroMountOptions {
   /** Image URLs for the product logos (transparent), in the scene's order. */
   readonly screens: readonly string[];
+  /** Share of its plane's width each logo takes, and the page each logo opens, in the same order. */
+  readonly fits: readonly number[];
+  readonly links: readonly string[];
 }
 
 type CreateScene = typeof import('./scene.ts').createHeroScene;
@@ -139,7 +142,7 @@ function runScene(
   let scene: HeroScene;
   try {
     stage.append(canvas);
-    scene = createHeroScene(canvas, { ...measure(), screens: options.screens });
+    scene = createHeroScene(canvas, { ...measure(), screens: options.screens, fits: options.fits });
   } catch (error) {
     canvas.remove();
     log.warn('WebGL unavailable; still poster shown', error);
@@ -212,12 +215,25 @@ function runScene(
     if (live && imagesReady && move.progress() < 1) move.play();
   };
 
+  /** The logo under the pointer, once the opening move has finished and the pointer is not on the copy. */
+  const logoUnder = (event: MouseEvent): number | null => {
+    if (root.dataset.paths !== 'resolved') return null;
+    if (event.target instanceof Element && event.target.closest('a, button')) return null;
+    return scene.pick(event.clientX, event.clientY - (heroTop - window.scrollY));
+  };
   const onPointer = (event: PointerEvent): void => {
     if (event.pointerType === 'touch') return;
     scene.setPointer(
       ((event.clientX / window.innerWidth) * 2 - 1),
       ((event.clientY - (heroTop - window.scrollY)) / heroHeight) * 2 - 1,
     );
+    root.style.cursor = logoUnder(event) === null ? '' : 'pointer';
+  };
+  // A pointer shortcut only: the products section below carries the real, keyboard-reachable links.
+  const onClick = (event: MouseEvent): void => {
+    const index = logoUnder(event);
+    const link = index === null ? undefined : options.links[index];
+    if (link) window.location.assign(link);
   };
   const onLeave = (): void => scene.setPointer(0, 0);
   const observer = new IntersectionObserver(
@@ -256,6 +272,8 @@ function runScene(
     reducedQuery.removeEventListener('change', onReducedChange);
     root.removeEventListener('pointermove', onPointer);
     root.removeEventListener('pointerleave', onLeave);
+    root.removeEventListener('click', onClick);
+    root.style.cursor = '';
     try {
       scene.dispose();
     } catch (error) {
@@ -272,6 +290,7 @@ function runScene(
   });
   root.addEventListener('pointermove', onPointer, { passive: true });
   root.addEventListener('pointerleave', onLeave, { passive: true });
+  root.addEventListener('click', onClick);
   document.addEventListener('visibilitychange', update);
   reducedQuery.addEventListener('change', onReducedChange);
   observer.observe(root);

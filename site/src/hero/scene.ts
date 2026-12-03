@@ -16,11 +16,13 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Points,
+  Raycaster,
   Scene,
   ShaderMaterial,
   SRGBColorSpace,
   Texture,
   TextureLoader,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
@@ -36,6 +38,7 @@ import {
   dollyAt,
   frontAt,
   introAt,
+  logoHit,
   panelRevealAt,
   viewFor,
   type HeroView,
@@ -55,6 +58,8 @@ export interface HeroSceneOptions {
   readonly dpr: number;
   /** Image URLs for the product logos (transparent), in panel order. */
   readonly screens: readonly string[];
+  /** Share of its plane's width each logo takes, in the same order (for picking). */
+  readonly fits: readonly number[];
 }
 
 export interface HeroScene {
@@ -65,6 +70,8 @@ export interface HeroScene {
   setScroll(amount: number): void;
   resize(width: number, height: number, dpr: number): HeroView;
   view(): HeroView;
+  /** Which logo is under a point of the stage (CSS pixels from its top-left), or null. */
+  pick(x: number, y: number): number | null;
   /** Draws one frame. `deltaSeconds` (time since the last frame) keeps the easing rate-independent. */
   render(seconds: number, deltaSeconds?: number): void;
   dispose(): void;
@@ -385,6 +392,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   const reveals: { value: number }[] = [];
   const logoGeometry = track(new PlaneGeometry(PANEL.w, PANEL.h));
   const loading: Promise<void>[] = [];
+  const logos: Mesh[] = [];
 
   PANEL_CENTRES.forEach((centre, index) => {
     const reveal = { value: 0 };
@@ -422,6 +430,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
     logo.rotation.y = PANEL.yaw;
     logo.renderOrder = 2;
     scene.add(logo);
+    logos.push(logo);
   });
 
   let view = viewFor(options.width / options.height);
@@ -435,6 +444,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   const FOLLOW_RATE = 3.5;
   const DOLLY_DISTANCE = 1.6;
   const target = new Vector3();
+  const raycaster = new Raycaster();
+  const pickPoint = new Vector2();
 
   function applyView(): void {
     camera.fov = view.fovY;
@@ -493,6 +504,16 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
     },
     resize,
     view: () => view,
+    pick(x, y) {
+      pickPoint.set((x / width) * 2 - 1, 1 - (y / height) * 2);
+      raycaster.setFromCamera(pickPoint, camera);
+      for (let index = 0; index < logos.length; index += 1) {
+        const logo = logos[index];
+        const uv = logo ? raycaster.intersectObject(logo, false)[0]?.uv : undefined;
+        if (uv && logoHit(uv.x, uv.y, options.fits[index] ?? 0)) return index;
+      }
+      return null;
+    },
     render(seconds, deltaSeconds = 0) {
       time.value = seconds;
       placeCamera(seconds, deltaSeconds);

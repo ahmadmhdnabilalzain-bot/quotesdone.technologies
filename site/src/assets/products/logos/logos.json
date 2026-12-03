@@ -1,6 +1,6 @@
 {
-  "_about": "Product logos shown on the corporate site, copied unchanged from each product's own brand kit. ground = the product's own dark brand ground; fit = the share of a plate's width the logo takes (tuned so the three read at the same optical size).",
+  "_about": "Product logos shown on the corporate site, copied from each product's own brand kit (QuotesDone shown in one colour at the owner's request). ground = the product's own dark brand ground; fit = the share of a plate's width the logo takes (tuned so the three read at the same optical size).",
   "sonobolt": { "file": "sonobolt.svg", "ground": "#0b0b0c", "fit": 0.5, "source": "djai-engine docs/brand/kit/logo/svg/sonobolt-horizontal-on-dark.svg" },
-  "quotesdone": { "file": "quotesdone.png", "ground": "#0a1720", "fit": 0.62, "source": "quotesdone public/brand/logo-horizontal.png (empty margin trimmed)" },
+  "quotesdone": { "file": "quotesdone-paper.png", "ground": "#0a1720", "fit": 0.62, "source": "quotesdone public/brand/logo-horizontal.png (empty margin trimmed), recoloured to MubinFlow paper #f4f6f8 on this site (owner, ledger #81, #82); quotesdone.png beside it is the unchanged original" },
   "mubinflow": { "file": "mubinflow.svg", "ground": "#10151c", "fit": 0.54, "source": "HR-Payroll docs/brand/logo/final/mubinflow-wordmark-paper.svg" }
 }

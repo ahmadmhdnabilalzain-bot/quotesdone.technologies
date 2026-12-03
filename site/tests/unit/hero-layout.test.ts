@@ -9,6 +9,7 @@ import {
   dollyAt,
   frontAt,
   introAt,
+  logoHit,
   panelEdge,
   panelRevealAt,
   viewFor,
@@ -68,6 +69,14 @@ describe('hero layout', () => {
     const order = PANEL_CENTRES.map((_, index) => index).sort((a, b) => panelEdge(a).x - panelEdge(b).x);
     const [first, , last] = order;
     expect(panelRevealAt(first!, 0.5)).toBeGreaterThan(panelRevealAt(last!, 0.5));
+  });
+
+  it('treats only the logo itself as clickable, not the empty plane around it', () => {
+    expect(logoHit(0.3, 0.5, 0.5)).toBe(true);
+    expect(logoHit(0.3, 0.6, 0.5)).toBe(true);
+    expect(logoHit(0.8, 0.5, 0.5)).toBe(false);
+    expect(logoHit(0.3, 0.9, 0.5)).toBe(false);
+    expect(logoHit(-0.1, 0.5, 0.5)).toBe(false);
   });
 
   it('chooses the tall framing for portrait stages and pulls back on narrow desktops', () => {

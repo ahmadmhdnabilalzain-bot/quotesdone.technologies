@@ -2,6 +2,12 @@
 
 Resume point for any account/session. Update at every milestone; newest checkpoint on top.
 
+## ORDER OF WORK (owner, ledger #81 to #83, 2026-12-03)
+1. QuotesDone website (`quotesdone` repo, no longer read-only for this): new logo (owner dislikes the ring and check mark), MubinFlow colours on everything (ink #10151c, paper #f4f6f8), upgrade, fix issues found, owner's contact details removed and replaced by a form.
+2. Sonobolt (`djai-engine` repo): same.
+3. Back here. Approved list for this site: contact form sender (Cloudflare, inbox address server-side only), products shown working, hero quality down the page, Arabic, tuning on mobile phones, launch items. NOT wanted: proof figures, Golden Visa, any phone number.
+This site is paused at: hero logos clickable, QuotesDone logo in one colour as an interim (`quotesdone-paper.png`).
+
 ## CURRENT STATE (2026-12-03, latest): hero without rectangles (ledger #76, #77), waiting for the owner's look
 - Hero v5: NO screens, frames, reflections or name tabs. Logos float free (transparent textures from `npm run hero:screens`), each fed by a round bundle of streams that narrows into it (`layout.ts` `buildLanes`, `LANE_SPREAD`, `END_TAPER`); the plane is a borderless veil. Frame-rate guard in `site/src/hero/quality.ts` (pixel budget + governor, unit-tested), used by `mount.ts`. Real-GPU frame rate is still unmeasured: ask the owner for device and browser if he still sees lag. Frames: `docs/website/review/hero-v5/`.
 - Performance bar (ledger #79): must be smooth on the owner's Asus VivoBook in Edge (integrated graphics). Home order is now hero, products, point of view, then the rest. Product strips animate by CSS only (no script per frame).

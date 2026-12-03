@@ -11,16 +11,19 @@ import hero from '../../content/en/home-v2/hero.json';
 import mubinflowScreen from '../../assets/hero/mubinflow.webp?url';
 import quotesdoneScreen from '../../assets/hero/quotesdone.webp?url';
 import sonoboltScreen from '../../assets/hero/sonobolt.webp?url';
+import { getProductLogo } from '../../lib/product-logos.ts';
+import { products } from '../../lib/products.ts';
 
 const POSTER_WIDE = '/hero/wide.webp';
 const POSTER_MID = '/hero/wide-1440.webp';
 const POSTER_TALL = '/hero/tall.webp';
 // Order follows hero.paths. Transparent logo textures: npm run hero:screens.
-const SCREENS: Record<string, string> = { Sonobolt: sonoboltScreen, QuotesDone: quotesdoneScreen, MubinFlow: mubinflowScreen };
-const screens = hero.paths.map((name) => {
-  const screen = SCREENS[name];
-  if (!screen) throw new Error(`[hero] no screen texture for "${name}" (hero.json paths)`);
-  return screen;
+const SCREENS: Record<string, string> = { sonobolt: sonoboltScreen, quotesdone: quotesdoneScreen, mubinflow: mubinflowScreen };
+const logos = hero.paths.map((name) => {
+  const product = products.find((entry) => entry.name === name);
+  const src = product && SCREENS[product.slug];
+  if (!product || !src) throw new Error(`[hero] no product or logo texture for "${name}" (hero.json paths)`);
+  return { src, href: product.corporatePath, fit: getProductLogo(product.slug).fit };
 });
 ---
 
@@ -28,7 +31,7 @@ const screens = hero.paths.map((name) => {
   class="hero"
   data-hero
   data-paths="pending"
-  data-screens={JSON.stringify(screens)}
+  data-logos={JSON.stringify(logos)}
   aria-labelledby="hero-title"
 >
   <div class="hero__stage" data-hero-stage>
@@ -161,7 +164,11 @@ const screens = hero.paths.map((name) => {
   import { mountHero } from '../../hero/mount.ts';
   const root = document.querySelector<HTMLElement>('[data-hero]');
   if (root) {
-    const screens = JSON.parse(root.dataset.screens ?? '[]') as string[];
-    mountHero(root, { screens });
+    const logos = JSON.parse(root.dataset.logos ?? '[]') as { src: string; href: string; fit: number }[];
+    mountHero(root, {
+      screens: logos.map((logo) => logo.src),
+      fits: logos.map((logo) => logo.fit),
+      links: logos.map((logo) => logo.href),
+    });
   }
 </script>

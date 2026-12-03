@@ -14,7 +14,7 @@ const LOGOS = join(ROOT, 'src/assets/products/logos');
 const OUT = join(ROOT, 'src/assets/hero');
 const SIZE = { width: 1440, height: 900 };
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
-// A small gap between the end of the streams and the logo.
+// A small gap between the end of the streams and the logo (LOGO_LEFT_GAP in src/hero/layout.ts).
 const LEFT_GAP = 0.03;
 
 const settings = JSON.parse(await readFile(join(LOGOS, 'logos.json'), 'utf8'));
