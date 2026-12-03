@@ -18,7 +18,7 @@ const POSTERS = [
   { name: 'tall', width: 390, height: 780 },
 ];
 const HIDE_CHROME = `
-  header, .hero__inner, .hero__scrim, astro-dev-toolbar { visibility: hidden !important; }
+  header, .hero__inner, .hero__scrim, .hero__poster, astro-dev-toolbar { visibility: hidden !important; }
 `;
 
 await mkdir('public/hero', { recursive: true });
