@@ -1,0 +1,38 @@
+---
+/**
+ * Hero capture page (noindex). Renders the hero scene full-viewport at a fixed move progress, with no
+ * loop, so the poster images and intermediate frames are deterministic. Used by
+ * src/hero/tools/capture-posters.mjs. Query: ?p=0..1 (progress, default 1).
+ */
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Hero capture</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0e1013; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <script>
+      import { createHeroScene } from '../../hero/scene.ts';
+      const canvas = document.getElementById('stage') as HTMLCanvasElement;
+      const params = new URLSearchParams(location.search);
+      const progress = Math.min(1, Math.max(0, Number(params.get('p') ?? 1)));
+      const scene = createHeroScene(canvas, {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        dpr: window.devicePixelRatio || 1,
+        seed: 1,
+      });
+      scene.setProgress(progress);
+      scene.render(0);
+      document.documentElement.dataset.ready = 'true';
+    </script>
+  </body>
+</html>

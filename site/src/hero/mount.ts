@@ -1,48 +1,43 @@
 /**
- * Hero orchestration (DOM side). Shows the static poster at once, then, after first paint, loads
- * the three.js scene and runs the reveal. Every failure leaves the poster on screen.
+ * Hero orchestration (DOM side). The page shows the poster (the assembled object, pre-rendered) at
+ * once. After first paint, and only on a desktop-class screen with WebGL and without reduced motion,
+ * this loads the three.js scene, starts the single assembly move and keeps the loop running only
+ * while the hero is on screen and the tab is visible. Every failure leaves the poster in place.
  *
- * States, written to the section's data attributes:
- *   data-paths:  pending (labels hidden until the reveal ends) | resolved (labels visible)
+ * Section data attributes:
+ *   data-paths:  pending (labels hidden until the move ends) | resolved (labels visible)
  *   data-webgl:  on (canvas drawing, poster hidden) | absent (poster shown)
  *   data-frame:  wide | tall (which framing the labels use)
  */
 import { gsap } from 'gsap';
 import { createLogger } from '../lib/log.ts';
-import { type HeroFrame, projectEndpoints, viewFor } from './layout.ts';
-import type { HeroScene, NdcRect } from './scene.ts';
+import { labelAnchors, type HeroView, MOVE_SECONDS } from './layout.ts';
+import type { HeroScene } from './scene.ts';
 
 const log = createLogger('hero');
-const REVEAL_SECONDS = 4.2;
-/** Marker-to-label gap plus the leader, in CSS pixels (about one --s-2 unit). */
-const LABEL_GAP_PX = 16;
-const MOBILE_MAX_WIDTH = 768;
+/** Below this width the poster is the hero (a phone cannot afford the scene). */
+const SCENE_MIN_WIDTH = 768;
 
 export function mountHero(root: HTMLElement): void {
   const stage = root.querySelector<HTMLElement>('[data-hero-stage]');
-  const copy = root.querySelector<HTMLElement>('[data-hero-copy]');
   const labels = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-label]'));
-  if (!stage || !copy) return;
-  // Non-null locals for the nested functions below (narrowing does not reach them).
+  if (!stage) return;
   const stageEl: HTMLElement = stage;
-  const textBlock: HTMLElement = copy;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Labels start in place (they sit at the poster's endpoints). Only the animated path hides them.
-  placeLabels();
-  if (reduced) {
+  if (reduced || window.innerWidth < SCENE_MIN_WIDTH || !supportsWebGL()) {
+    // The poster is the assembled object, static. Labels sit where the poster puts them.
     root.dataset.paths = 'resolved';
     return;
   }
   root.dataset.paths = 'pending';
 
   const giveUp = (reason: string, error?: unknown): void => {
-    // The poster stays; the labels appear with it. Logged once, never thrown.
     log.warn(`staying on the still poster: ${reason}`, error ?? '');
     root.dataset.paths = 'resolved';
   };
 
-  // After first paint: the window load event, then one task later.
+  // After first paint: the load event, then one task later, so the copy and poster are on screen first.
   const start = (): void => {
     setTimeout(() => {
       import('./scene.ts')
@@ -59,23 +54,11 @@ export function mountHero(root: HTMLElement): void {
     canvas.setAttribute('aria-hidden', 'true');
     canvas.setAttribute('focusable', 'false');
 
-    const size = (): { width: number; height: number; dpr: number } => ({
-      width: Math.max(1, root.clientWidth),
-      height: Math.max(1, root.clientHeight),
-      dpr: Math.min(2, window.devicePixelRatio || 1),
-    });
-
+    const { width, height, dpr } = measure();
     let scene: HeroScene;
-    const { width, height, dpr } = size();
     try {
       stageEl.append(canvas);
-      scene = createHeroScene(canvas, {
-        width,
-        height,
-        dpr,
-        count: window.innerWidth < MOBILE_MAX_WIDTH ? 900 : 2600,
-        seed: 1,
-      });
+      scene = createHeroScene(canvas, { width, height, dpr, seed: 1 });
     } catch (error) {
       canvas.remove();
       giveUp('WebGL unavailable', error);
@@ -84,31 +67,49 @@ export function mountHero(root: HTMLElement): void {
 
     let running = false;
     let onScreen = false;
-    const state = { value: 0 };
-    const tween = gsap.to(state, {
+    let disposed = false;
+    const pointer = { x: 0, y: 0 };
+    const reveal = { value: 0 };
+    const move = gsap.to(reveal, {
       value: 1,
-      duration: REVEAL_SECONDS,
+      duration: MOVE_SECONDS,
       ease: 'none',
       paused: true,
-      onUpdate: () => scene.setProgress(state.value),
+      onUpdate: () => scene.setProgress(reveal.value),
       onComplete: () => {
         root.dataset.paths = 'resolved';
       },
     });
+
     const tick = (seconds: number): void => {
+      scene.setScroll(scrollAmount());
       scene.render(seconds);
     };
 
-    let disposed = false;
+    const update = (): void => {
+      const live = onScreen && document.visibilityState === 'visible' && !disposed;
+      if (live && !running) {
+        running = true;
+        gsap.ticker.add(tick);
+        move.play();
+      } else if (!live && running) {
+        running = false;
+        gsap.ticker.remove(tick);
+        move.pause();
+      }
+    };
+
     const teardown = (reason: string): void => {
       if (disposed) return;
       disposed = true;
       running = false;
       gsap.ticker.remove(tick);
-      tween.kill();
+      move.kill();
       observer.disconnect();
       resizer.disconnect();
       document.removeEventListener('visibilitychange', update);
+      root.removeEventListener('pointermove', onPointer);
+      root.removeEventListener('pointerleave', onLeave);
       try {
         scene.dispose();
       } catch (error) {
@@ -125,82 +126,83 @@ export function mountHero(root: HTMLElement): void {
       teardown('context lost');
     });
 
-    const update = (): void => {
-      const live = onScreen && document.visibilityState === 'visible';
-      if (live && !running) {
-        running = true;
-        gsap.ticker.add(tick);
-        tween.play();
-      } else if (!live && running) {
-        running = false;
-        gsap.ticker.remove(tick);
-        tween.pause();
-      }
-    };
-
-    const applyLayout = (): void => {
-      const s = size();
-      const view = scene.resize(s.width, s.height, s.dpr);
+    const applyView = (view: HeroView): void => {
       root.dataset.frame = view.frame;
-      placeLabels(view.aspect);
-      scene.setTextRect(textRect());
+      placeLabels(view);
     };
 
-    const textRect = (): NdcRect => {
+    const onPointer = (event: PointerEvent): void => {
+      if (event.pointerType === 'touch') return;
       const box = root.getBoundingClientRect();
-      const r = textBlock.getBoundingClientRect();
-      const pad = 0.03;
-      const u0 = (r.left - box.left) / box.width - pad;
-      const u1 = (r.right - box.left) / box.width + pad;
-      const v0 = (r.top - box.top) / box.height - pad;
-      const v1 = (r.bottom - box.top) / box.height + pad;
-      return { minX: 2 * u0 - 1, maxX: 2 * u1 - 1, minY: 1 - 2 * v1, maxY: 1 - 2 * v0 };
+      pointer.x = ((event.clientX - box.left) / box.width) * 2 - 1;
+      pointer.y = ((event.clientY - box.top) / box.height) * 2 - 1;
+      scene.setPointer(pointer.x, pointer.y);
     };
+    const onLeave = (): void => {
+      scene.setPointer(0, 0);
+    };
+    root.addEventListener('pointermove', onPointer, { passive: true });
+    root.addEventListener('pointerleave', onLeave, { passive: true });
 
     const observer = new IntersectionObserver(
       (entries) => {
-        onScreen = entries.some((e) => e.isIntersecting);
+        onScreen = entries.some((entry) => entry.isIntersecting);
         update();
       },
-      { threshold: 0.01 },
+      { threshold: 0 },
     );
     observer.observe(root);
-    const resizer = new ResizeObserver(() => applyLayout());
+    const resizer = new ResizeObserver(() => {
+      const size = measure();
+      applyView(scene.resize(size.width, size.height, size.dpr));
+    });
     resizer.observe(root);
     document.addEventListener('visibilitychange', update);
 
-    // First frame: the reveal's start state, drawn before the poster lets go (no blank flash).
+    // The first frame is the scattered state, drawn before the poster lets go (no blank flash).
     scene.setProgress(0);
     scene.render(0);
-    applyLayout();
+    applyView(scene.view());
     root.dataset.webgl = 'on';
     update();
   }
 
-  /** Puts each product label at its path end (the same projection the scene uses). */
-  function placeLabels(aspect?: number): void {
+  function measure(): { width: number; height: number; dpr: number } {
+    return {
+      width: Math.max(1, root.clientWidth),
+      height: Math.max(1, root.clientHeight),
+      dpr: Math.min(2, window.devicePixelRatio || 1),
+    };
+  }
+
+  function scrollAmount(): number {
     const box = root.getBoundingClientRect();
-    const a = aspect ?? (box.width > 0 && box.height > 0 ? box.width / box.height : 1.6);
-    const view = viewFor(a);
-    const ends = projectEndpoints(view);
-    const frame: HeroFrame = view.frame;
+    if (box.height <= 0) return 0;
+    return Math.min(1, Math.max(0, -box.top / box.height));
+  }
+
+  /** Puts each product label at its channel end: the same anchors the scene and the poster use. */
+  function placeLabels(view: HeroView): void {
+    const anchors = labelAnchors(view, labels.length);
     labels.forEach((label, i) => {
-      const at = ends[i];
+      const at = anchors[i];
       if (!at) return;
-      const [x, y] = at;
-      if (frame === 'wide') {
-        label.style.setProperty('--wx', `${(x * 100).toFixed(3)}%`);
-        label.style.setProperty('--wy', `${(y * 100).toFixed(3)}%`);
-      } else {
-        label.style.setProperty('--tx', `${(x * 100).toFixed(3)}%`);
-        label.style.setProperty('--ty', `${(y * 100).toFixed(3)}%`);
-      }
-      // A label that would run past the right edge sits on the left of its marker instead.
-      const width = box.width > 0 ? box.width : 1;
-      const room = (1 - x) * width;
-      const needed = label.offsetWidth + LABEL_GAP_PX + 8;
-      label.dataset.side = room < needed && x * width >= needed ? 'end' : 'start';
+      const prefix = view.frame === 'wide' ? 'w' : 't';
+      label.style.setProperty(`--${prefix}x`, `${(at.x * 100).toFixed(3)}%`);
+      label.style.setProperty(`--${prefix}y`, `${(at.y * 100).toFixed(3)}%`);
     });
-    root.dataset.frame = frame;
   }
 }
+
+function supportsWebGL(): boolean {
+  try {
+    const probe = document.createElement('canvas');
+    const gl = probe.getContext('webgl2');
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+

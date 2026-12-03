@@ -1,22 +1,35 @@
 ---
 /**
- * Signature hero: "complexity resolves into clarity". Static by default (the SVG poster, built at
- * compile time from src/hero/layout.ts); the WebGL scene (src/hero/scene.ts) starts after first
- * paint and cross-fades over it. All words are in this HTML, so the page reads with JS off.
+ * Signature hero: a machined monolith assembles from scattered cells, and three rhodamine channels run
+ * out to the product names. The poster is the assembled object, pre-rendered from the same scene, so
+ * the first paint, no-JS, reduced motion, no-WebGL and phones all show the finished object. The WebGL
+ * scene (src/hero/scene.ts) replaces it on desktop after first paint. All words are in this HTML.
  */
 import hero from '../../content/en/home-v2/hero.json';
-import { projectEndpoints, viewFor } from '../../hero/layout.ts';
+import { labelAnchors, viewFor } from '../../hero/layout.ts';
 
-// Static label positions for both framings (the runtime recomputes them for the real viewport).
-const wideEnds = projectEndpoints(viewFor(1.6));
-const tallEnds = projectEndpoints(viewFor(0.46));
+// Label anchors for both framings (the runtime recomputes them for the real viewport).
+const wideAnchors = labelAnchors(viewFor(1.6), hero.paths.length);
+const tallAnchors = labelAnchors(viewFor(0.52), hero.paths.length);
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
+const POSTER_WIDE = '/hero/wide.svg';
+const POSTER_TALL = '/hero/tall.svg';
 ---
 
-<section class="hero" data-hero data-paths="static" aria-labelledby="hero-title">
+<section class="hero" data-hero data-paths="pending" aria-labelledby="hero-title">
   <div class="hero__stage" data-hero-stage>
-    <img class="hero__poster hero__poster--wide" src="/hero/wide.svg" alt="" width="1600" height="1000" decoding="async" />
-    <img class="hero__poster hero__poster--tall" src="/hero/tall.svg" alt="" width="460" height="1000" decoding="async" />
+    <picture>
+      <source media="(max-width: 47.99rem)" srcset={POSTER_TALL} width="460" height="1000" />
+      <img
+        class="hero__poster"
+        src={POSTER_WIDE}
+        alt=""
+        width="1600"
+        height="1000"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </picture>
   </div>
   <div class="hero__scrim" aria-hidden="true"></div>
 
@@ -37,7 +50,7 @@ const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
       <li
         class="type-mono hero__label"
         data-hero-label
-        style={`--wx:${pct(wideEnds[i]![0])};--wy:${pct(wideEnds[i]![1])};--tx:${pct(tallEnds[i]![0])};--ty:${pct(tallEnds[i]![1])}`}
+        style={`--wx:${pct(wideAnchors[i]!.x)};--wy:${pct(wideAnchors[i]!.y)};--tx:${pct(tallAnchors[i]!.x)};--ty:${pct(tallAnchors[i]!.y)}`}
       >
         {name}
       </li>
@@ -56,38 +69,28 @@ const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
     flex-direction: column;
     justify-content: flex-end;
     min-block-size: 100svh;
-    /* Pulled up under the sticky header; the same amount is padded back inside. */
     margin-block-start: calc(-1 * var(--hero-top));
-    /* Phones: the copy is bottom-aligned and the scene sits above it in the upper band. */
-    padding-block: calc(var(--hero-top) + 28svh) var(--s-6);
+    padding-block: calc(var(--hero-top) + 40svh) var(--s-6);
     background: var(--bg);
     color: var(--fg);
   }
 
   .hero__stage { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  /* The picture wrapper adds no box: the image is positioned against the stage. */
+  .hero__stage picture { display: contents; }
   .hero__poster,
   .hero__canvas {
-    object-fit: cover;
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
+    object-fit: cover;
     max-inline-size: none;
   }
   .hero__canvas { opacity: 0; transition: opacity var(--dur-swap) var(--ease-hover); }
   .hero[data-webgl="on"] .hero__canvas { opacity: 1; }
   .hero__poster { transition: opacity var(--dur-swap) var(--ease-hover); }
   .hero[data-webgl="on"] .hero__poster { opacity: 0; }
-
-  /* Frame selection: the wide poster on wide screens, the tall one on phones. data-frame is set by
-     the script; without JS the viewport aspect decides. */
-  .hero__poster--tall { display: none; }
-  .hero[data-frame="tall"] .hero__poster--wide { display: none; }
-  .hero[data-frame="tall"] .hero__poster--tall { display: block; }
-  @media (max-aspect-ratio: 1/1) {
-    .hero:not([data-frame]) .hero__poster--wide { display: none; }
-    .hero:not([data-frame]) .hero__poster--tall { display: block; }
-  }
 
   /* Readability: a scrim from the ground on the text side, under the copy. */
   .hero__scrim {
@@ -101,8 +104,6 @@ const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
   .hero__inner { position: relative; z-index: 2; }
   .hero__copy { max-inline-size: 60rem; }
   .hero__eyebrow { margin: 0 0 var(--s-3); color: var(--fg-muted); }
-  /* Three lines at every size: the measure is set in ems of the headline's own size. The brief's
-     6.2vw would need a column wider than the scene; 4.9vw keeps the wide-screen line count at three. */
   .hero__title {
     font-size: clamp(2.75rem, 4.9vw, 5.5rem);
     max-inline-size: 10.6em;
@@ -118,7 +119,7 @@ const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
     margin-block-start: var(--s-5);
   }
 
-  /* Product labels: real text at the end of each path, in small mono, with a hairline leader. */
+  /* Product labels: small mono at each channel's end. Hidden until the move has finished. */
   .hero__paths {
     position: absolute;
     inset: 0;
@@ -130,40 +131,33 @@ const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
   }
   .hero__label {
     position: absolute;
-    inset-inline-start: calc(var(--wx) + var(--s-2));
+    inset-inline-start: var(--wx);
     inset-block-start: var(--wy);
-    translate: 0 -50%;
+    translate: var(--s-2) -50%;
     margin: 0;
     color: var(--fg);
     white-space: nowrap;
     transition: opacity 600ms var(--ease-enter);
   }
-  .hero__label::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: calc(-1 * var(--s-2) + var(--s-half));
-    inset-block-start: 50%;
-    inline-size: var(--s-1);
-    block-size: var(--hairline);
-    background: var(--signal);
-  }
-  .hero[data-frame="tall"] .hero__label {
-    inset-inline-start: calc(var(--tx) + var(--s-2));
-    inset-block-start: var(--ty);
-  }
-  @media (max-aspect-ratio: 1/1) {
-    .hero:not([data-frame]) .hero__label {
-      inset-inline-start: calc(var(--tx) + var(--s-2));
+  .hero[data-paths="pending"] .hero__label { opacity: 0; }
+  /* Tall framing (phones, portrait windows): the label sits above its channel, ending at the marker. */
+  @media (max-width: 47.99rem) {
+    .hero__label {
+      inset-inline-start: var(--tx);
       inset-block-start: var(--ty);
+      translate: -100% -140%;
     }
   }
-  /* A label flipped to the left of its marker: anchor it by its end edge (both frames). */
-  .hero__label[data-side="end"],
-  .hero[data-frame="tall"] .hero__label[data-side="end"] { inset-inline-start: auto; }
-  .hero__label[data-side="end"] { inset-inline-end: calc(100% - var(--wx) + var(--s-2)); }
-  .hero[data-frame="tall"] .hero__label[data-side="end"] { inset-inline-end: calc(100% - var(--tx) + var(--s-2)); }
-  .hero__label[data-side="end"]::before { inset-inline-start: auto; inset-inline-end: calc(-1 * var(--s-2) + var(--s-half)); }
-  .hero[data-paths="pending"] .hero__label { opacity: 0; }
+  .hero[data-frame="tall"] .hero__label {
+    inset-inline-start: var(--tx);
+    inset-block-start: var(--ty);
+    translate: -100% -140%;
+  }
+  .hero[data-frame="wide"] .hero__label {
+    inset-inline-start: var(--wx);
+    inset-block-start: var(--wy);
+    translate: var(--s-2) -50%;
+  }
 
   @media (min-width: 48rem) {
     .hero { padding-block: calc(var(--hero-top) + var(--s-10)) var(--s-10); }
@@ -174,6 +168,7 @@ const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
       background: linear-gradient(to left, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 34%, transparent 58%);
     }
   }
+
 
   /* Very narrow phones (320 to 384px): a smaller headline and a one-line eyebrow, so the first
      button stays above the fold at 320 x 700. */
