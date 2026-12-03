@@ -13,7 +13,7 @@ const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
 const surfaces = ['carbon', 'alloy', 'carbon'] as const;
 ---
 <Base title={copy.meta.title} description={copy.meta.description} jsonLd={[breadcrumbJsonLd(trail)]}>
-  <div class="frame products-page">
+  <div class="products-page">
     <div class="tile__inner">
       <ProductHead crumbs={crumbs} title={copy.headline} lede={copy.lede} />
       <p class="products-page__note">{copy.ownSites}</p>

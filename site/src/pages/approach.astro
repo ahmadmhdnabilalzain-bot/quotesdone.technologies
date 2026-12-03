@@ -15,7 +15,6 @@ const crumbs = [
 const stages = method.approach.stages;
 ---
 <Base title={approach.meta.title} description={approach.meta.description} jsonLd={[breadcrumbJsonLd(crumbs)]}>
-  <div class="frame">
     <PageHead title={approach.headline} crumbs={crumbs} />
 
     <section class="tile" data-surface="alloy" aria-labelledby="stages-title">
@@ -50,7 +49,6 @@ const stages = method.approach.stages;
         <a class="btn btn--primary" href={approach.cta.href}>{approach.cta.label}</a>
       </div>
     </section>
-  </div>
 </Base>
 
 <style>

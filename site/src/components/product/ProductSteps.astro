@@ -13,6 +13,8 @@ const two = (n: number) => String(n).padStart(2, '0');
   {workflows.map((workflow) => (
     <div class="steps__group">
       {workflow.title && <h3 class="steps__title">{workflow.title}</h3>}
+      <div class="steps__track" data-steps-list>
+        <span class="steps__rail" aria-hidden="true"></span>
       <ol class="steps__list">
         {workflow.steps.map((step, i) => (
           <li class="steps__item">
@@ -21,6 +23,7 @@ const two = (n: number) => String(n).padStart(2, '0');
           </li>
         ))}
       </ol>
+      </div>
     </div>
   ))}
 </div>
@@ -36,8 +39,11 @@ const two = (n: number) => String(n).padStart(2, '0');
     font-weight: var(--w-strong);
     line-height: var(--lh-snug);
   }
-  .steps__list { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
-  .steps__item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: baseline; }
+  .steps__track { position: relative; }
+  .steps__list { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+  /* The rail draws down beside the numbers (product-motion.ts). Visible by default for no-JS readers. */
+  .steps__rail { position: absolute; inset-block: 0; inset-inline-start: 0.42rem; inline-size: 1px; background: var(--rule-strong); transform-origin: top center; }
+  .steps__item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-4); align-items: baseline; padding-inline-start: var(--s-3); }
   .steps__num {
     font-family: var(--font-mono);
     font-size: var(--t-sm);
@@ -45,5 +51,5 @@ const two = (n: number) => String(n).padStart(2, '0');
     color: var(--fg-muted);
     font-variant-numeric: var(--num-tabular);
   }
-  .steps__text { font-size: var(--t-md); line-height: var(--leading-md); max-inline-size: 40.8rem; }
+  .steps__text { font-size: 1.0625rem; line-height: 1.47; max-inline-size: 40.8rem; }
 </style>

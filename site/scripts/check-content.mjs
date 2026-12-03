@@ -22,6 +22,8 @@ for (const file of files.filter((f) => /(^|\/)\.env/.test(f))) problems.push(`${
 for (const file of files.filter((f) => f.endsWith('.html'))) {
   const rel = relative(root, file);
   const html = readFileSync(file, 'utf8');
+  // Noindex pages (debug previews, capture pages) are not search content: they skip the SEO rules below.
+  if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue;
   for (const v of findContentViolations(visibleText(html))) problems.push(`${rel}: ${v.rule} "${v.match}" (${v.why})`);
   for (const img of html.match(/<img\b[^>]*>/gi) ?? []) if (!/\balt=/.test(img)) problems.push(`${rel}: <img> without alt`);
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';

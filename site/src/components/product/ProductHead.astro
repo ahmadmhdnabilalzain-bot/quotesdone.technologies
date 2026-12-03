@@ -29,7 +29,7 @@ const trail: Crumb[] = [{ name: pages.common.home, path: '/' }, ...crumbs];
     </ol>
   </nav>
   {name && <p class="product-head__name">{name}</p>}
-  <h1 class="product-head__title display">{title}</h1>
+  <h1 class="product-head__title display" data-reveal="lines">{title}</h1>
   {(eyebrow || status) && (
     <div class="product-head__meta">
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
