@@ -39,15 +39,9 @@ const { heading, body } = story.philosophy;
   }
   .phil__body {
     margin: 0;
-    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    font-size: 1.25rem;
     line-height: 1.5;
     max-inline-size: 36rem;
-    margin-inline-start: min(40%, 26rem);
     color: color-mix(in oklab, var(--carbon, #0e1013) 74%, transparent);
-  }
-  @media (max-width: 47.99rem) {
-    .phil__body {
-      margin-inline-start: 0;
-    }
   }
 </style>
