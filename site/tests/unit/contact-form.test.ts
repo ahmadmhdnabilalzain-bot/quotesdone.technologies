@@ -108,9 +108,9 @@ describe('contact form: company is optional', () => {
 });
 
 describe('contact form: topic', () => {
-  it('lists the four allowed topics in order', () => {
-    expect(CONTACT_TOPICS.map((t) => t.value)).toEqual(['product-enquiry', 'custom-software', 'partnership', 'other']);
-    expect(CONTACT_TOPICS.map((t) => t.label)).toEqual(['Product enquiry', 'Custom software', 'Partnership', 'Other']);
+  it('lists the five allowed topics in order, the privacy request last', () => {
+    expect(CONTACT_TOPICS.map((t) => t.value)).toEqual(['product-enquiry', 'custom-software', 'partnership', 'other', 'privacy-request']);
+    expect(CONTACT_TOPICS.map((t) => t.label)).toEqual(['Product enquiry', 'Custom software', 'Partnership', 'Other', 'Privacy request']);
   });
 
   it('accepts every allowed topic', () => {
