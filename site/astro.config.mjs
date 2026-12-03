@@ -9,8 +9,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: {
     format: 'directory',
-    // Keep the critical CSS inline only when tiny; the budget script measures either way.
-    inlineStylesheets: 'auto',
+    // Stylesheets stay external so the Content-Security-Policy in public/_headers can drop 'unsafe-inline' for style-src.
+    inlineStylesheets: 'never',
   },
   i18n: {
     // Arabic is prepared, not built: the `ar` pages are added in M6 (structure-v1 §5).
