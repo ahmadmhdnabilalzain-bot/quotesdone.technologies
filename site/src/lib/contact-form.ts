@@ -11,6 +11,7 @@ export const CONTACT_TOPICS = [
   { value: 'custom-software', label: 'Custom software' },
   { value: 'partnership', label: 'Partnership' },
   { value: 'other', label: 'Other' },
+  { value: 'privacy-request', label: 'Privacy request' },
 ] as const;
 
 export type ContactTopic = (typeof CONTACT_TOPICS)[number]['value'];

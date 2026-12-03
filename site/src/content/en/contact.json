@@ -10,8 +10,8 @@
   "sidebar": {
     "productsHeading": "For help with a product, contact the product directly",
     "products": [
-      { "product": "Sonobolt", "label": "support@sonobolt.com", "href": "mailto:support@sonobolt.com" },
-      { "product": "QuotesDone", "label": "quotesdone.com/contact", "href": "https://quotesdone.com/contact" }
+      { "product": "Sonobolt", "label": "sonobolt.com", "href": "https://sonobolt.com" },
+      { "product": "QuotesDone", "label": "quotesdone.ae/contact", "href": "https://quotesdone.ae/contact" }
     ],
     "companyHeading": "The company",
     "companyLines": ["QuotesDone Technologies", "Sole Establishment", "Dubai, United Arab Emirates"]
@@ -26,7 +26,7 @@
       "topic": { "label": "What are you contacting us about? (required)", "placeholder": "Choose one" },
       "message": { "label": "Message (required)", "hint": "At least 10 characters." },
       "privacy": {
-        "before": "I agree that QuotesDone Technologies uses these details to answer my enquiry, as described in the ",
+        "before": "I agree that QuotesDone Technologies uses these details to answer my enquiry, including processing by its hosting and e-mail provider, which may take place outside the UAE, as described in the ",
         "linkLabel": "privacy notice",
         "href": "/privacy/",
         "after": " (required)"
