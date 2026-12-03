@@ -77,8 +77,11 @@ Symptoms: visitors see "Could not send" or "may have been sent", or no enquiry r
    The events that point at a cause:
    - `contact.sender-unbound`: the Function has no `CONTACT_SENDER` binding (a deploy error).
    - `contact.rate-limit-unbound`: the Worker has no rate-limit binding (a deploy error).
-   - `send-failed` or `send-timeout` answers: the Worker could not send. Check the next step.
+   - `contact.send-failed` or `contact.send-timeout` (Worker): the e-mail was not sent. Check the next step.
+   - `contact.sender-timeout`, `contact.sender-unreachable` or `contact.sender-answer-unreadable` (Function):
+     the Function could not get a clean answer from the Worker.
    - `contact.rate-limited` alone is normal: a visitor sent more than 5 messages in a minute.
+   - Every line carries the request id (the Cloudflare ray id). Use it to match the Function and Worker lines.
 3. Check the Worker: `CONTACT_TO` is still set, the `EMAIL` binding is restricted to the verified destination,
    and Email Routing is enabled on `quotesdone-technologies.com`.
 4. If a deploy came before the fault, roll back the last deployment (see Rollback), then test again.
