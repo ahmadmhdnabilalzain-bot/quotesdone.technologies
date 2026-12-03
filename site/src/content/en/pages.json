@@ -16,7 +16,9 @@
     "licence": "DET Dubai Trader License No. 1633275",
     "authority": "Dubai Department of Economy and Tourism",
     "address": "Dubai, United Arab Emirates",
+    "founder": "Ahmad Alzain",
     "labels": {
+      "founder": "Founder",
       "name": "Name",
       "form": "Legal form",
       "licence": "Licence",
