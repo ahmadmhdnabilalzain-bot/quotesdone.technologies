@@ -60,7 +60,7 @@ const isCurrent = (href: string): boolean => here === href || here.startsWith(`$
   if (header && toggle && nav) {
     let open = false;
 
-    // Transparent over the top of the page, solid once the page has moved (CSS does the paint).
+    // Carbon at the top of the page, one surface step (slate) once it has moved (ui.css paints it).
     const syncScrolled = (): void => {
       if (window.scrollY > SCROLL_THRESHOLD_PX) header.setAttribute('data-scrolled', '');
       else header.removeAttribute('data-scrolled');
