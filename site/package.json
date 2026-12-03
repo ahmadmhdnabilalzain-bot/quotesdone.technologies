@@ -16,6 +16,8 @@
     "test:e2e": "npm run build && playwright test",
     "check": "node scripts/check-content.mjs && node scripts/check-budgets.mjs",
     "lint": "astro check && node scripts/lint-source.mjs",
+    "check:dead": "node scripts/check-dead.mjs",
+    "check:dupes": "jscpd",
     "og": "node scripts/make-og.mjs"
   },
   "dependencies": {
@@ -30,6 +32,9 @@
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.7",
     "@types/three": "0.187.0",
+    "jscpd": "5.4.3",
+    "knip": "6.50.0",
+    "sharp": "0.35.5",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

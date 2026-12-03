@@ -1,10 +1,10 @@
 /**
  * Renders the hero posters from the live scene (settled state, no page chrome) into public/hero/.
  * Run against a dev or preview server:  node scripts/capture-hero-posters.mjs http://localhost:4321
- * Needs sharp (already a dependency of Astro's image pipeline) and Playwright.
+ * Needs sharp (a pinned devDependency) and @playwright/test, the same Playwright the e2e suite uses.
  */
 import { mkdir } from 'node:fs/promises';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
 const base = process.argv[2];

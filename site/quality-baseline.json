@@ -1,0 +1,30 @@
+{
+  "_about": "Accepted knip findings (check:dead fails only on findings not listed here). Each is reviewed in docs/quality-report.md. Remove an entry when its code is removed.",
+  "findings": [
+    "files|tests/unit/helpers/svg-path.ts|tests/unit/helpers/svg-path.ts",
+    "exports|scripts/content-rules.mjs|CONTENT_RULES",
+    "exports|scripts/content-rules.mjs|BRIEF_EXEMPT_PHRASES",
+    "exports|src/lib/budgets.ts|GPU_BUDGETS",
+    "exports|src/lib/budgets.ts|FRAME_BUDGET_MS",
+    "exports|src/hero/layout.ts|clamp01",
+    "exports|src/hero/layout.ts|smoothstep",
+    "exports|src/hero/layout.ts|easeOutQuart",
+    "exports|src/hero/layout.ts|mulberry32",
+    "types|src/hero/layout.ts|HeroFrame",
+    "exports|src/motion/ui-motion.ts|initLineReveals",
+    "exports|src/motion/ui-motion.ts|initPageTransitions",
+    "exports|src/lib/log.ts|setVerbose",
+    "exports|src/lib/log.ts|setSink",
+    "exports|src/lib/log.ts|logHistory",
+    "exports|src/lib/log.ts|lastError",
+    "types|src/lib/log.ts|LogLevel",
+    "types|src/lib/log.ts|LogEntry",
+    "exports|src/components/media/reveal/mount.ts|releaseShot",
+    "exports|src/hero/scene.ts|CARBON_HEX",
+    "exports|src/hero/scene.ts|ALLOY_HEX",
+    "exports|src/hero/scene.ts|RHODAMINE_HEX",
+    "types|src/lib/contact-form.ts|ContactTopic",
+    "types|src/lib/product-media.ts|ShotFrame",
+    "types|src/lib/products.ts|ProductDetail"
+  ]
+}
