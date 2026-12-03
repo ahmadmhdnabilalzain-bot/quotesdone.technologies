@@ -1,302 +1,238 @@
 /**
- * The hero scene (three.js). Loaded by mount.ts with a dynamic import, so three.js never sits on
- * the first-paint path. It owns one WebGLRenderer and disposes all of it on teardown.
- *
- * Geometry, framing and labels come from layout.ts (pure). This file only turns them into GPU
- * objects and draws one frame per call to render(); the caller decides when (gsap.ticker).
+ * Hero scene (three.js). A monolith of 260 machined cells on a studio environment with one shadowed
+ * key light and a shadow-catching floor. Three rhodamine channels run out of its slots. The
+ * caller drives it with setProgress(), setPointer() and setScroll(), and calls render() once a frame.
+ * No per-frame allocation beyond the instance matrices (written in place).
  */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
-  AdditiveBlending,
-  BufferGeometry,
-  Float32BufferAttribute,
-  Group,
-  Line,
-  LineSegments,
-  NormalBlending,
-  PerspectiveCamera,
-  Points,
-  Scene,
-  ShaderMaterial,
-  Vector3,
-  Vector4,
-  WebGLRenderer,
-} from 'three';
-import { buildHeroLayout, CAMERA, PATH_SAMPLES, PLATE, PLATE_YAW, type HeroLayout, type HeroView, viewFor } from './layout.ts';
-import {
-  ALLOY_HEX,
-  CARBON_HEX,
-  hexToRgb,
-  LINE_FRAGMENT,
-  LINE_VERTEX,
-  MARKER_FRAGMENT,
-  MARKER_VERTEX,
-  POINTS_FRAGMENT,
-  POINTS_VERTEX,
-  RHODAMINE_HEX,
-} from './shaders.ts';
-
-const MARKER_PX = 7;
-/** Alpha of each layer when it is fully on (the depth falloff is in the shader). */
-const CURVE_ALPHA = 0.42;
-const GRID_ALPHA = 0.12;
-const FRAGMENT_ALPHA = 0.4;
-const SWEEP_ALPHA = 1;
+  buildCells,
+  CELL,
+  CHANNEL_THICKNESS,
+  type Cell,
+  channelDraw,
+  clamp01,
+  type HeroView,
+  MONOLITH,
+  poseAt,
+  scatterScaleOf,
+  scatterStart,
+  slotRowFor,
+  rowY,
+  viewFor,
+  type Vec3,
+} from './layout.ts';
 
 export interface HeroSceneOptions {
   readonly width: number;
   readonly height: number;
   readonly dpr: number;
-  readonly count: number;
   readonly seed: number;
 }
 
-/** Text block rectangle in normalised device coordinates (x right, y up). */
-export interface NdcRect {
-  readonly minX: number;
-  readonly minY: number;
-  readonly maxX: number;
-  readonly maxY: number;
-}
-
 export interface HeroScene {
-  readonly layout: HeroLayout;
-  /** 0..1, the reveal progress. Cheap: only uniforms and draw ranges change. */
+  /** The current view (framing) of the scene. */
+  readonly view: () => HeroView;
+  /** Move progress: 0 scattered, 1 assembled with the channels drawn. */
   setProgress(progress: number): void;
-  /** Renders one frame. `seconds` drives the slow drift and idle motion. */
+  /** Pointer position in -1..1 (x right, y down), eased inside render(). */
+  setPointer(x: number, y: number): void;
+  /** Scroll tilt in 0..1 (how far the hero has scrolled off the top). */
+  setScroll(amount: number): void;
+  /** Renders one frame. `seconds` drives the idle sway only. */
   render(seconds: number): void;
   resize(width: number, height: number, dpr: number): HeroView;
-  setTextRect(rect: NdcRect): void;
   dispose(): void;
 }
 
-function easeInOut(x: number): number {
-  const t = Math.min(1, Math.max(0, x));
-  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
-}
-
-const smooth = (a: number, b: number, x: number): number => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
+const IDLE_SWAY_RAD = 0.035;
+const POINTER_YAW_RAD = 0.07;
+const POINTER_PITCH_RAD = 0.04;
+const SCROLL_TILT_RAD = 0.05;
+const EASE = 0.06;
 
 export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOptions): HeroScene {
-  const layout = buildHeroLayout({ seed: options.seed, count: options.count });
-  const n = layout.count;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  // alpha: false. The canvas is opaque Carbon, which is also the page ground. Additive points
-  // need an opaque destination to read correctly.
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setClearColor(CARBON_HEX, 1);
+  const scene = new THREE.Scene();
+  // Studio reflections from a generated room: no image file to download.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const environment = pmrem.fromScene(room, 0.04);
+  room.dispose();
+  pmrem.dispose();
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.9;
 
-  const scene = new Scene();
-  const group = new Group();
-  group.rotation.x = CAMERA.elevation;
-  scene.add(group);
-  const camera = new PerspectiveCamera(CAMERA.fovYDeg, 1, 0.1, 100);
-  camera.position.set(0, 0, CAMERA.distance);
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 60);
 
-  const alloy = hexToRgb(ALLOY_HEX);
-  const rhodamine = hexToRgb(RHODAMINE_HEX);
-  const textRect = new Vector4(-2, -2, -2, -2);
+  const key = new THREE.DirectionalLight(0xfff3e2, 3.0);
+  key.position.set(-3, 7, 9);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -4.5;
+  key.shadow.camera.right = 4.5;
+  key.shadow.camera.top = 4.5;
+  key.shadow.camera.bottom = -4.5;
+  key.shadow.camera.near = 2;
+  key.shadow.camera.far = 30;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  key.shadow.radius = 6;
+  scene.add(key, key.target);
+  // Soft front fill: lifts the pale face without a second shadow.
+  const fill = new THREE.DirectionalLight(0xe8eef6, 0.8);
+  fill.position.set(6, 2, 8);
+  scene.add(fill, fill.target);
+  scene.add(new THREE.HemisphereLight(0xdde4ee, 0x0e1013, 0.25));
 
-  // ---- Particles -------------------------------------------------------------------------------
-  const aPhase = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    aPhase[4 * i] = layout.pathIndex[i]!;
-    aPhase[4 * i + 1] = layout.pathT[i]!;
-    aPhase[4 * i + 2] = layout.delay[i]!;
-    aPhase[4 * i + 3] = layout.seed[i]!;
+  const cells = buildCells(options.seed);
+  const pale = cells.filter((c) => c.pale);
+  const dark = cells.filter((c) => !c.pale);
+
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const alloyMaterial = new THREE.MeshStandardMaterial({ color: 0xeceae4, roughness: 0.62, metalness: 0 });
+  const anodisedMaterial = new THREE.MeshStandardMaterial({ color: 0x2a2e35, roughness: 0.34, metalness: 0.9 });
+  const channelMaterial = new THREE.MeshBasicMaterial({ color: 0xe3185b, toneMapped: false });
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const alloyMesh = new THREE.InstancedMesh(box, alloyMaterial, pale.length);
+  const anodisedMesh = new THREE.InstancedMesh(box, anodisedMaterial, dark.length);
+  for (const mesh of [alloyMesh, anodisedMesh]) {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    root.add(mesh);
   }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(layout.scatter, 3));
-  geometry.setAttribute('aLattice', new Float32BufferAttribute(layout.lattice, 3));
-  geometry.setAttribute('aOffset', new Float32BufferAttribute(layout.offset, 3));
-  geometry.setAttribute('aPhase', new Float32BufferAttribute(aPhase, 4));
-  geometry.setAttribute('aStay', new Float32BufferAttribute(Float32Array.from(layout.stay), 1));
 
-  const cp: Vector3[] = [];
-  for (const curve of layout.curves) for (const p of curve) cp.push(new Vector3(p[0], p[1], p[2]));
-
-  const pointUniforms = {
-    uProgress: { value: 0 },
-    uTime: { value: 0 },
-    uPointPx: { value: 3 * options.dpr },
-    uRefDepth: { value: CAMERA.distance },
-    uCP: { value: cp },
-    uAlphaMove: { value: 0.8 },
-    uAlphaStay: { value: 0.6 },
-    uColor: { value: new Vector3(...alloy) },
-    uTextRect: { value: textRect },
-  };
-  const pointMaterial = new ShaderMaterial({
-    uniforms: pointUniforms,
-    vertexShader: POINTS_VERTEX,
-    fragmentShader: POINTS_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
+  const channels = [0, 1, 2].map(() => {
+    const mesh = new THREE.Mesh(box, channelMaterial);
+    mesh.castShadow = false;
+    root.add(mesh);
+    return mesh;
   });
-  const points = new Points(geometry, pointMaterial);
-  points.frustumCulled = false;
-  group.add(points);
 
-  // ---- Line layers (shared shader; each has its own alpha) -------------------------------------
-  const lineMaterial = (color: readonly [number, number, number], alpha: number): ShaderMaterial =>
-    new ShaderMaterial({
-      uniforms: {
-        uColor: { value: new Vector3(...color) },
-        uAlpha: { value: alpha },
-        uTextRect: { value: textRect },
-      },
-      vertexShader: LINE_VERTEX,
-      fragmentShader: LINE_FRAGMENT,
-      transparent: true,
-      depthWrite: false,
-      blending: NormalBlending,
-    });
+  const floorMaterial = new THREE.ShadowMaterial({ opacity: 0.3 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMaterial);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -MONOLITH[1] / 2 - 0.4;
+  floor.receiveShadow = true;
+  scene.add(floor);
 
-  // The lattice's grid lines: a precise structure, quiet, formed with the lattice.
-  const gridGeometry = new BufferGeometry();
-  gridGeometry.setAttribute('position', new Float32BufferAttribute(layout.gridLines, 3));
-  const gridMaterial = lineMaterial(alloy, 0);
-  const grid = new LineSegments(gridGeometry, gridMaterial);
-  grid.visible = false;
-  group.add(grid);
+  let view = viewFor(options.width / Math.max(1, options.height));
+  let progress = 0;
+  const pointer = { x: 0, y: 0, ex: 0, ey: 0 };
+  let scroll = 0;
+  let scrollEased = 0;
+  const starts = new Map<number, Vec3>();
+  let disposed = false;
 
-  // Stage one: disconnected fragments at random angles, gone by the time the lattice forms.
-  const fragmentGeometry = new BufferGeometry();
-  fragmentGeometry.setAttribute('position', new Float32BufferAttribute(layout.fragments, 3));
-  const fragmentMaterial = lineMaterial(alloy, 0);
-  const fragments = new LineSegments(fragmentGeometry, fragmentMaterial);
-  fragments.visible = false;
-  group.add(fragments);
+  const matrix = new THREE.Matrix4();
+  const quaternion = new THREE.Quaternion();
+  const position = new THREE.Vector3();
+  const scaleVec = new THREE.Vector3();
+  const euler = new THREE.Euler();
 
-  // The curves, drawn on from 0.7 to 1.
-  const curveGeometries = layout.polylines.map((flat) => {
-    const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute(flat, 3));
-    g.setDrawRange(0, 0);
-    return g;
-  });
-  const curveMaterials = curveGeometries.map(() => lineMaterial(alloy, CURVE_ALPHA));
-  curveGeometries.forEach((g, k) => group.add(new Line(g, curveMaterials[k]!)));
-
-  // The one accent: a Rhodamine sweep across the plate, once, for about half a second.
-  const sweepHalf = PLATE.halfWidth * 1.1;
-  const sweepGeometry = new BufferGeometry().setFromPoints([new Vector3(-sweepHalf, 0, 0), new Vector3(sweepHalf, 0, 0)]);
-  const sweepMaterial = lineMaterial(rhodamine, 0);
-  const sweep = new Line(sweepGeometry, sweepMaterial);
-  // Along the plate's own x axis: the same yaw as the lattice.
-  sweep.rotation.y = PLATE_YAW;
-  sweep.visible = false;
-  group.add(sweep);
-
-  // Path end markers (Rhodamine).
-  const markerGeometry = new BufferGeometry().setFromPoints(layout.endpoints.map((p) => new Vector3(p[0], p[1], p[2])));
-  const markerMaterial = new ShaderMaterial({
-    uniforms: {
-      uColor: { value: new Vector3(...rhodamine) },
-      uAlpha: { value: 0 },
-      uSize: { value: MARKER_PX * options.dpr },
-    },
-    vertexShader: MARKER_VERTEX,
-    fragmentShader: MARKER_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
-    blending: NormalBlending,
-  });
-  const markers = new Points(markerGeometry, markerMaterial);
-  markers.frustumCulled = false;
-  markers.visible = false;
-  group.add(markers);
-
-  // ---- Framing ---------------------------------------------------------------------------------
-  const applyView = (width: number, height: number, dpr: number): HeroView => {
-    const view = viewFor(width / height);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, false);
-    camera.aspect = view.aspect;
-    // Off-axis shift in pixels of a 1000-unit-wide virtual image (see layout.ts projectPoint).
-    const fullWidth = 1000;
-    const fullHeight = fullWidth / view.aspect;
-    camera.setViewOffset(fullWidth, fullHeight, (-view.shiftX * fullWidth) / 2, (view.shiftY * fullHeight) / 2, fullWidth, fullHeight);
+  function applyView(next: HeroView): void {
+    view = next;
+    camera.position.set(0, 0, next.distance);
+    root.position.set(next.centreX, next.centreY, 0);
+    camera.aspect = next.aspect;
     camera.updateProjectionMatrix();
-    group.scale.setScalar(view.scale);
-    pointUniforms.uPointPx.value = 3 * dpr;
-    markerMaterial.uniforms.uSize!.value = MARKER_PX * dpr;
-    return view;
-  };
-  applyView(options.width, options.height, options.dpr);
+    // Scatter region depends on the framing, so recompute the starts.
+    starts.clear();
+    for (const cell of cells) starts.set(cell.id, scatterStart(cell, view));
+    placeChannels();
+    setProgress(progress);
+  }
 
-  const setProgress = (value: number): void => {
-    const progress = Math.min(1, Math.max(0, value));
-    pointUniforms.uProgress.value = progress;
+  function placeChannels(): void {
+    const left = -MONOLITH[0] / 2;
+    const length = view.endX - view.centreX - left;
+    channels.forEach((mesh, i) => {
+      const row = slotRowFor(i);
+      const draw = channelDraw(progress);
+      const drawn = Math.max(0.0001, length * draw);
+      mesh.scale.set(drawn, CHANNEL_THICKNESS, CHANNEL_THICKNESS);
+      mesh.position.set(left + drawn / 2, rowY(row), 0);
+    });
+  }
 
-    // Stage one: fragments show, then fall away as the points gather (0 to 0.42).
-    const fragmentAlpha = FRAGMENT_ALPHA * smooth(0, 0.12, progress) * (1 - smooth(0.22, 0.42, progress));
-    fragments.visible = fragmentAlpha > 0.001;
-    fragmentMaterial.uniforms.uAlpha!.value = fragmentAlpha;
+  function writeCells(list: Cell[], mesh: THREE.InstancedMesh): void {
+    list.forEach((cell, index) => {
+      const start = starts.get(cell.id);
+      if (!start) return;
+      const pose = poseAt(cell, start, scatterScaleOf(cell), progress);
+      euler.set(pose.rotation[0], pose.rotation[1], pose.rotation[2]);
+      quaternion.setFromEuler(euler);
+      position.set(pose.position[0], pose.position[1], pose.position[2]);
+      scaleVec.set(CELL.w * pose.scale[0], CELL.h * pose.scale[1], CELL.d * pose.scale[2]);
+      matrix.compose(position, quaternion, scaleVec);
+      mesh.setMatrixAt(index, matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  }
 
-    // The lattice's grid forms with the points (0.22 to 0.5) and stays as the quiet base.
-    const gridAlpha = GRID_ALPHA * smooth(0.22, 0.5, progress);
-    grid.visible = gridAlpha > 0.001;
-    gridMaterial.uniforms.uAlpha!.value = gridAlpha;
+  function setProgress(value: number): void {
+    progress = clamp01(value);
+    writeCells(pale, alloyMesh);
+    writeCells(dark, anodisedMesh);
+    placeChannels();
+  }
 
-    // Curves draw on from 0.7 to 1.
-    const drawn = Math.floor((PATH_SAMPLES + 1) * easeInOut((progress - 0.7) / 0.3));
-    curveGeometries.forEach((g) => g.setDrawRange(0, drawn));
+  applyView(view);
 
-    // The sweep: one pass across the plate, 0.56 to 0.68 (about half a second of the 4.2s reveal).
-    const q = (progress - 0.56) / 0.12;
-    if (q > 0 && q < 1) {
-      sweep.visible = true;
-      const zLocal = -PLATE.halfDepth + 2 * PLATE.halfDepth * q;
-      // Position is in the group's frame: the yawed point on the plate's centre line.
-      sweep.position.set(Math.sin(PLATE_YAW) * zLocal, 0, Math.cos(PLATE_YAW) * zLocal);
-      sweepMaterial.uniforms.uAlpha!.value = SWEEP_ALPHA * Math.sin(Math.PI * q);
-    } else {
-      sweep.visible = false;
-    }
-
-    // End markers appear as the paths land.
-    const markerAlpha = easeInOut((progress - 0.82) / 0.18) * 0.95;
-    markers.visible = markerAlpha > 0.001;
-    markerMaterial.uniforms.uAlpha!.value = markerAlpha;
-  };
-
-  const render = (seconds: number): void => {
-    pointUniforms.uTime.value = seconds;
-    renderer.render(scene, camera);
-  };
-
-  const dispose = (): void => {
-    geometry.dispose();
-    gridGeometry.dispose();
-    fragmentGeometry.dispose();
-    curveGeometries.forEach((g) => g.dispose());
-    curveMaterials.forEach((m) => m.dispose());
-    gridMaterial.dispose();
-    fragmentMaterial.dispose();
-    sweepGeometry.dispose();
-    sweepMaterial.dispose();
-    markerGeometry.dispose();
-    markerMaterial.dispose();
-    pointMaterial.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
-  };
-
-  setProgress(0);
   return {
-    layout,
+    view: () => view,
     setProgress,
-    render,
-    resize(width, height, dpr) {
-      return applyView(width, height, dpr);
+    setPointer(x: number, y: number): void {
+      pointer.x = Math.max(-1, Math.min(1, x));
+      pointer.y = Math.max(-1, Math.min(1, y));
     },
-    setTextRect(rect) {
-      textRect.set(rect.minX, rect.minY, rect.maxX, rect.maxY);
+    setScroll(amount: number): void {
+      scroll = clamp01(amount);
     },
-    dispose,
+    render(seconds: number): void {
+      if (disposed) return;
+      pointer.ex += (pointer.x - pointer.ex) * EASE;
+      pointer.ey += (pointer.y - pointer.ey) * EASE;
+      scrollEased += (scroll - scrollEased) * EASE;
+      root.rotation.set(
+        pointer.ey * POINTER_PITCH_RAD + scrollEased * SCROLL_TILT_RAD,
+        Math.sin(seconds * 0.35) * IDLE_SWAY_RAD + pointer.ex * POINTER_YAW_RAD,
+        0,
+      );
+      renderer.render(scene, camera);
+    },
+    resize(width: number, height: number, dpr: number): HeroView {
+      renderer.setPixelRatio(Math.min(2, Math.max(1, dpr)));
+      renderer.setSize(Math.max(1, width), Math.max(1, height), false);
+      applyView(viewFor(Math.max(1, width) / Math.max(1, height)));
+      return view;
+    },
+    dispose(): void {
+      if (disposed) return;
+      disposed = true;
+      box.dispose();
+      alloyMaterial.dispose();
+      anodisedMaterial.dispose();
+      channelMaterial.dispose();
+      floor.geometry.dispose();
+      floorMaterial.dispose();
+      alloyMesh.dispose();
+      anodisedMesh.dispose();
+      environment.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
   };
 }
+

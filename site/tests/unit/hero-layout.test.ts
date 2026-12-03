@@ -1,156 +1,206 @@
 /**
- * Hero layout (src/hero/layout.ts): determinism, lattice bounds, the three paths and the path
- * index of every particle. Pure maths, no three.js.
+ * Hero layout (src/hero/layout.ts): the monolith's cells and slots, the scatter region, the flight of
+ * each cell, the camera framing and the label anchors. Pure maths, no three.js.
  */
 import { describe, expect, it } from 'vitest';
 import {
-  buildHeroLayout,
-  bezier,
-  LATTICE,
-  PLATE,
-  PLATE_YAW,
-  projectEndpoints,
-  projectPoint,
-  RIBBON_HALF_WIDTH,
+  buildCells,
+  CELL,
+  channelDraw,
+  clamp01,
+  easeInOutCubic,
+  GRID,
+  labelAnchors,
+  MAX_DELAY_SHARE,
+  mulberry32,
+  MONOLITH,
+  poseAt,
+  rowY,
+  scatterScaleOf,
+  scatterStart,
+  SLOT_ROWS,
+  slotRowFor,
+  STRIDE,
   viewFor,
 } from '../../src/hero/layout.ts';
 
-const layout = buildHeroLayout({ seed: 7, count: 900 });
+const cells = buildCells(1);
+const wide = viewFor(1.6);
 
-/** World (x, z) back into the plate's own frame (undoes the yaw). */
-function toPlate(x: number, z: number): [number, number] {
-  const s = Math.sin(PLATE_YAW);
-  const c = Math.cos(PLATE_YAW);
-  return [x * c - z * s, x * s + z * c];
-}
+describe('monolith cells', () => {
+  it('has 260 cells: 10 by 13 open rows by 2 depths, with the three slot rows left empty', () => {
+    expect(cells).toHaveLength(GRID.cols * (GRID.rows - SLOT_ROWS.length) * GRID.depth);
+    expect(cells).toHaveLength(260);
+  });
 
-describe('buildHeroLayout', () => {
   it('is deterministic for a seed and changes with the seed', () => {
-    const again = buildHeroLayout({ seed: 7, count: 900 });
-    expect(again.scatter).toEqual(layout.scatter);
-    expect(again.lattice).toEqual(layout.lattice);
-    expect(again.path).toEqual(layout.path);
-    expect(again.pathIndex).toEqual(layout.pathIndex);
-    expect(buildHeroLayout({ seed: 8, count: 900 }).scatter).not.toEqual(layout.scatter);
+    expect(buildCells(1)).toEqual(cells);
+    expect(buildCells(2)[0]!.unit).not.toEqual(cells[0]!.unit);
   });
 
-  it('keeps the requested particle count and a fixed 28 x 16 lattice', () => {
-    expect(layout.count).toBe(900);
-    expect(layout.cols).toBe(LATTICE.cols);
-    expect(layout.rows).toBe(LATTICE.rows);
-    expect(layout.nodes.length).toBe(LATTICE.cols * LATTICE.rows * 3);
-    expect(layout.scatter.length).toBe(layout.count * 3);
-    expect(layout.lattice.length).toBe(layout.count * 3);
-    expect(layout.path.length).toBe(layout.count * 3);
-    expect(layout.pathIndex.length).toBe(layout.count);
-    expect(layout.stay.length).toBe(layout.count);
-  });
-
-  it('keeps every lattice node and particle on the plate, inside its bounds in the plate frame', () => {
-    const eps = 0.05; // the stacking jitter
-    for (let i = 0; i < layout.nodes.length; i += 3) {
-      const [x, z] = toPlate(layout.nodes[i]!, layout.nodes[i + 2]!);
-      expect(Math.abs(x)).toBeLessThanOrEqual(PLATE.halfWidth + 1e-6);
-      expect(Math.abs(z)).toBeLessThanOrEqual(PLATE.halfDepth + 1e-6);
-      expect(layout.nodes[i + 1]).toBe(0);
-    }
-    for (let i = 0; i < layout.count; i++) {
-      const [x, z] = toPlate(layout.lattice[3 * i]!, layout.lattice[3 * i + 2]!);
-      expect(Math.abs(x)).toBeLessThanOrEqual(PLATE.halfWidth + eps);
-      expect(Math.abs(z)).toBeLessThanOrEqual(PLATE.halfDepth + eps);
+  it('places every cell inside the monolith box and never in a slot row', () => {
+    const halfW = MONOLITH[0] / 2;
+    const halfH = MONOLITH[1] / 2;
+    const halfD = MONOLITH[2] / 2;
+    const slotYs = SLOT_ROWS.map((row) => rowY(row));
+    for (const cell of cells) {
+      const [x, y, z] = cell.target;
+      expect(Math.abs(x) + CELL.w / 2).toBeLessThanOrEqual(halfW + 1e-9);
+      expect(Math.abs(y) + CELL.h / 2).toBeLessThanOrEqual(halfH + 1e-9);
+      expect(Math.abs(z) + CELL.d / 2).toBeLessThanOrEqual(halfD + 1e-9);
+      for (const slotY of slotYs) expect(Math.abs(y - slotY)).toBeGreaterThan(STRIDE[1] / 2);
     }
   });
 
-  it('puts every lattice node under at least one particle (a full grid, not a sparse one)', () => {
-    const hit = new Set<number>();
-    for (let i = 0; i < layout.count; i++) {
-      const [x, z] = toPlate(layout.lattice[3 * i]!, layout.lattice[3 * i + 2]!);
-      const c = Math.round(((x / (2 * PLATE.halfWidth)) + 0.5) * (LATTICE.cols - 1));
-      const r = Math.round(((z / (2 * PLATE.halfDepth)) + 0.5) * (LATTICE.rows - 1));
-      hit.add(r * LATTICE.cols + c);
+  it('has pale cells on the front only (depth 0) and dark cells at the back', () => {
+    const pale = cells.filter((c) => c.pale);
+    expect(pale).toHaveLength(cells.length / 2);
+    for (const cell of pale) expect(cell.target[2]).toBeLessThan(0);
+  });
+
+  it('delays every cell within the allowed share, earliest near the centre', () => {
+    for (const cell of cells) {
+      expect(cell.delay).toBeGreaterThanOrEqual(0);
+      expect(cell.delay).toBeLessThanOrEqual(MAX_DELAY_SHARE + 0.02 + 1e-9);
     }
-    expect(hit.size).toBe(LATTICE.cols * LATTICE.rows);
+    const centre = cells.reduce((best, c) => (Math.hypot(...c.target.slice(0, 2)) < Math.hypot(...best.target.slice(0, 2)) ? c : best));
+    const edge = cells.reduce((best, c) => (Math.hypot(...c.target.slice(0, 2)) > Math.hypot(...best.target.slice(0, 2)) ? c : best));
+    expect(centre.delay).toBeLessThan(edge.delay);
   });
 });
 
-describe('three paths', () => {
-  it('has exactly three end points, pairwise distinct', () => {
-    expect(layout.endpoints).toHaveLength(3);
-    for (let a = 0; a < 3; a++) {
-      for (let b = a + 1; b < 3; b++) {
-        const pa = layout.endpoints[a]!;
-        const pb = layout.endpoints[b]!;
-        expect(Math.hypot(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2])).toBeGreaterThan(1);
-      }
+describe('scatter', () => {
+  it('starts every cell inside the right two-thirds of the view', () => {
+    for (const cell of cells) {
+      const [x] = scatterStart(cell, wide);
+      const screenX = x + wide.centreX;
+      expect(screenX).toBeGreaterThanOrEqual((0.36 - 0.5) * wide.visibleWidth - 1e-9);
+      expect(screenX).toBeLessThanOrEqual((0.98 - 0.5) * wide.visibleWidth + 1e-9);
     }
   });
 
-  it('orders the end points top to bottom (upper, middle, lower), in world and on screen', () => {
-    const [upper, middle, lower] = layout.endpoints;
-    expect(upper![1]).toBeGreaterThan(middle![1]);
-    expect(middle![1]).toBeGreaterThan(lower![1]);
-    const screen = projectEndpoints(viewFor(1.6));
-    expect(screen[0]![1]).toBeLessThan(screen[1]![1]);
-    expect(screen[1]![1]).toBeLessThan(screen[2]![1]);
+  it('gives cells slightly different sizes while scattered', () => {
+    const scales = cells.map((c) => scatterScaleOf(c)[0]);
+    expect(Math.min(...scales)).toBeGreaterThan(0.8);
+    expect(Math.max(...scales)).toBeLessThan(1.3);
+    expect(new Set(scales.map((s) => s.toFixed(3))).size).toBeGreaterThan(cells.length / 2);
+  });
+});
+
+describe('poseAt (the single assembly move)', () => {
+  const cell = cells[10]!;
+  const start = scatterStart(cell, wide);
+  const scale = scatterScaleOf(cell);
+
+  it('starts at the scattered pose and ends exactly docked', () => {
+    const first = poseAt(cell, start, scale, 0);
+    expect(first.position).toEqual(start);
+    expect(first.scale).toEqual(scale);
+    const last = poseAt(cell, start, scale, 1);
+    expect(last.position[0]).toBeCloseTo(cell.target[0], 9);
+    expect(last.position[1]).toBeCloseTo(cell.target[1], 9);
+    expect(last.position[2]).toBeCloseTo(cell.target[2], 9);
+    expect(last.scale).toEqual([1, 1, 1]);
+    expect(last.rotation.every((r) => Math.abs(r) < 1e-9)).toBe(true);
   });
 
-  it('starts the three paths at three different points on the far edge, ordered top to bottom on screen', () => {
-    const starts = layout.polylines.map((flat) => [flat[0]!, flat[1]!, flat[2]!] as const);
-    starts.forEach((s) => {
-      const [, z] = toPlate(s[0], s[2]);
-      expect(z).toBeCloseTo(-PLATE.halfDepth, 6);
-    });
-    const screen = starts.map((s) => {
-      const v = viewFor(1.6);
-      return { y: projectPoint(v, [s[0], s[1], s[2]])[1] };
-    });
-    expect(screen[0]!.y).toBeLessThan(screen[1]!.y);
-    expect(screen[1]!.y).toBeLessThan(screen[2]!.y);
+  it('is continuous: small steps in progress make small steps in position', () => {
+    let previous = poseAt(cell, start, scale, 0).position;
+    for (let p = 0.01; p <= 1.0001; p += 0.01) {
+      const next = poseAt(cell, start, scale, p).position;
+      const step = Math.hypot(next[0] - previous[0], next[1] - previous[1], next[2] - previous[2]);
+      expect(step).toBeLessThan(0.6);
+      previous = next;
+    }
   });
 
-  it('gives every curve a polyline that ends at its end point', () => {
-    layout.polylines.forEach((flat, k) => {
-      const n = flat.length / 3;
-      const end = layout.endpoints[k]!;
-      expect(flat[3 * (n - 1)]).toBeCloseTo(end[0], 6);
-      expect(flat[3 * (n - 1) + 1]).toBeCloseTo(end[1], 6);
-      expect(flat[3 * (n - 1) + 2]).toBeCloseTo(end[2], 6);
-    });
+  it('keeps every flight inside the move (the last cell docks before progress 1)', () => {
+    const latest = Math.max(...cells.map((c) => c.delay)) + 0.72;
+    expect(latest).toBeLessThanOrEqual(1.0 + 1e-9);
+  });
+});
+
+describe('easing and channels', () => {
+  it('eases in and out through the midpoint and clamps its input', () => {
+    expect(easeInOutCubic(0)).toBe(0);
+    expect(easeInOutCubic(1)).toBe(1);
+    expect(easeInOutCubic(0.5)).toBeCloseTo(0.5, 9);
+    expect(easeInOutCubic(-2)).toBe(0);
+    expect(easeInOutCubic(3)).toBe(1);
+    expect(clamp01(1.5)).toBe(1);
   });
 
-  it('puts every flowing particle on its path curve, within the ribbon width', () => {
-    const limit = Math.sqrt(3) * RIBBON_HALF_WIDTH + 1e-6;
-    for (let i = 0; i < layout.count; i += 37) {
-      if (layout.stay[i] === 1) continue;
-      const at = bezier(layout.curves[layout.pathIndex[i]!]!, layout.pathT[i]!);
-      const d = Math.hypot(layout.path[3 * i]! - at[0], layout.path[3 * i + 1]! - at[1], layout.path[3 * i + 2]! - at[2]);
-      expect(d).toBeLessThanOrEqual(limit);
+  it('draws the channels only in the last 15% of the move', () => {
+    expect(channelDraw(0.5)).toBe(0);
+    expect(channelDraw(0.85)).toBe(0);
+    expect(channelDraw(1)).toBe(1);
+  });
+});
+
+describe('mulberry32', () => {
+  it('returns numbers in [0, 1) that repeat for the same seed', () => {
+    const a = mulberry32(42);
+    const b = mulberry32(42);
+    for (let i = 0; i < 100; i++) {
+      const value = a();
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThan(1);
+      expect(value).toBe(b());
     }
   });
 });
 
-describe('particles', () => {
-  it('gives every particle a path index in 0..2 and a t in 0..1', () => {
-    const counts = [0, 0, 0];
-    for (let i = 0; i < layout.count; i++) {
-      const k = layout.pathIndex[i]!;
-      expect([0, 1, 2]).toContain(k);
-      counts[k]!++;
-      expect(layout.pathT[i]).toBeGreaterThanOrEqual(0);
-      expect(layout.pathT[i]).toBeLessThanOrEqual(1);
+describe('viewFor (camera framing)', () => {
+  it('makes the monolith at least half the hero height on a wide screen', () => {
+    const share = MONOLITH[1] / wide.visibleHeight;
+    expect(share).toBeGreaterThanOrEqual(0.5);
+    expect(share).toBeLessThanOrEqual(0.7);
+  });
+
+  it('centres the monolith right of the middle on a wide screen (the copy has the left third)', () => {
+    expect(wide.centreX / wide.visibleWidth).toBeCloseTo(0.1, 6);
+  });
+
+  it('keeps the channel ends inside the screen on wide and tall frames', () => {
+    for (const aspect of [1.6, 1.33, 0.52]) {
+      const view = viewFor(aspect);
+      expect(view.endX / view.visibleWidth).toBeLessThanOrEqual(0.4 + 1e-9);
     }
-    counts.forEach((c) => expect(Math.abs(c - layout.count / 3)).toBeLessThanOrEqual(2));
   });
 
-  it('keeps roughly a fifth of the particles on the lattice as the resting structure', () => {
-    const stays = layout.stay.reduce((sum, v) => sum + v, 0) / layout.count;
-    expect(stays).toBeGreaterThan(0.1);
-    expect(stays).toBeLessThan(0.3);
+  it('switches to the tall frame below an aspect of 1 and falls back for bad input', () => {
+    expect(viewFor(0.52).frame).toBe('tall');
+    expect(viewFor(1.6).frame).toBe('wide');
+    expect(viewFor(Number.NaN).aspect).toBe(1.6);
+    expect(viewFor(0).aspect).toBe(1.6);
   });
 
-  it('adds fragments for stage one (pairs of points, deterministic)', () => {
-    expect(layout.fragments.length).toBeGreaterThan(0);
-    expect(layout.fragments.length % 6).toBe(0);
-    expect(buildHeroLayout({ seed: 7, count: 900 }).fragments).toEqual(layout.fragments);
+  it('puts the tall monolith high in the frame so the copy keeps the bottom', () => {
+    const tall = viewFor(0.52);
+    const centreFraction = 0.5 - tall.centreY / tall.visibleHeight;
+    expect(centreFraction).toBeLessThan(0.35);
+  });
+});
+
+describe('labelAnchors', () => {
+  it('returns one anchor per slot, top to bottom, all on the right side of the monolith', () => {
+    const anchors = labelAnchors(wide);
+    expect(anchors).toHaveLength(SLOT_ROWS.length);
+    expect(anchors[0]!.y).toBeLessThan(anchors[1]!.y);
+    expect(anchors[1]!.y).toBeLessThan(anchors[2]!.y);
+    for (const anchor of anchors) expect(anchor.x).toBeCloseTo(0.9, 6);
+  });
+
+  it('maps channel 0 to the top slot row', () => {
+    expect(slotRowFor(0)).toBe(12);
+    expect(slotRowFor(2)).toBe(4);
+    expect(() => slotRowFor(3)).toThrow(RangeError);
+  });
+});
+
+describe('scale of the scene geometry', () => {
+  it('uses a monolith of about 2.7 by 3 scene units (cells plus gaps)', () => {
+    expect(MONOLITH[0]).toBeCloseTo(2.7, 6);
+    expect(MONOLITH[1]).toBeCloseTo(3.04, 6);
   });
 });
