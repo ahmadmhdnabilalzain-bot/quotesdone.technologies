@@ -1,0 +1,49 @@
+---
+/**
+ * STAND-IN for the media worker's ProductShot (v3 inner-pages branch). The real component (optimised
+ * <picture>, AVIF/WebP, astro:assets) replaces this file on merge; the props stay the same:
+ *   product: 'sonobolt' | 'quotesdone' | 'mubinflow'
+ *   view:    'hero' | 'detail' | 'phone'
+ *   eager:   load now instead of lazily (only for the first visible frame)
+ * Until real captures exist this renders a neutral, labelled placeholder inside the frame.
+ */
+import type { ProductSlug } from '../../lib/products.ts';
+
+type ShotView = 'hero' | 'detail' | 'phone';
+interface Props { product: ProductSlug; view: ShotView; eager?: boolean }
+
+const { product, view, eager = false } = Astro.props;
+const frame = view === 'phone' ? 'shot--phone' : 'shot--browser';
+const names: Record<ProductSlug, string> = { sonobolt: 'Sonobolt', quotesdone: 'QuotesDone', mubinflow: 'MubinFlow' };
+const viewNames: Record<ShotView, string> = { hero: 'overview', detail: 'detail', phone: 'phone' };
+const label = `${names[product]} ${viewNames[view]} screenshot`;
+---
+<figure class={`shot ${frame}`} data-product={product} data-view={view} data-loading={eager ? 'eager' : 'lazy'}>
+  <div class="shot__placeholder" role="img" aria-label={`${label}, pending`}>
+    <span class="shot__label">{label}</span>
+  </div>
+</figure>
+
+<style>
+  .shot { margin: 0; min-inline-size: 0; }
+  .shot--browser { inline-size: 100%; }
+  .shot--phone { inline-size: min(100%, 22rem); margin-inline: auto; }
+  .shot__placeholder {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--fg) 7%, var(--bg));
+    border: var(--hairline) solid color-mix(in srgb, var(--fg) 12%, transparent);
+  }
+  .shot--phone .shot__placeholder { aspect-ratio: 9 / 19.5; border-radius: 36px; }
+  .shot__label {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    line-height: var(--leading-xs);
+    color: var(--fg-muted);
+    text-align: center;
+    padding-inline: var(--s-2);
+  }
+</style>

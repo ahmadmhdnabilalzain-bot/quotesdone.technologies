@@ -1,0 +1,76 @@
+---
+/**
+ * One product on the portfolio index: a full-bleed tile with the product leading (its screenshot,
+ * or the abstract diagram for a product with no build), then the name, promise and links.
+ * Sonobolt and QuotesDone get a real frame; MubinFlow gets its diagram, labelled as such.
+ */
+import ProductShot from '../media/ProductShot.astro';
+import ProductVisual from './ProductVisual.astro';
+import { statusState, type PortfolioProduct } from '../../lib/products.ts';
+import copy from '../../content/en/products-page.json';
+import '../../components/product/tile-fallback.css';
+
+interface Props { product: PortfolioProduct; surface: 'carbon' | 'alloy' }
+const { product, surface } = Astro.props;
+const domain = product.externalUrl ? new URL(product.externalUrl).hostname : undefined;
+const headingId = `product-${product.slug}`;
+---
+<section class="tile product-tile" data-surface={surface} aria-labelledby={headingId}>
+  <div class="tile__inner product-tile__inner">
+    <div class="product-tile__media">
+      {product.slug === 'mubinflow' ? (
+        <div class="product-tile__diagram">
+          <ProductVisual slug={product.slug} />
+          <p class="product-tile__caption">Abstract diagram. Not a product screenshot.</p>
+        </div>
+      ) : (
+        <ProductShot product={product.slug} view="hero" />
+      )}
+    </div>
+    <div class="product-tile__text">
+      <div class="product-tile__meta">
+        <p class="eyebrow">{product.category}</p>
+        <span class="status" data-state={statusState(product.status)}>{product.statusLabel}</span>
+      </div>
+      <h2 id={headingId} class="display product-tile__name">{product.name}</h2>
+      <p class="headline product-tile__headline">{product.headline}</p>
+      <p class="body-lg product-tile__body">{product.shortDescription}</p>
+      <div class="product-tile__links">
+        <a class="link-arrow" href={product.corporatePath}>{copy.aboutPrefix} {product.name}</a>
+        {domain && product.externalUrl && (
+          <a class="link-arrow link-arrow--out" href={product.externalUrl} rel="noopener">
+            {copy.visitPrefix} {domain}
+            <span class="visually-hidden"> (opens the product's own site)</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .product-tile { overflow: hidden; }
+  .product-tile__inner { display: grid; gap: var(--s-8); justify-items: center; }
+  .product-tile__media { inline-size: 100%; }
+  .product-tile__diagram { display: grid; gap: var(--s-3); justify-items: center; }
+  .product-tile__caption { margin: 0; font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+  .product-tile__text { display: grid; gap: var(--s-3); justify-items: center; text-align: center; }
+  .product-tile__meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2) var(--s-3); }
+  .product-tile__name { font-size: var(--t-xl); }
+  .product-tile__headline { max-inline-size: 24em; }
+  .product-tile__body {
+    max-inline-size: min(100%, 40.8rem);
+    color: var(--fg-muted);
+  }
+  .product-tile__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2) var(--s-4);
+    margin-block-start: var(--s-2);
+  }
+  @media (min-width: 48rem) {
+    .product-tile__inner { gap: var(--s-12); }
+    .product-tile__name { font-size: var(--t-2xl); }
+  }
+</style>

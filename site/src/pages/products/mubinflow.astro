@@ -1,0 +1,78 @@
+---
+/**
+ * /products/mubinflow: a typographic page. MubinFlow has no build to show, so the page is words, the
+ * product's abstract diagram and an honest status. It never presents a capability as finished.
+ */
+import Base from '../../layouts/Base.astro';
+import ProductHead from '../../components/product/ProductHead.astro';
+import ProductSection from '../../components/product/ProductSection.astro';
+import ProductVisual from '../../components/product/ProductVisual.astro';
+import pages from '../../content/en/pages.json';
+import copy from '../../content/en/products-page.json';
+import { getProduct, nextProduct, statusState } from '../../lib/products.ts';
+import { breadcrumbJsonLd } from '../../lib/seo.ts';
+import '../../components/product/tile-fallback.css';
+
+const product = getProduct('mubinflow');
+const d = product.detail;
+const next = nextProduct(product.slug);
+const crumbs = [
+  { name: pages.common.products, path: '/products' },
+  { name: product.name, path: product.corporatePath },
+];
+const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
+---
+<Base title={d.seo.title} description={d.seo.description} jsonLd={[breadcrumbJsonLd(trail)]}>
+  <div class="frame">
+    <div class="tile__inner">
+      <ProductHead
+        crumbs={crumbs}
+        name={product.name}
+        eyebrow={product.category}
+        status={{ label: product.statusLabel, state: statusState(product.status) }}
+        title={d.opening}
+        lede={d.supporting}
+      />
+    </div>
+
+    <section class="tile mubin-diagram" data-surface="carbon" aria-label="Abstract diagram">
+      <div class="tile__inner">
+        <div class="mubin-diagram__figure"><ProductVisual slug={product.slug} /></div>
+        <p class="mubin-diagram__caption">An abstract diagram of the development direction. It is not a product screenshot.</p>
+      </div>
+    </section>
+
+    {d.coverage && (
+      <ProductSection id="coverage" heading={d.coverage.heading} surface="alloy">
+        <p class="prose body-lg">{d.coverage.intro}</p>
+        <ul class="coverage">
+          {d.coverage.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </ProductSection>
+    )}
+
+    {d.whereItStands && (
+      <ProductSection id="where-it-stands" heading={d.whereItStands.heading} surface="carbon">
+        <p class="prose body-lg">{d.whereItStands.body}</p>
+      </ProductSection>
+    )}
+
+    <section class="tile" data-surface="alloy" aria-label={d.cta.label}>
+      <div class="tile__inner mubin-cta">
+        <a class="btn btn--primary" href={d.cta.href}>{d.cta.label}</a>
+        <p class="mubin-cta__next">
+          <a class="link-arrow" href={next.corporatePath}>{copy.labels.nextProduct}: {next.name}</a>
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .mubin-diagram__figure { inline-size: 100%; max-inline-size: 60rem; margin-inline: auto; }
+  .mubin-diagram__caption { margin: var(--s-4) 0 0; text-align: center; font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+  .coverage { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+  .coverage li { font-size: var(--t-md); line-height: var(--leading-md); max-inline-size: 40.8rem; }
+  .mubin-cta { display: grid; gap: var(--s-4); justify-items: start; }
+  .mubin-cta__next { margin: 0; }
+</style>

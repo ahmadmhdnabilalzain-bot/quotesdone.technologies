@@ -1,39 +1,41 @@
 ---
 /**
- * One titled section of a product story. Mobile: heading above the body. Desktop (48rem and up):
- * the heading takes the left four columns of the 12-column grid and the body the right eight.
- * `surface="alloy"` flips the block to the light ground for rhythm; use it on one section per page.
+ * One titled tile of a product page. Desktop: the heading in columns 1-4 and the body in 6-12;
+ * the `media` slot (a product shot) runs full width underneath. Mobile: heading, body, media.
+ * Sections are separated by surface colour, never by rules.
  */
+import '../../components/product/tile-fallback.css';
+
 interface Props {
   id: string;
   heading: string;
-  surface?: 'alloy';
+  surface: 'carbon' | 'alloy';
 }
 const { id, heading, surface } = Astro.props;
 ---
-<section class="section product-section" aria-labelledby={id} data-surface={surface}>
-  <h2 id={id} class="product-section__title">{heading}</h2>
-  <div class="product-section__body">
-    <slot />
+<section class="tile product-section" data-surface={surface} aria-labelledby={id}>
+  <div class="tile__inner product-section__inner">
+    <h2 id={id} class="headline product-section__title">{heading}</h2>
+    <div class="product-section__body"><slot /></div>
+    <div class="product-section__media"><slot name="media" /></div>
   </div>
 </section>
 
 <style>
-  .product-section { display: grid; gap: var(--s-4); }
-  /* The light block needs its own inner gutter; the dark sections sit on the frame's edge. */
-  .product-section[data-surface="alloy"] { padding-inline: var(--s-3); padding-block: var(--s-8); }
-  .product-section__title {
-    font-family: var(--font-heading);
-    font-stretch: var(--wdth-heading);
-    font-size: var(--t-lg);
-    font-weight: var(--w-strong);
-    line-height: var(--lh-snug);
-    letter-spacing: var(--track-display);
-  }
-  .product-section__body { min-inline-size: 0; }
+  .product-section__inner { display: grid; gap: var(--s-6); }
+  .product-section__title { font-size: var(--t-lg); }
+  .product-section__body { min-inline-size: 0; display: grid; gap: var(--s-6); }
+  .product-section__media:empty { display: none; }
+  .product-section__media { display: grid; justify-items: center; }
   @media (min-width: 48rem) {
-    .product-section { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .product-section__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      row-gap: var(--s-10);
+      align-items: start;
+    }
     .product-section__title { grid-column: 1 / span 4; }
     .product-section__body { grid-column: 6 / -1; }
+    .product-section__media { grid-column: 1 / -1; }
   }
 </style>
