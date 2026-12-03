@@ -1,7 +1,8 @@
 ---
 /**
  * Home: how we build. The one real sequence: Understand, Design and build, Refine. Numbers are
- * allowed here only. One connected rail joins the three stages (no divider lines).
+ * allowed here only. One connected rail joins the three stages; with motion allowed it fills
+ * with the scroll (src/motion/home-motion.ts). Without JS the rail is simply full.
  * Copy: src/content/en/home-v2/method.json.
  */
 import copy from '../../content/en/home-v2/method.json';
@@ -13,6 +14,7 @@ const { approach } = copy;
     <h2 id="how-title" class="how__title">{approach.heading}</h2>
 
     <ol class="how__steps">
+      <span class="how__rail" aria-hidden="true"><span class="how__rail-fill"></span></span>
       {approach.stages.map((stage) => (
         <li class="how__step">
           <span class="how__node" aria-hidden="true"></span>
@@ -56,7 +58,6 @@ const { approach } = copy;
     gap: 3rem;
     position: relative;
   }
-  /* The single connected rail: one line through the three nodes on desktop. */
   .how__step {
     position: relative;
     display: grid;
@@ -64,17 +65,20 @@ const { approach } = copy;
     align-content: start;
     padding-block-start: 3rem;
   }
-  .how__step::before {
-    content: '';
+  /* The rail: a track, and a fill that the script scales with the scroll. */
+  .how__rail {
     position: absolute;
     inset-block-start: 0.4375rem;
-    inset-inline: 0 -2rem;
+    inset-inline: 0;
     block-size: 2px;
     background: color-mix(in oklab, var(--carbon, #0e1013) 22%, transparent);
+    pointer-events: none;
   }
-  .how__step:last-child::before {
-    inset-inline-end: auto;
-    inline-size: 0;
+  .how__rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--carbon, #0e1013);
+    transform-origin: 0% 50%;
   }
   .how__node {
     position: absolute;
@@ -116,16 +120,6 @@ const { approach } = copy;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 2.5rem;
     }
-    .how__step {
-      padding-block-start: 3rem;
-    }
-    .how__step::before {
-      inset-inline: 0 -2.5rem;
-    }
-    .how__step:last-child::before {
-      inset-inline-end: auto;
-      inline-size: 0;
-    }
   }
   @media (max-width: 47.99rem) {
     .how__steps {
@@ -135,16 +129,14 @@ const { approach } = copy;
     .how__step {
       padding-block-start: 0;
     }
-    .how__step::before {
-      content: none;
-    }
-    .how__steps::before {
-      content: '';
-      position: absolute;
-      inset-block: 0.4375rem 0.4375rem;
+    .how__rail {
+      inset-block: 0.4375rem;
       inset-inline-start: 0.4375rem;
       inline-size: 2px;
-      background: color-mix(in oklab, var(--carbon, #0e1013) 22%, transparent);
+      block-size: auto;
+    }
+    .how__rail-fill {
+      transform-origin: 50% 0%;
     }
     .how__node {
       inset-block-start: 0.6rem;
@@ -152,3 +144,8 @@ const { approach } = copy;
     }
   }
 </style>
+
+<script>
+  import { initApproachRail } from '../../motion/home-motion.ts';
+  initApproachRail();
+</script>
