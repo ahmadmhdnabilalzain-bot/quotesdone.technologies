@@ -68,11 +68,17 @@ export const CONTACT_ERRORS = {
   messageRequired: 'Enter a message.',
   messageTooShort: `Make your message at least ${CONTACT_LIMITS.messageMin} characters.`,
   messageTooLong: `Keep your message under ${CONTACT_LIMITS.messageMax} characters.`,
-  privacyRequired: 'Confirm that you have read the privacy notice.',
+  privacyRequired: 'Tick the box to agree, so we can answer your enquiry.',
 } as const;
 
 /** Simple shape check: something@something.tld. Deliverability is the inbox's job, not the form's. */
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Control characters and format marks (bidi overrides, isolates, zero-width characters). None
+ * belongs in an address, and the address becomes the reply-to of the enquiry e-mail.
+ */
+const UNSAFE_IN_ADDRESS = /[\p{Cc}\p{Cf}]/u;
 
 /** Length in characters as a person counts them (code points, so emoji count once). */
 function charCount(text: string): number {
@@ -97,7 +103,7 @@ export function validateField(field: ContactField, input: ContactInput): string 
       const value = input.email.trim();
       if (value.length === 0) return CONTACT_ERRORS.emailRequired;
       if (charCount(value) > CONTACT_LIMITS.emailMax) return CONTACT_ERRORS.emailTooLong;
-      if (!EMAIL_SHAPE.test(value)) return CONTACT_ERRORS.emailInvalid;
+      if (!EMAIL_SHAPE.test(value) || UNSAFE_IN_ADDRESS.test(value)) return CONTACT_ERRORS.emailInvalid;
       return undefined;
     }
     case 'company': {
@@ -121,6 +127,24 @@ export function validateField(field: ContactField, input: ContactInput): string 
     case 'privacy':
       return input.privacy === true ? undefined : CONTACT_ERRORS.privacyRequired;
   }
+}
+
+/**
+ * Reads the raw body of a request (JSON from the page script, or a plain form post) into the
+ * input shape. Non-string values become empty; a checkbox counts as ticked only for `true` (script)
+ * or `"on"` (a browser's form post).
+ */
+export function normaliseContact(raw: Record<string, unknown>): ContactInput {
+  const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+  return {
+    name: text(raw.name),
+    email: text(raw.email),
+    company: text(raw.company),
+    topic: text(raw.topic),
+    message: text(raw.message),
+    privacy: raw.privacy === true || raw.privacy === 'on' || raw.privacyAccepted === true,
+    website: text(raw.website),
+  };
 }
 
 /** Validates the whole form. The honeypot is checked separately with isHoneypotFilled. */
