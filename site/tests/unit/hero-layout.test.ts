@@ -3,26 +3,26 @@ import {
   ACCENT_PANEL,
   PANEL_CENTRES,
   PLANE,
+  LANE_SPREAD,
   STREAMS_PER_PANEL,
   buildLanes,
   dollyAt,
   frontAt,
   introAt,
-  labelPoint,
   panelEdge,
   panelRevealAt,
   viewFor,
 } from '../../src/hero/layout.ts';
 
 describe('hero layout', () => {
-  it('gives every screen the same number of streams, ending at its left edge', () => {
+  it('gives every logo the same number of streams, as one tight bundle ending at its left edge', () => {
     const lanes = buildLanes(1);
     expect(lanes).toHaveLength(PANEL_CENTRES.length * STREAMS_PER_PANEL);
     for (const lane of lanes) {
       const edge = panelEdge(lane.panel);
       expect(lane.endX).toBe(edge.x);
-      expect(lane.y).toBeGreaterThan(edge.yMin);
-      expect(lane.y).toBeLessThan(edge.yMax);
+      const centreY = PANEL_CENTRES[lane.panel]![1];
+      expect(Math.abs(lane.y - centreY)).toBeLessThanOrEqual(LANE_SPREAD / 2 + 1e-9);
     }
   });
 
@@ -68,16 +68,6 @@ describe('hero layout', () => {
     const order = PANEL_CENTRES.map((_, index) => index).sort((a, b) => panelEdge(a).x - panelEdge(b).x);
     const [first, , last] = order;
     expect(panelRevealAt(first!, 0.5)).toBeGreaterThan(panelRevealAt(last!, 0.5));
-  });
-
-  it('places each label on its own screen corner', () => {
-    PANEL_CENTRES.forEach((_, index) => {
-      const edge = panelEdge(index);
-      const [x, y, z] = labelPoint(index);
-      expect(x).toBe(edge.x);
-      expect(z).toBe(edge.z);
-      expect(y).toBeGreaterThan(edge.yMax);
-    });
   });
 
   it('chooses the tall framing for portrait stages and pulls back on narrow desktops', () => {

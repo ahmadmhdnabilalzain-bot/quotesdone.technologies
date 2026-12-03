@@ -25,7 +25,7 @@ export const ACCENT_PANEL = 1;
 /** The resolve plane: a glass slice in the y/z plane at x = 0. */
 export const PLANE = { zMin: -7.0, zMax: 4.4, yMin: 0.12, yMax: 6.1 } as const;
 
-export const STREAMS_PER_PANEL = 30;
+export const STREAMS_PER_PANEL = 22;
 /** Where the disordered side begins (streams fade in from here). */
 export const CHAOS_START_X = -17;
 /** Distance from the plane over which disorder grows to full strength. */
@@ -83,28 +83,41 @@ export interface Lane {
   /** Ordered position: where the stream crosses the plane and the height it keeps afterwards. */
   readonly y: number;
   readonly z: number;
-  /** World x where the stream ends (its screen's left edge). */
+  /** World x where the stream ends (the left edge of its logo). */
   readonly endX: number;
+  /** The line its bundle narrows towards: the logo's height and depth. */
+  readonly centre: readonly [number, number];
   /** Per-stream random numbers in [0, 1) that shape its disorder and its pulse. */
   readonly seeds: readonly [number, number, number, number];
   readonly accent: boolean;
 }
 
+/** Width of a bundle of streams where it leaves the plane, in world units. */
+export const LANE_SPREAD = 1.1;
+/** Share of that width the bundle keeps where it reaches its logo: it narrows, like a focus. */
+export const END_TAPER = 0.3;
+const GOLDEN_ANGLE = 2.399963229728653;
+
+/**
+ * Each product's streams leave the plane as a round bundle (an even sunflower packing, so the
+ * order is visible) and narrow towards the logo. A round, tapering bundle never reads as a box.
+ */
 export function buildLanes(seed = 1): Lane[] {
   const random = mulberry32(seed);
   const lanes: Lane[] = [];
-  const inset = 0.06;
-  PANEL_CENTRES.forEach((_, panel) => {
+  PANEL_CENTRES.forEach((centre, panel) => {
     const edge = panelEdge(panel);
     for (let i = 0; i < STREAMS_PER_PANEL; i += 1) {
-      const t = i / (STREAMS_PER_PANEL - 1);
+      const radius = (LANE_SPREAD / 2) * Math.sqrt((i + 0.5) / STREAMS_PER_PANEL);
+      const angle = i * GOLDEN_ANGLE;
       lanes.push({
         panel,
-        y: edge.yMin + inset + t * (edge.yMax - edge.yMin - 2 * inset),
-        z: edge.z,
+        y: centre[1] + radius * Math.cos(angle),
+        z: edge.z + radius * Math.sin(angle),
         endX: edge.x,
+        centre: [centre[1], edge.z],
         seeds: [random(), random(), random(), random()],
-        accent: panel === ACCENT_PANEL && i === Math.round(STREAMS_PER_PANEL * 0.62),
+        accent: panel === ACCENT_PANEL && i === 0,
       });
     }
   });
@@ -157,13 +170,4 @@ export function panelRevealAt(index: number, progress: number): number {
 /** How far the camera still has to push in (1 at the start of the move, 0 when it has settled). */
 export function dollyAt(progress: number): number {
   return 1 - easeOutQuart(progress);
-}
-
-/** The progress at which a screen's label appears: its screen is mostly lit. */
-export const LABEL_REVEAL = 0.6;
-
-/** Top-left corner of a screen, lifted a little: where its HTML label sits. */
-export function labelPoint(index: number): Vec3 {
-  const edge = panelEdge(index);
-  return [edge.x, edge.yMax + 0.03, edge.z];
 }

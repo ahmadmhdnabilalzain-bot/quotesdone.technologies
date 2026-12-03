@@ -1,7 +1,7 @@
 /**
  * The home hero's two modes, on the desktop project only (the iPhone project checks the still).
  *
- * Live: a three.js canvas draws, the paths resolve, the labels light and the headline shows.
+ * Live: a three.js canvas draws, the paths resolve and the headline shows.
  * Still: reduced motion, or a phone-sized screen, gets the poster and no canvas or live class.
  * Capture: ?hero=1&t=6 draws one fixed frame, and that frame must not be blank.
  *
@@ -28,7 +28,7 @@ test.beforeEach(async ({}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', DESKTOP_ONLY);
 });
 
-test('live mode: the canvas draws, the paths resolve, the labels light and the headline shows', async ({
+test('live mode: the canvas draws, the paths resolve and the headline shows', async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -41,7 +41,6 @@ test('live mode: the canvas draws, the paths resolve, the labels light and the h
   await expect(hero.locator('canvas')).toHaveCount(1);
   await expect(hero).toHaveAttribute('data-webgl', 'on');
   await expect(hero).toHaveAttribute('data-paths', 'resolved', { timeout: LIVE_TIMEOUT_MS });
-  await expect(page.locator('[data-hero-label][data-on]')).toHaveCount(3, { timeout: LIVE_TIMEOUT_MS });
 
   // The copy is held hidden until its entrance runs; the CSS fail-safe makes it show within 3 s anyway.
   await expect(page.locator('h1')).toBeVisible();

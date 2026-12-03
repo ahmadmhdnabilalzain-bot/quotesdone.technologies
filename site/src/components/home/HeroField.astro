@@ -1,8 +1,8 @@
 ---
 /**
  * Signature hero, "signal to product": disordered data streams cross one glass plane, leave it in
- * order and run into three floating product screens, each showing that product's own logo on its
- * own brand ground (never a screenshot of its website; ledger #69). The poster is the settled scene, pre-rendered from
+ * order and end at three product logos floating free: no screens, frames or boxes (ledger #76), and
+ * never a screenshot of a product's website (ledger #69). The poster is the settled scene, pre-rendered from
  * the same code, so first paint, no-JS, reduced motion, no-WebGL and phones all show the finished
  * picture. The WebGL scene (src/hero/scene.ts) replaces it on desktop after first paint.
  * All words are in this HTML.
@@ -15,7 +15,7 @@ import sonoboltScreen from '../../assets/hero/sonobolt.webp?url';
 const POSTER_WIDE = '/hero/wide.webp';
 const POSTER_MID = '/hero/wide-1440.webp';
 const POSTER_TALL = '/hero/tall.webp';
-// Panel order follows hero.paths. Textures: node scripts/make-hero-screens.mjs.
+// Order follows hero.paths. Transparent logo textures: npm run hero:screens.
 const SCREENS: Record<string, string> = { Sonobolt: sonoboltScreen, QuotesDone: quotesdoneScreen, MubinFlow: mubinflowScreen };
 const screens = hero.paths.map((name) => {
   const screen = SCREENS[name];
@@ -60,14 +60,6 @@ const screens = hero.paths.map((name) => {
       </div>
     </div>
   </div>
-
-  <ul class="hero__paths" aria-hidden="true">
-    {hero.paths.map((name) => (
-      <li class="type-mono hero__label" data-hero-label>
-        {name}
-      </li>
-    ))}
-  </ul>
 </section>
 
 <style>
@@ -140,39 +132,6 @@ const screens = hero.paths.map((name) => {
     margin-block-start: var(--s-5);
   }
 
-  /* Product labels: a small tab on each screen's top-left corner, placed by the scene (a transform
-     from the stage origin). Decorative: the products section below carries the real names and links. */
-  .hero__paths {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    pointer-events: none;
-    /* Scene pixels run left to right in every language. */
-    direction: ltr;
-  }
-  .hero__label {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    translate: 0 -100%;
-    margin: 0;
-    padding: 0.3rem 0.625rem;
-    border-radius: var(--radius-control) var(--radius-control) 0 0;
-    background: var(--slate);
-    font-family: var(--font-text);
-    font-size: var(--t-xs);
-    font-weight: var(--w-medium);
-    line-height: 1.3;
-    color: var(--fg);
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity 400ms var(--ease-enter);
-  }
-  .hero[data-webgl="on"] .hero__label[data-on] { opacity: 1; }
-
   @media (min-width: 48rem) {
     .hero { padding-block: calc(var(--hero-top) + var(--s-10)) var(--s-10); }
     .hero__scrim {
@@ -194,7 +153,7 @@ const screens = hero.paths.map((name) => {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero__canvas, .hero__label { transition: none; }
+    .hero__canvas { transition: none; }
   }
 </style>
 

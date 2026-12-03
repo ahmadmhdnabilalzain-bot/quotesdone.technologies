@@ -2,23 +2,17 @@
  * Hero scene (three.js, WebGL2): "signal to product".
  *
  * Disordered data streams (left) pass through one glass plane and leave it ordered; each ordered
- * bundle runs into the edge of a floating product screen showing the real product. All geometry and
+ * bundle ends at a product's own logo, floating free (no screens or frames; ledger #76). All geometry and
  * timing come from layout.ts. The page drives it: setProgress() for the one opening move, render()
  * from gsap.ticker, setPointer()/setScroll() for the small idle response.
  */
 import {
   AdditiveBlending,
-  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   Color,
   DoubleSide,
-  EdgesGeometry,
-  Group,
-  LineBasicMaterial,
-  LineSegments,
   Mesh,
-  MeshBasicMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   Points,
@@ -34,6 +28,7 @@ import {
   ACCENT_PANEL,
   CHAOS_REACH,
   CHAOS_START_X,
+  END_TAPER,
   PANEL,
   PANEL_CENTRES,
   PLANE,
@@ -41,7 +36,6 @@ import {
   dollyAt,
   frontAt,
   introAt,
-  labelPoint,
   panelRevealAt,
   viewFor,
   type HeroView,
@@ -59,20 +53,18 @@ export interface HeroSceneOptions {
   readonly width: number;
   readonly height: number;
   readonly dpr: number;
-  /** Image URLs for the product screens, in panel order. */
+  /** Image URLs for the product logos (transparent), in panel order. */
   readonly screens: readonly string[];
 }
 
 export interface HeroScene {
-  /** Resolves when the screen images are ready (or have failed and been left dark). */
+  /** Resolves when the logo images are ready (or have failed and been left empty). */
   readonly ready: Promise<void>;
   setProgress(progress: number): void;
   setPointer(x: number, y: number): void;
   setScroll(amount: number): void;
   resize(width: number, height: number, dpr: number): HeroView;
   view(): HeroView;
-  /** Label positions in stage pixels from the top-left, as x0, y0, x1, y1, ... (a reused buffer). */
-  labelAnchors(): Float32Array;
   /** Draws one frame. `deltaSeconds` (time since the last frame) keeps the easing rate-independent. */
   render(seconds: number, deltaSeconds?: number): void;
   dispose(): void;
@@ -91,6 +83,7 @@ const STREAM_VERTEX = /* glsl */ `
   attribute float aSide;
   attribute float aAccent;
   attribute vec2 aLane;
+  attribute vec3 aEnd;
   attribute vec4 aSeed;
   varying float vAlpha;
   varying float vAccent;
@@ -99,6 +92,7 @@ const STREAM_VERTEX = /* glsl */ `
   const float REACH = ${CHAOS_REACH.toFixed(1)};
   const float START = ${CHAOS_START_X.toFixed(1)};
   const float TAU = 6.2831853;
+  const float TAPER = ${END_TAPER.toFixed(2)};
 
   // A stream's position at world x: ordered at and after the plane, increasingly disordered before it.
   vec3 streamAt(float x) {
@@ -109,7 +103,10 @@ const STREAM_VERTEX = /* glsl */ `
              + sin(x * (1.1 + aSeed.w) + aSeed.y * TAU - uTime * 0.36) * 0.26;
     float wz = sin(x * (0.3 + aSeed.w * 0.45) + aSeed.z * TAU - uTime * (0.18 + aSeed.x * 0.25)) * 1.5
              + sin(x * (0.9 + aSeed.x) + aSeed.w * TAU + uTime * 0.3) * 0.34;
-    return vec3(x, aLane.x + drift.x + wy * c, aLane.y + drift.y + wz * c);
+    // After the plane the bundle narrows towards its logo (aEnd: end x, then the logo's y and z).
+    float along = smoothstep(0.0, 1.0, clamp(x / aEnd.x, 0.0, 1.0));
+    vec2 lane = mix(aLane, aEnd.yz, along * (1.0 - TAPER));
+    return vec3(x, lane.x + drift.x + wy * c, lane.y + drift.y + wz * c);
   }
 
   void main() {
@@ -140,6 +137,8 @@ const STREAM_VERTEX = /* glsl */ `
     float ahead = ordered * smoothstep(uFront - 0.45, uFront, aX);
     alpha *= 1.0 - ahead;
     alpha += ordered * (1.0 - ahead) * smoothstep(uFront - 1.8, uFront, aX) * 0.55 * step(uFront, 40.0);
+    // The ordered side is calmer, and each stream thins out as it reaches its logo.
+    alpha *= mix(1.0, 0.72, ordered) * (1.0 - smoothstep(aEnd.x * 0.8, aEnd.x, aX) * 0.85);
     alpha *= uIntro;
     // Quiet behind the copy on the left of the frame.
     alpha *= mix(0.5, 1.0, smoothstep(-0.55, -0.05, a.x));
@@ -199,17 +198,17 @@ const PLANE_VERTEX = /* glsl */ `
 const PLANE_FRAGMENT = /* glsl */ `
   precision highp float;
   uniform vec3 uColor;
-  uniform vec2 uSize;
   uniform float uIntro;
   uniform float uTime;
   varying vec2 vUv;
   void main() {
-    vec2 fromEdge = min(vUv, 1.0 - vUv) * uSize;
-    float edge = 1.0 - smoothstep(0.0, 0.022, min(fromEdge.x, fromEdge.y));
+    // A veil of light with no outline: it fades to nothing towards every edge, so it never
+    // reads as a panel (ledger #76). The crossing points mark where it is.
+    vec2 inside = smoothstep(0.0, 0.42, min(vUv, 1.0 - vUv));
     // A slow sheen crossing the glass.
     float band = fract((vUv.x * 0.7 + vUv.y * 0.3) - uTime * 0.035);
     float sheen = smoothstep(0.0, 0.5, band) * (1.0 - smoothstep(0.5, 1.0, band));
-    float alpha = edge * 0.62 + 0.022 + sheen * 0.03;
+    float alpha = inside.x * inside.y * (0.085 + sheen * 0.05);
     gl_FragColor = vec4(uColor, alpha * uIntro);
   }
 `;
@@ -225,22 +224,13 @@ const SCREEN_VERTEX = /* glsl */ `
 const SCREEN_FRAGMENT = /* glsl */ `
   precision highp float;
   uniform sampler2D uMap;
-  uniform vec3 uGlow;
   uniform float uReveal;
-  uniform float uMirror;
   varying vec2 vUv;
   void main() {
-    vec3 image = texture2D(uMap, vUv).rgb;
-    // The screen lights from the edge the streams arrive at.
-    float line = uReveal * 1.14 - vUv.x;
-    float lit = smoothstep(0.0, 0.14, line);
-    float scan = (1.0 - smoothstep(0.0, 0.05, abs(line - 0.01))) * (1.0 - step(0.999, uReveal));
-    scan *= smoothstep(0.0, 0.04, uReveal);
-    vec3 colour = mix(vec3(0.0015, 0.002, 0.0028), image, lit) + uGlow * scan * 0.5;
-    // The screen itself arrives with its first streams, not before.
-    float alpha = smoothstep(0.0, 0.12, uReveal);
-    if (uMirror > 0.5) alpha = pow(1.0 - vUv.y, 2.6) * 0.26 * lit;
-    gl_FragColor = vec4(colour, alpha);
+    vec4 image = texture2D(uMap, vUv);
+    // The logo appears from the side its streams arrive at. Nothing is drawn around it.
+    float lit = smoothstep(0.0, 0.14, uReveal * 1.14 - vUv.x);
+    gl_FragColor = vec4(image.rgb, image.a * lit);
     #include <colorspace_fragment>
   }
 `;
@@ -259,6 +249,7 @@ function buildStreamGeometry(lanes: readonly Lane[]): BufferGeometry {
   const aSide = new Float32Array(vertexCount);
   const aAccent = new Float32Array(vertexCount);
   const aLane = new Float32Array(vertexCount * 2);
+  const aEnd = new Float32Array(vertexCount * 3);
   const aSeed = new Float32Array(vertexCount * 4);
   const position = new Float32Array(vertexCount * 3);
   const index: number[] = [];
@@ -275,6 +266,7 @@ function buildStreamGeometry(lanes: readonly Lane[]): BufferGeometry {
         aSide[v] = side === 0 ? -1 : 1;
         aAccent[v] = lane.accent ? 1 : 0;
         aLane.set([lane.y, lane.z], v * 2);
+        aEnd.set([lane.endX, lane.centre[0], lane.centre[1]], v * 3);
         aSeed.set(lane.seeds, v * 4);
         position.set([x, lane.y, lane.z], v * 3);
       }
@@ -291,13 +283,15 @@ function buildStreamGeometry(lanes: readonly Lane[]): BufferGeometry {
   geometry.setAttribute('aSide', new BufferAttribute(aSide, 1));
   geometry.setAttribute('aAccent', new BufferAttribute(aAccent, 1));
   geometry.setAttribute('aLane', new BufferAttribute(aLane, 2));
+  geometry.setAttribute('aEnd', new BufferAttribute(aEnd, 3));
   geometry.setAttribute('aSeed', new BufferAttribute(aSeed, 4));
   geometry.setIndex(index);
   return geometry;
 }
 
 export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOptions): HeroScene {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  // Multisampling only where pixels are large; at higher ratios it costs more than it shows.
+  const renderer = new WebGLRenderer({ canvas, antialias: options.dpr <= 1.25, alpha: false, powerPreference: 'high-performance' });
   renderer.setClearColor(new Color(CARBON_HEX), 1);
 
   const scene = new Scene();
@@ -375,7 +369,6 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
         side: DoubleSide,
         uniforms: {
           uColor: { value: alloy },
-          uSize: { value: new Vector3(planeDepth, planeHeight, 0) },
           uIntro: intro,
           uTime: time,
         },
@@ -386,17 +379,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   glass.position.set(0, (PLANE.yMin + PLANE.yMax) / 2, (PLANE.zMin + PLANE.zMax) / 2);
   scene.add(glass);
 
-  // Product screens and their floor reflections.
+  // Product logos: each floats free where its streams end. No panel, frame or ground.
   const loader = new TextureLoader();
   const reveals: { value: number }[] = [];
-  const mirror = new Group();
-  mirror.scale.y = -1;
-  scene.add(mirror);
-  const bezelGeometry = track(new BoxGeometry(PANEL.w + 0.1, PANEL.h + 0.1, PANEL.depth));
-  const bezelEdges = track(new EdgesGeometry(bezelGeometry));
-  const screenGeometry = track(new PlaneGeometry(PANEL.w, PANEL.h));
-  const EDGE_OPACITY = 0.3;
-  const frames: { bezel: MeshBasicMaterial; edge: LineBasicMaterial }[] = [];
+  const logoGeometry = track(new PlaneGeometry(PANEL.w, PANEL.h));
   const loading: Promise<void>[] = [];
 
   PANEL_CENTRES.forEach((centre, index) => {
@@ -415,49 +401,26 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
             // Upload now, so the first frame of the move does not pay for it.
             renderer.initTexture(map);
           })
-          .catch((error: unknown) => log.warn(`screen ${index} failed to load; panel left dark`, error)),
+          .catch((error: unknown) => log.warn(`logo ${index} failed to load; left empty`, error)),
       );
     }
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-
-    const screenMaterial = (mirrored: boolean): ShaderMaterial =>
-      track(
-        new ShaderMaterial({
-          vertexShader: SCREEN_VERTEX,
-          fragmentShader: SCREEN_FRAGMENT,
-          transparent: true,
-          depthWrite: !mirrored,
-          side: DoubleSide,
-          uniforms: {
-            uMap: { value: map },
-            uGlow: { value: index === ACCENT_PANEL ? accent : alloy },
-            uReveal: reveal,
-            uMirror: { value: mirrored ? 1 : 0 },
-          },
-        }),
-      );
-
-    const panel = new Group();
-    panel.position.set(centre[0], centre[1], centre[2]);
-    panel.rotation.y = PANEL.yaw;
-    const bezel = track(new MeshBasicMaterial({ color: new Color('#07090b'), transparent: true, opacity: 0 }));
-    const edge = track(new LineBasicMaterial({ color: new Color(ALLOY_HEX), transparent: true, opacity: 0 }));
-    frames.push({ bezel, edge });
-    panel.add(new Mesh(bezelGeometry, bezel));
-    panel.add(new LineSegments(bezelEdges, edge));
-    const face = new Mesh(screenGeometry, screenMaterial(false));
-    face.position.z = PANEL.depth / 2 + 0.002;
-    panel.add(face);
-    scene.add(panel);
-
-    const reflection = new Group();
-    reflection.position.copy(panel.position);
-    reflection.rotation.y = PANEL.yaw;
-    const reflectedFace = new Mesh(screenGeometry, screenMaterial(true));
-    reflectedFace.position.z = PANEL.depth / 2 + 0.002;
-    reflection.add(reflectedFace);
-    mirror.add(reflection);
+    const material = track(
+      new ShaderMaterial({
+        vertexShader: SCREEN_VERTEX,
+        fragmentShader: SCREEN_FRAGMENT,
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide,
+        uniforms: { uMap: { value: map }, uReveal: reveal },
+      }),
+    );
+    const logo = new Mesh(logoGeometry, material);
+    logo.position.set(centre[0], centre[1], centre[2]);
+    logo.rotation.y = PANEL.yaw;
+    logo.renderOrder = 2;
+    scene.add(logo);
   });
 
   let view = viewFor(options.width / options.height);
@@ -467,13 +430,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   let scroll = 0;
   let easedScroll = 0;
   let dolly = 1;
-  const anchors = new Float32Array(PANEL_CENTRES.length * 2);
-  const labelPoints = PANEL_CENTRES.map((_, index) => labelPoint(index));
   /** Pointer and scroll follow at this rate per second, whatever the display's refresh rate. */
   const FOLLOW_RATE = 3.5;
   const DOLLY_DISTANCE = 1.6;
   const target = new Vector3();
-  const projected = new Vector3();
 
   function applyView(): void {
     camera.fov = view.fovY;
@@ -521,13 +481,6 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
       front.value = progress >= 1 ? 100 : frontAt(progress);
       reveals.forEach((reveal, index) => {
         reveal.value = progress >= 1 ? 1 : panelRevealAt(index, progress);
-        // The frame arrives with the screen's first streams.
-        const arrived = Math.min(1, reveal.value / 0.12);
-        const frame = frames[index];
-        if (frame) {
-          frame.bezel.opacity = arrived;
-          frame.edge.opacity = arrived * EDGE_OPACITY;
-        }
       });
     },
     setPointer(x, y) {
@@ -539,14 +492,6 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
     },
     resize,
     view: () => view,
-    labelAnchors() {
-      labelPoints.forEach((at, index) => {
-        projected.set(at[0], at[1], at[2]).project(camera);
-        anchors[index * 2] = ((projected.x + 1) / 2) * width;
-        anchors[index * 2 + 1] = ((1 - projected.y) / 2) * height;
-      });
-      return anchors;
-    },
     render(seconds, deltaSeconds = 0) {
       time.value = seconds;
       placeCamera(seconds, deltaSeconds);

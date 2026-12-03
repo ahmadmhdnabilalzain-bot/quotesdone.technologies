@@ -11,7 +11,6 @@
  * Section data attributes:
  *   data-paths:  pending | resolved (the opening move has finished, or will never run)
  *   data-webgl:  on (canvas drawing) | absent
- * Each label gets data-on when its screen has lit.
  *
  * Capture mode (poster rendering and review): ?hero=<progress 0..1>&t=<seconds> draws one fixed
  * frame at any viewport size, with no loop.
@@ -19,17 +18,18 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { createLogger } from '../lib/log.ts';
-import { LABEL_REVEAL, MOVE_SECONDS, PANEL_CENTRES, panelRevealAt } from './layout.ts';
+import { MOVE_SECONDS } from './layout.ts';
+import { createFrameGovernor, dprFor } from './quality.ts';
 import type { HeroScene } from './scene.ts';
 
 const log = createLogger('hero');
 const LIVE_CLASS = 'hero-live';
 const REDUCED = '(prefers-reduced-motion: reduce)';
-/** How long the move waits for the screen images before starting without them. */
+/** How long the move waits for the logo images before starting without them. */
 const IMAGE_WAIT_MS = 2500;
 
 export interface HeroMountOptions {
-  /** Image URLs for the product screens (each product's logo on its ground), in label order. */
+  /** Image URLs for the product logos (transparent), in the scene's order. */
   readonly screens: readonly string[];
 }
 
@@ -121,16 +121,18 @@ function runScene(
   capture: Capture | null,
   createHeroScene: CreateScene,
 ): void {
-  const labels = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-label]'));
   const canvas = document.createElement('canvas');
   canvas.className = 'hero__canvas';
   canvas.setAttribute('aria-hidden', 'true');
 
-  const measure = (): { width: number; height: number; dpr: number } => ({
-    width: Math.max(1, root.clientWidth),
-    height: Math.max(1, root.clientHeight),
-    dpr: Math.min(2, window.devicePixelRatio || 1),
-  });
+  // Capture draws at the full device ratio (posters); live drawing stays inside the pixel budget.
+  let scale = 1;
+  const measure = (): { width: number; height: number; dpr: number } => {
+    const width = Math.max(1, root.clientWidth);
+    const height = Math.max(1, root.clientHeight);
+    const device = window.devicePixelRatio || 1;
+    return { width, height, dpr: capture ? Math.min(2, device) : dprFor(width, height, device, scale) };
+  };
 
   let scene: HeroScene;
   try {
@@ -143,36 +145,13 @@ function runScene(
     return;
   }
 
-  // Labels move on the compositor, and only when their rounded position changes.
-  const placed = new Float32Array(labels.length * 2).fill(-1);
-  const placeLabels = (): void => {
-    const anchors = scene.labelAnchors();
-    labels.forEach((label, i) => {
-      const x = Math.round(anchors[i * 2] ?? 0);
-      const y = Math.round(anchors[i * 2 + 1] ?? 0);
-      if (placed[i * 2] === x && placed[i * 2 + 1] === y) return;
-      placed[i * 2] = x;
-      placed[i * 2 + 1] = y;
-      label.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    });
-  };
-  const showLabels = (progress: number): void => {
-    labels.forEach((label, i) => {
-      const lit = i < PANEL_CENTRES.length && panelRevealAt(i, progress) >= LABEL_REVEAL;
-      label.toggleAttribute('data-on', progress >= 1 || lit);
-    });
-  };
-  const setProgress = (progress: number): void => {
-    scene.setProgress(progress);
-    showLabels(progress);
-  };
+  const setProgress = (progress: number): void => scene.setProgress(progress);
 
   if (capture) {
-    // One fixed frame, once the screen images are in.
+    // One fixed frame, once the logo images are in.
     void scene.ready.then(() => {
       setProgress(capture.progress);
       scene.render(capture.seconds);
-      placeLabels();
       root.dataset.webgl = 'on';
       root.dataset.paths = capture.progress >= 1 ? 'resolved' : 'pending';
       root.dataset.captured = 'done';
@@ -210,7 +189,12 @@ function runScene(
     lastSeconds = seconds;
     scene.setScroll(Math.min(1, Math.max(0, (window.scrollY - heroTop) / heroHeight)));
     scene.render(seconds, deltaMs / 1000);
-    placeLabels();
+    const lowered = governor.sample(deltaMs);
+    if (lowered !== null) {
+      scale = lowered;
+      applySize();
+      log.warn(`slow frames: drawing resolution lowered to ${Math.round(lowered * 100)}%`);
+    }
   };
 
   const update = (): void => {
@@ -241,13 +225,16 @@ function runScene(
     },
     { threshold: 0 },
   );
-  const resizer = new ResizeObserver(() => {
+  const governor = createFrameGovernor();
+  function applySize(): void {
     const size = measure();
     scene.resize(size.width, size.height, size.dpr);
-    readBox();
     // setSize clears the buffer: draw at once so a resize never shows an empty frame.
     scene.render(lastSeconds);
-    placeLabels();
+  }
+  const resizer = new ResizeObserver(() => {
+    applySize();
+    readBox();
   });
   const reducedQuery = window.matchMedia(REDUCED);
   const onReducedChange = (): void => {
@@ -287,11 +274,10 @@ function runScene(
   observer.observe(root);
   resizer.observe(root);
 
-  // The first frame is the empty start of the move. The move waits for the screen images, briefly.
+  // The first frame is the empty start of the move. The move waits for the logo images, briefly.
   readBox();
   setProgress(0);
   scene.render(0);
-  placeLabels();
   root.dataset.webgl = 'on';
   const timeout = new Promise<void>((done) => setTimeout(done, IMAGE_WAIT_MS));
   void Promise.race([scene.ready, timeout]).then(() => {
