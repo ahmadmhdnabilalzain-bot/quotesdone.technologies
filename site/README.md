@@ -58,7 +58,8 @@ public/             favicon, fonts, og.png, and any other static files
 scripts/            content-rules.mjs, check-content.mjs, check-budgets.mjs, lint-source.mjs, make-og.mjs
 tests/unit/         vitest specs
 tests/e2e/          Playwright specs (support.ts, pages.spec.ts, home.spec.ts, hero-live.spec.ts)
-docs/               typography.md (the type system) and the fact-check of the product sites
+docs/               typography.md (the type system), the fact-check of the product sites, operations.md
+                    (deploy, rollback, deletion of enquiries, secrets, incidents)
 ```
 
 ## Where the copy lives
@@ -129,16 +130,19 @@ one e-mail with Cloudflare Email Routing's `send_email` binding and never retrie
   (`npm run build:functions` writes them).
 - Without JavaScript the same post answers 303 to `/contact/sent/`, `/contact/not-sent/`,
   `/contact/check-form/` or `/contact/maybe-sent/` (all noindex).
+- The topic list includes "Privacy request"; the privacy notice tells people to choose it for a request.
+- Deployment, rollback, the 12-month deletion of enquiries, the secrets register and the steps for a form
+  that stops delivering are in [docs/operations.md](docs/operations.md).
 
 No address, account identifier or secret value belongs in this repository. Contact details on pages are
 the company's public address and the form only.
 
 ## Before launch (blocking)
 
-1. Lawyer-written text for `/legal`, `/privacy` and `/terms`. The pages are short and factual today, and
-   each source carries a `LAWYER-WRITTEN TEXT REQUIRED` note. The privacy statement says the contact form
-   sends the details entered to the company and nothing else is collected; re-check it against the final
-   hosting and any analytics decision.
+1. Legal review of `/privacy` and `/terms`. Both now carry complete text (adapted from the MubinFlow notice and
+   terms, checked against this site's facts), but no lawyer has read them. `/legal` still carries its
+   `LAWYER-WRITTEN TEXT REQUIRED` note. Re-check the privacy text against the final hosting and any analytics
+   decision.
 2. Company email and phone (not published yet; the brief marks them [OWNER TO CONFIRM]).
 3. Licence wording: quotesdone.com and sonobolt.com print the same licence number under different licence
    names. Use one wording on every site after checking the trade licence.

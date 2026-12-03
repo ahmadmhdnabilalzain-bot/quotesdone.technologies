@@ -223,6 +223,7 @@ describe('POST /api/contact: form posts with scripts off', () => {
       ['bad address', { email: 'sara@' }, 422, 'check-form'],
       ['no message', { message: '  ' }, 422, 'check-form'],
       ['unknown topic', { topic: 'sales' }, 422, 'check-form'],
+      ['privacy request', { topic: 'privacy-request' }, 200, 'sent'],
       ['honeypot', { website: 'http://spam' }, 200, 'sent'],
     ];
     for (const [label, change, status, page] of table) {
