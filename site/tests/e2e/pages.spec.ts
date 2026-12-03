@@ -96,6 +96,6 @@ test('the sitemap lists every public route', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   for (const route of ROUTES) {
     const path = route === '/' ? '' : route;
-    expect(xml, route).toContain(`https://quotesdone.technologies${path}`);
+    expect(xml, route).toContain(`https://quotesdone-technologies.com${path}`);
   }
 });
