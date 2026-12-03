@@ -5,6 +5,7 @@ import ContactForm from '../components/contact/ContactForm.astro';
 import pages from '../content/en/pages.json';
 import contact from '../content/en/contact.json';
 import { breadcrumbJsonLd } from '../lib/seo.ts';
+import '../components/product/tile-fallback.css';
 
 const crumbs = [
   { name: pages.common.home, path: '/' },
@@ -15,65 +16,56 @@ const crumbs = [
   <div class="frame">
     <PageHead title={contact.headline} crumbs={crumbs} />
 
-    <div class="grid12 contact-layout">
-      <aside class="contact-side">
-        <p class="contact-side__body">{contact.body}</p>
+    <section class="tile" data-surface="carbon" aria-label="Contact">
+      <div class="tile__inner contact-layout">
+        <aside class="contact-side">
+          <p class="prose body-lg contact-side__body">{contact.body}</p>
 
-        <section class="contact-side__group" aria-labelledby="products-title">
-          <h2 class="contact-side__title" id="products-title">{contact.sidebar.productsHeading}</h2>
-          <ul class="contact-products">
-            {contact.sidebar.products.map((p) => (
-              <li class="contact-products__item">
-                <p class="contact-products__name">{p.product}</p>
-                <a class="contact-products__link" href={p.href} rel={p.href.startsWith('http') ? 'noopener' : undefined}>{p.label}</a>
-              </li>
-            ))}
-          </ul>
+          <section class="contact-side__group" aria-labelledby="products-title">
+            <h2 class="contact-side__title" id="products-title">{contact.sidebar.productsHeading}</h2>
+            <ul class="contact-products">
+              {contact.sidebar.products.map((p) => (
+                <li class="contact-products__item">
+                  <p class="contact-products__name">{p.product}</p>
+                  <a class="contact-products__link" href={p.href} rel={p.href.startsWith('http') ? 'noopener' : undefined}>{p.label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="contact-side__group" aria-labelledby="company-title">
+            <h2 class="contact-side__title" id="company-title">{contact.sidebar.companyHeading}</h2>
+            <address class="contact-address">
+              {contact.sidebar.companyLines.map((line) => <p>{line}</p>)}
+            </address>
+          </section>
+        </aside>
+
+        <section class="contact-main" aria-labelledby="form-title">
+          <h2 class="headline contact-main__title" id="form-title">{contact.form.heading}</h2>
+          <ContactForm />
         </section>
-
-        <section class="contact-side__group" aria-labelledby="company-title">
-          <h2 class="contact-side__title" id="company-title">{contact.sidebar.companyHeading}</h2>
-          <address class="contact-address">
-            {contact.sidebar.companyLines.map((line) => <p>{line}</p>)}
-          </address>
-        </section>
-      </aside>
-
-      <section class="contact-main" aria-labelledby="form-title">
-        <h2 class="contact-main__title" id="form-title">{contact.form.heading}</h2>
-        <ContactForm />
-      </section>
-    </div>
+      </div>
+    </section>
   </div>
 </Base>
 
 <style>
-  /* Left column (desktop): the intro and the side information. */
-  .contact-layout { row-gap: var(--s-10); }
+  .contact-layout { display: grid; gap: var(--s-12); align-items: start; }
   .contact-side { display: grid; gap: var(--s-8); align-content: start; }
-  .contact-side__body {
-    margin: 0;
-    font-size: var(--t-md);
-    line-height: var(--leading-md);
-    color: var(--fg-muted);
-    max-inline-size: var(--measure-wide);
-    overflow-wrap: anywhere;
-  }
-  .contact-side__group { display: grid; gap: var(--s-3); border-block-start: var(--hairline) solid var(--rule); padding-block-start: var(--s-3); }
+  .contact-side__body { color: var(--fg-muted); }
+  .contact-side__group { display: grid; gap: var(--s-3); }
   .contact-side__title { margin: 0; font-size: var(--t-base); font-weight: var(--w-strong); line-height: var(--leading-base); }
-
-  .contact-products { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+  .contact-products { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
   .contact-products__item { display: grid; gap: var(--s-half); }
   .contact-products__name { margin: 0; color: var(--fg-muted); font-size: var(--t-sm); line-height: var(--leading-sm); }
-  .contact-products__link { display: inline-flex; align-items: center; min-block-size: 2.75rem; overflow-wrap: anywhere; }
-
+  .contact-products__link { display: inline-flex; align-items: center; min-block-size: 44px; overflow-wrap: anywhere; }
   .contact-address { display: grid; gap: var(--s-half); font-style: normal; color: var(--fg-muted); }
   .contact-address p { margin: 0; }
-
-  .contact-main { display: grid; gap: var(--s-4); align-content: start; }
-  .contact-main__title { margin: 0; font-size: var(--t-md); font-weight: var(--w-strong); line-height: var(--lh-snug); font-family: var(--font-heading); font-stretch: var(--wdth-heading); }
-
+  .contact-main { display: grid; gap: var(--s-6); align-content: start; min-inline-size: 0; }
+  .contact-main__title { font-size: var(--t-lg); }
   @media (min-width: 48rem) {
+    .contact-layout { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
     .contact-side { grid-column: 1 / span 5; }
     .contact-main { grid-column: 7 / span 6; }
   }

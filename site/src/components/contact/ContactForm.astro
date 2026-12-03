@@ -283,16 +283,18 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
   .field__label { font-size: var(--t-sm); line-height: var(--leading-sm); font-weight: var(--w-medium); }
   .field__hint { font-size: var(--t-xs); line-height: var(--leading-xs); color: var(--fg-muted); }
 
-  /* Bottom rule only: an editorial field. The rule brightens to a full stop when invalid. */
+  /*
+   * A boxed field: a surface step and a 1px border in --fg-muted (5.86:1 on Carbon, 5.03:1 on Alloy),
+   * which clears the 3:1 rule for the boundary of an input (WCAG 2.2 AA 1.4.11).
+   */
   .field__input {
     inline-size: 100%;
-    min-block-size: 2.75rem;
+    min-block-size: 44px;
     padding-block: var(--s-1);
-    padding-inline: 0;
-    border: 0;
-    border-block-end: var(--hairline) solid var(--rule-strong);
-    border-radius: 0;
-    background: transparent;
+    padding-inline: var(--s-2);
+    border: var(--hairline) solid var(--fg-muted);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--fg) 6%, var(--bg));
     color: var(--fg);
     font: inherit;
     font-size: var(--t-base); /* 16px: iOS does not zoom on focus */
@@ -301,7 +303,7 @@ const hasEndpoint = CONTACT_ENDPOINT.length > 0;
   }
   .field__input::placeholder { color: var(--fg-muted); }
   .field__input--area { min-block-size: 9rem; resize: vertical; }
-  .field__input[aria-invalid="true"] { border-block-end: 2px solid var(--signal); }
+  .field__input[aria-invalid="true"] { border: 2px solid var(--signal); }
   .field__input:focus-visible { outline-offset: 2px; }
   select.field__input option { background: var(--bg); color: var(--fg); }
 

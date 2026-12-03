@@ -1,20 +1,24 @@
 ---
 /**
- * /products/<slug>: one editorial product story per product, driven by
- * src/content/en/products/<slug>.json (through src/lib/products.ts).
+ * /products/<slug> for a product with a build or a public site (Sonobolt, QuotesDone). MubinFlow has
+ * its own page (products/mubinflow.astro) because it has no screenshots. One editorial story per
+ * product, driven by src/content/en/products/<slug>.json through src/lib/products.ts.
  */
 import Base from '../../layouts/Base.astro';
 import ProductHead from '../../components/product/ProductHead.astro';
-import ProductVisual from '../../components/product/ProductVisual.astro';
 import ProductSection from '../../components/product/ProductSection.astro';
 import ProductSteps from '../../components/product/ProductSteps.astro';
+import ProductShot from '../../components/media/ProductShot.astro';
 import pages from '../../content/en/pages.json';
 import copy from '../../content/en/products-page.json';
 import { products, nextProduct, softwareApplicationJsonLd, statusState, type PortfolioProduct } from '../../lib/products.ts';
 import { breadcrumbJsonLd } from '../../lib/seo.ts';
+import '../../components/product/tile-fallback.css';
 
 export function getStaticPaths() {
-  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+  return products
+    .filter((product) => product.slug !== 'mubinflow')
+    .map((product) => ({ params: { slug: product.slug }, props: { product } }));
 }
 
 interface Props { product: PortfolioProduct }
@@ -29,106 +33,95 @@ const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
 const jsonLd = [breadcrumbJsonLd(trail), softwareApplicationJsonLd(product)]
   .filter((block): block is Record<string, unknown> => block !== null);
 const ctaExternal = /^https:\/\//.test(d.cta.href);
-// One light section per page for rhythm: the first content section after the visual.
-const howAlloy = d.howItWorks.length > 0 ? ('alloy' as const) : undefined;
-const coverageAlloy = d.howItWorks.length === 0 && d.coverage ? ('alloy' as const) : undefined;
+// Surfaces alternate down the page, starting after the dark head.
+const sections = [
+  d.howItWorks.length > 0 && 'how',
+  d.goodToKnow && 'good',
+  d.whereItStands && 'stands',
+].filter(Boolean) as string[];
+const surfaceFor = (key: string) => (sections.indexOf(key) % 2 === 0 ? 'alloy' : 'carbon') as 'alloy' | 'carbon';
 ---
 <Base title={d.seo.title} description={d.seo.description} jsonLd={jsonLd}>
   <div class="frame product-story">
-    <ProductHead
-      crumbs={crumbs}
-      eyebrow={product.category}
-      status={{ label: product.statusLabel, state: statusState(product.status) }}
-      title={d.opening}
-      lede={d.supporting}
-    />
-    <div class="product-story__visual">
-      <ProductVisual slug={product.slug} />
+    <div class="tile__inner product-story__head">
+      <ProductHead
+        crumbs={crumbs}
+        name={product.name}
+        eyebrow={product.category}
+        status={{ label: product.statusLabel, state: statusState(product.status) }}
+        title={d.opening}
+        lede={d.supporting}
+      />
+    </div>
+    <div class="tile__inner product-story__hero">
+      <ProductShot product={product.slug} view="hero" eager />
     </div>
 
     {d.howItWorks.length > 0 && (
-      <ProductSection id="how-it-works" heading={copy.labels.howItWorks} surface={howAlloy}>
+      <ProductSection id="how-it-works" heading={copy.labels.howItWorks} surface={surfaceFor('how')}>
         <ProductSteps workflows={d.howItWorks} />
-      </ProductSection>
-    )}
-
-    {d.coverage && (
-      <ProductSection id="coverage" heading={d.coverage.heading} surface={coverageAlloy}>
-        <p class="story-intro">{d.coverage.intro}</p>
-        <ul class="facts" role="list">
-          {d.coverage.items.map((item) => <li>{item}</li>)}
-        </ul>
+        <Fragment slot="media">
+          <div class="product-story__detail"><ProductShot product={product.slug} view="detail" /></div>
+        </Fragment>
       </ProductSection>
     )}
 
     {d.goodToKnow && (
-      <ProductSection id="good-to-know" heading={d.goodToKnow.heading}>
-        <ul class="facts" role="list">
+      <ProductSection id="good-to-know" heading={d.goodToKnow.heading} surface={surfaceFor('good')}>
+        <ul class="facts">
           {d.goodToKnow.items.map((item) => <li>{item}</li>)}
         </ul>
-        {d.note && <p class="story-note">{d.note}</p>}
+        {d.note && <p class="prose story-note">{d.note}</p>}
+        <Fragment slot="media">
+          <ProductShot product={product.slug} view="phone" />
+        </Fragment>
       </ProductSection>
     )}
 
     {d.whereItStands && (
-      <ProductSection id="where-it-stands" heading={d.whereItStands.heading}>
-        <p class="story-intro">{d.whereItStands.body}</p>
+      <ProductSection id="where-it-stands" heading={d.whereItStands.heading} surface={surfaceFor('stands')}>
+        <p class="prose body-lg">{d.whereItStands.body}</p>
       </ProductSection>
     )}
 
-    <section class="product-cta" aria-label={d.cta.label}>
-      {ctaExternal ? (
-        <a class="btn btn--primary" href={d.cta.href} rel="noopener">
-          {d.cta.label}
-          <span class="visually-hidden"> (opens the product's own site)</span>
-        </a>
-      ) : (
-        <a class="btn btn--primary" href={d.cta.href}>{d.cta.label}</a>
-      )}
+    <section class="tile product-cta" data-surface={sections.length % 2 === 0 ? 'alloy' : 'carbon'} aria-label={copy.labels.nextProduct}>
+      <div class="tile__inner product-cta__inner">
+        {ctaExternal ? (
+          <a class="btn btn--primary" href={d.cta.href} rel="noopener">
+            {d.cta.label}
+            <span class="visually-hidden"> (opens the product's own site)</span>
+          </a>
+        ) : (
+          <a class="btn btn--primary" href={d.cta.href}>{d.cta.label}</a>
+        )}
+        <p class="product-cta__of">{copy.labels.productOf}</p>
+        <p class="product-cta__next">
+          <a class="link-arrow" href={next.corporatePath}>{copy.labels.nextProduct}: {next.name}</a>
+        </p>
+      </div>
     </section>
-
-    <footer class="product-foot">
-      <p class="product-foot__of">{copy.labels.productOf}</p>
-      <p class="product-foot__next">
-        <a class="link-arrow" href={next.corporatePath}>{copy.labels.nextProduct}: {next.name}</a>
-      </p>
-    </footer>
   </div>
 </Base>
 
 <style>
-  .product-story { padding-block-end: var(--s-8); }
-  .product-story__visual { margin-block: var(--s-6) var(--s-12); }
-  .story-intro {
-    max-inline-size: var(--measure-wide);
-    font-size: var(--t-md);
-    line-height: var(--leading-md);
+  .product-story { padding-block-start: var(--s-4); }
+  .product-story__hero { padding-block-end: var(--s-12); }
+  .product-story__detail { inline-size: 100%; }
+  .facts { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+  .facts li { font-size: var(--t-md); line-height: var(--leading-md); max-inline-size: 40.8rem; padding-inline-start: var(--s-3); position: relative; }
+  .facts li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.7em;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: var(--fg-muted);
   }
-  .story-note {
-    margin-block-start: var(--s-8);
-    max-inline-size: var(--measure-wide);
-    font-family: var(--font-heading);
-    font-stretch: var(--wdth-heading);
-    font-size: var(--t-md);
-    line-height: var(--lh-snug);
-    font-weight: var(--w-medium);
-  }
-  .facts { margin: 0; padding: 0; list-style: none; max-inline-size: var(--measure-wide); }
-  .facts li {
-    padding-block: var(--s-3);
-    border-block-start: var(--hairline) solid var(--rule);
-    font-size: var(--t-md);
-    line-height: var(--leading-md);
-  }
-  .facts li:last-child { border-block-end: var(--hairline) solid var(--rule); }
-  .story-intro + .facts { margin-block-start: var(--s-6); }
-  .product-cta { padding-block: var(--s-8) var(--s-12); }
-  .product-cta .btn { min-inline-size: min(100%, 18rem); }
-  .product-foot {
-    display: grid;
-    gap: var(--s-2);
-    padding-block: var(--s-6) var(--s-8);
-    border-block-start: var(--hairline) solid var(--rule);
-  }
-  .product-foot__of { font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+  .story-note { color: var(--fg-muted); font-size: var(--t-base); line-height: 1.47; }
+  .product-cta__inner { display: grid; gap: var(--s-4); justify-items: start; }
+  .product-cta__of { margin: 0; font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+  .product-cta__next { margin: 0; }
+  .product-cta { padding-block: var(--tile-pad, var(--s-12)); }
 </style>

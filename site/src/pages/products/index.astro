@@ -1,8 +1,7 @@
 ---
-/** /products: the portfolio index. Three editorial rows, one per product, in display order. */
 import Base from '../../layouts/Base.astro';
 import ProductHead from '../../components/product/ProductHead.astro';
-import ProductRow from '../../components/product/ProductRow.astro';
+import ProductTile from '../../components/product/ProductTile.astro';
 import copy from '../../content/en/products-page.json';
 import pages from '../../content/en/pages.json';
 import { products } from '../../lib/products.ts';
@@ -10,25 +9,28 @@ import { breadcrumbJsonLd } from '../../lib/seo.ts';
 
 const crumbs = [{ name: pages.common.products, path: '/products' }];
 const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
+// Alternate light and dark tiles down the page; the first tile follows the dark header.
+const surfaces = ['carbon', 'alloy', 'carbon'] as const;
 ---
 <Base title={copy.meta.title} description={copy.meta.description} jsonLd={[breadcrumbJsonLd(trail)]}>
   <div class="frame products-page">
-    <ProductHead crumbs={crumbs} title={copy.headline} lede={copy.lede} />
-    <section class="products-index" aria-label={copy.listLabel}>
-      <ul class="product-rows" role="list">
-        {products.map((product, i) => <ProductRow product={product} index={i + 1} />)}
-      </ul>
-    </section>
-    <p class="products-page__note">{copy.ownSites}</p>
+    <div class="tile__inner">
+      <ProductHead crumbs={crumbs} title={copy.headline} lede={copy.lede} />
+      <p class="products-page__note">{copy.ownSites}</p>
+    </div>
+  </div>
+  <div aria-label={copy.listLabel}>
+    {products.map((product, i) => (
+      <ProductTile product={product} surface={surfaces[i % surfaces.length] as 'carbon' | 'alloy'} />
+    ))}
   </div>
 </Base>
 
 <style>
-  .products-index { padding-block-end: var(--s-8); }
-  .product-rows { margin: 0; padding: 0; list-style: none; }
   .products-page__note {
-    padding-block: var(--s-6) var(--s-12);
-    max-inline-size: var(--measure-wide);
+    margin: 0;
+    padding-block-end: var(--s-8);
+    max-inline-size: min(100%, 61.25rem);
     font-size: var(--t-base);
     line-height: var(--leading-base);
     color: var(--fg-muted);

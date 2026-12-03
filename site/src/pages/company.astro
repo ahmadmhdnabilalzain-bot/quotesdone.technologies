@@ -2,10 +2,10 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/contact/PageHead.astro';
 import IdentityList from '../components/inner/IdentityList.astro';
-import '../styles/inner.css';
 import pages from '../content/en/pages.json';
 import company from '../content/en/company.json';
 import { breadcrumbJsonLd } from '../lib/seo.ts';
+import '../components/product/tile-fallback.css';
 
 const c = company.page;
 const crumbs = [
@@ -19,119 +19,82 @@ const crumbs = [
       <p>{c.intro}</p>
     </PageHead>
 
-    <section class="section--tight block" aria-labelledby="dubai-title">
-      <div class="grid12">
-        <h2 class="block__title" id="dubai-title">{c.dubai.heading}</h2>
-        <div class="block__body">
+    <section class="tile" data-surface="carbon" aria-labelledby="dubai-title">
+      <div class="tile__inner split">
+        <h2 id="dubai-title" class="headline split__title">{c.dubai.heading}</h2>
+        <div class="split__body prose">
           <p>{c.dubai.body}</p>
           <IdentityList />
         </div>
       </div>
     </section>
 
-    <section class="section block" aria-labelledby="portfolio-title">
-      <div class="grid12">
-        <h2 class="block__title" id="portfolio-title">{c.portfolio.heading}</h2>
-        <div class="block__body">
-          <p>{c.portfolio.intro}</p>
+    <section class="tile" data-surface="alloy" aria-labelledby="portfolio-title">
+      <div class="tile__inner split">
+        <h2 id="portfolio-title" class="headline split__title">{c.portfolio.heading}</h2>
+        <div class="split__body">
+          <p class="prose">{c.portfolio.intro}</p>
           <ul class="portfolio">
             {c.portfolio.items.map((item) => (
               <li class="portfolio__item">
-                <h3 class="portfolio__name"><a href={item.href}>{item.name}</a></h3>
+                <h3 class="headline portfolio__name"><a href={item.href}>{item.name}</a></h3>
                 <p class="status" data-state={item.state}>{item.status}</p>
                 <p class="portfolio__line">{item.line}</p>
               </li>
             ))}
           </ul>
-          <p class="block__note">{c.portfolio.note}</p>
+          <p class="prose portfolio__note">{c.portfolio.note}</p>
         </div>
       </div>
     </section>
-  </div>
 
-  <section class="band" data-surface="alloy" aria-labelledby="principles-title">
-    <div class="frame grid12">
-      <h2 class="block__title" id="principles-title">{c.principles.heading}</h2>
-      <ul class="principles">
-        {c.principles.items.map((p) => (
-          <li class="principle">
-            <h3 class="principle__title">{p.title}</h3>
-            <p class="principle__body">{p.body}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+    <section class="tile" data-surface="carbon" aria-labelledby="principles-title">
+      <div class="tile__inner">
+        <h2 id="principles-title" class="headline principles__heading">{c.principles.heading}</h2>
+        <ul class="principles">
+          {c.principles.items.map((p) => (
+            <li class="principle">
+              <h3 class="headline principle__title">{p.title}</h3>
+              <p class="prose principle__body">{p.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
 
-  <div class="frame">
-    <section class="section--tight block">
-      <div class="grid12">
-        <div class="block__body block__body--full">
-          <p>{c.closing.body}</p>
-          <a class="link-arrow" href={c.closing.href}>{c.closing.linkLabel}</a>
-        </div>
+    <section class="tile" data-surface="alloy" aria-label={c.closing.linkLabel}>
+      <div class="tile__inner closing">
+        <p class="prose closing__body">{c.closing.body}</p>
+        <a class="link-arrow" href={c.closing.href}>{c.closing.linkLabel}</a>
       </div>
     </section>
   </div>
 </Base>
 
 <style>
-  .block { border-block-start: var(--hairline) solid var(--rule); }
-  .block__title {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-stretch: var(--wdth-heading);
-    font-size: var(--t-md);
-    font-weight: var(--w-strong);
-    line-height: var(--lh-snug);
-    padding-block-start: var(--s-1);
-  }
-  .block__body { display: grid; gap: var(--s-3); align-content: start; max-inline-size: var(--measure); font-size: var(--t-base); line-height: var(--leading-base); }
-  .block__body p { margin: 0; }
-  .block__note { color: var(--fg-muted); }
-
-  .portfolio { display: grid; gap: 0; margin: var(--s-2) 0 0; padding: 0; list-style: none; }
-  .portfolio__item {
-    display: grid;
-    gap: var(--s-1);
-    padding-block: var(--s-3);
-    border-block-start: var(--hairline) solid var(--rule);
-  }
-  .portfolio__name { margin: 0; font-size: var(--t-md); font-weight: var(--w-strong); line-height: var(--lh-snug); }
-  .portfolio__name a { display: inline-flex; align-items: center; min-block-size: 2.75rem; text-decoration: none; }
-  .portfolio__name a:hover { text-decoration: underline; text-decoration-color: var(--signal); }
+  .split { display: grid; gap: var(--s-4); }
+  .split__title { font-size: var(--t-lg); }
+  .split__body { display: grid; gap: var(--s-4); min-inline-size: 0; }
+  .split__body > p { margin: 0; }
+  .portfolio { display: grid; gap: var(--s-8); margin: 0; padding: 0; list-style: none; }
+  .portfolio__item { display: grid; gap: var(--s-1); }
+  .portfolio__name { font-size: var(--t-md); }
+  .portfolio__name a { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; text-decoration-line: none; }
+  .portfolio__name a:hover { text-decoration-line: underline; text-decoration-color: var(--signal); }
   .portfolio__line { margin: 0; color: var(--fg-muted); }
   .portfolio .status { margin: 0; }
-
-  .band { padding-block: var(--section-gap); }
-  .band .block__title { grid-column: 1 / -1; }
-  .principles { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
-  .principle { padding-block-start: var(--s-2); border-block-start: var(--hairline) solid var(--rule); }
-  .principle__title {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-stretch: var(--wdth-heading);
-    font-size: var(--t-md);
-    font-weight: var(--w-strong);
-    line-height: var(--lh-snug);
-    text-wrap: balance;
-  }
-  .principle__body { margin: var(--s-1) 0 0; color: var(--fg-muted); max-inline-size: var(--measure); }
-
-  .block__body--full { max-inline-size: var(--measure-wide); }
-  .link-arrow { justify-self: start; }
-
-  /* Desktop: the section title sits in columns 1-4, the content in columns 5-12. */
+  .portfolio__note { color: var(--fg-muted); }
+  .principles__heading { font-size: var(--t-lg); margin-block-end: var(--s-8); }
+  .principles { display: grid; gap: var(--s-8); margin: 0; padding: 0; list-style: none; }
+  .principle { display: grid; gap: var(--s-2); }
+  .principle__title { font-size: var(--t-md); }
+  .principle__body { color: var(--fg-muted); }
+  .closing { display: grid; gap: var(--s-4); justify-items: start; }
+  .closing__body { font-size: var(--t-md); line-height: var(--leading-md); }
   @media (min-width: 48rem) {
-    .block__title { grid-column: 1 / span 4; }
-    .block__body { grid-column: 5 / span 8; }
-    .band .block__title { grid-column: 1 / -1; }
-    .principles { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); row-gap: var(--s-6); }
-    .principle { padding-block-start: var(--s-3); }
-    .block__body--full { grid-column: 5 / span 8; }
-  }
-
-  @media (min-width: 72rem) {
-    .principles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .split { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+    .split__title { grid-column: 1 / span 4; }
+    .split__body { grid-column: 6 / -1; }
+    .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-8); row-gap: var(--s-10); }
   }
 </style>

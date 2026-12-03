@@ -1,0 +1,36 @@
+---
+/**
+ * Preview index for the v3 inner pages: one link per page, for reviewers and screenshots. Not linked
+ * from the site and always noindex, whatever the launch switch says.
+ */
+import Base from '../../layouts/Base.astro';
+import '../../components/product/tile-fallback.css';
+
+const pages = [
+  '/products/',
+  '/products/sonobolt/',
+  '/products/quotesdone/',
+  '/products/mubinflow/',
+  '/approach/',
+  '/company/',
+  '/contact/',
+];
+---
+<Base title="v3 inner pages preview. QuotesDone Technologies" description="Preview index for the v3 inner pages: products, approach, company and contact. For reviewers only; not linked from the site and always noindex." noindex>
+  <div class="frame">
+    <section class="tile" data-surface="carbon">
+      <div class="tile__inner debug-index">
+        <h1 class="headline">v3 inner pages</h1>
+        <ul>
+          {pages.map((href) => <li><a href={href}>{href}</a></li>)}
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .debug-index { display: grid; gap: var(--s-4); padding-block: var(--s-12); }
+  .debug-index ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+  .debug-index a { min-block-size: 44px; display: inline-flex; align-items: center; }
+</style>

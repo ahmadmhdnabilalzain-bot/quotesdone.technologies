@@ -3,91 +3,72 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/contact/PageHead.astro';
 import pages from '../content/en/pages.json';
 import approach from '../content/en/approach.json';
+import method from '../content/en/home-v2/method.json';
 import { breadcrumbJsonLd } from '../lib/seo.ts';
+import '../components/product/tile-fallback.css';
 
 const crumbs = [
   { name: pages.common.home, path: '/' },
   { name: approach.crumb, path: '/approach' },
 ];
+// The one numbered sequence on this page: the three stages of the method.
+const stages = method.approach.stages;
 ---
 <Base title={approach.meta.title} description={approach.meta.description} jsonLd={[breadcrumbJsonLd(crumbs)]}>
   <div class="frame">
     <PageHead title={approach.headline} crumbs={crumbs} />
 
-    <ol class="principles">
-      {approach.principles.map((p) => (
-        <li class="principle grid12">
-          <p class="principle__index">{p.index}</p>
-          <h2 class="principle__title">{p.title}</h2>
-          <p class="principle__body">{p.body}</p>
-        </li>
-      ))}
-    </ol>
-  </div>
+    <section class="tile" data-surface="alloy" aria-labelledby="stages-title">
+      <div class="tile__inner stages">
+        <h2 id="stages-title" class="headline stages__title">{method.approach.heading}</h2>
+        <ol class="stages__list">
+          {stages.map((stage) => (
+            <li class="stage">
+              <span class="stage__index" aria-hidden="true">{stage.index}</span>
+              <h3 class="headline stage__name">{stage.title}</h3>
+              <p class="prose stage__body">{stage.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
 
-  <section class="cta" data-surface="alloy">
-    <div class="frame cta__inner">
-      <h2 class="cta__title">{approach.cta.heading}</h2>
-      <a class="btn btn--primary" href={approach.cta.href}>{approach.cta.label}</a>
-    </div>
-  </section>
+    <section class="tile" data-surface="carbon" aria-label="Principles">
+      <ul class="tile__inner principles">
+        {approach.principles.map((p) => (
+          <li class="principle">
+            <h2 class="headline principle__title">{p.title}</h2>
+            <p class="prose principle__body">{p.body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="tile" data-surface="alloy" aria-labelledby="approach-cta">
+      <div class="tile__inner cta">
+        <h2 id="approach-cta" class="display cta__title">{approach.cta.heading}</h2>
+        <a class="btn btn--primary" href={approach.cta.href}>{approach.cta.label}</a>
+      </div>
+    </section>
+  </div>
 </Base>
 
 <style>
-  .principles { margin: 0 0 var(--section-gap); padding: 0; list-style: none; }
-
-  .principle {
-    padding-block: var(--s-6);
-    border-block-start: var(--hairline) solid var(--rule);
-  }
-  .principle:last-child { border-block-end: var(--hairline) solid var(--rule); }
-
-  .principle__index {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--t-xs);
-    line-height: var(--leading-xs);
-    color: var(--fg-muted);
-    font-variant-numeric: var(--num-tabular);
-  }
-  .principle__title {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-stretch: var(--wdth-heading);
-    font-size: var(--t-lg);
-    font-weight: var(--w-strong);
-    line-height: var(--lh-snug);
-    letter-spacing: var(--track-display);
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-  }
-  .principle__body {
-    margin: 0;
-    font-size: var(--t-base);
-    line-height: var(--leading-base);
-    color: var(--fg-muted);
-    max-inline-size: var(--measure);
-  }
-
-  /* Desktop: index in columns 1-2, title from column 3, body under the title. */
+  .stages { display: grid; gap: var(--s-10); }
+  .stages__title { font-size: var(--t-lg); max-inline-size: 26em; }
+  .stages__list { display: grid; gap: var(--s-10); margin: 0; padding: 0; list-style: none; }
+  .stage { display: grid; gap: var(--s-3); }
+  .stage__index { font-family: var(--font-mono); font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); font-variant-numeric: var(--num-tabular); }
+  .stage__name { font-size: var(--t-lg); }
+  .stage__body { color: var(--fg-muted); }
+  .principles { display: grid; gap: var(--s-10); margin: 0; padding: 0; list-style: none; }
+  .principle { display: grid; gap: var(--s-3); }
+  .principle__title { font-size: var(--t-lg); max-inline-size: 26em; }
+  .principle__body { color: var(--fg-muted); }
+  .cta { display: grid; gap: var(--s-6); justify-items: start; }
+  .cta__title { font-size: var(--t-xl); max-inline-size: 22ch; }
   @media (min-width: 48rem) {
-    .principle__index { grid-column: 1 / span 2; align-self: start; padding-block-start: var(--s-1); }
-    .principle__title { grid-column: 3 / span 10; }
-    .principle__body { grid-column: 3 / span 6; margin-block-start: var(--s-2); }
+    .stages__list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-6); }
+    .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-8); row-gap: var(--s-12); }
   }
-
-  .cta { padding-block: var(--section-gap); }
-  .cta__inner { display: grid; gap: var(--s-4); align-items: start; }
-  .cta__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-stretch: var(--wdth-display);
-    font-size: var(--t-xl);
-    font-weight: var(--w-display);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--track-display);
-    text-wrap: balance;
-    max-inline-size: 22ch;
-  }
-  .cta .btn { justify-self: start; }
 </style>

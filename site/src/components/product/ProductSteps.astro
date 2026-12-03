@@ -1,10 +1,10 @@
 ---
 /**
- * Numbered steps for each workflow of a product. A workflow with an empty title gets no sub-heading
- * (Sonobolt has one workflow; QuotesDone has "For customers" and "For suppliers").
- * role="list" keeps the list semantics when list markers are removed (Safari).
+ * The product's numbered sequence: one ordered list per workflow. The numbers are the real order of
+ * steps, nothing else on a product page is numbered. An empty workflow title gets no sub-heading.
  */
 import type { ProductWorkflow } from '../../lib/products.ts';
+
 interface Props { workflows: ProductWorkflow[] }
 const { workflows } = Astro.props;
 const two = (n: number) => String(n).padStart(2, '0');
@@ -13,11 +13,11 @@ const two = (n: number) => String(n).padStart(2, '0');
   {workflows.map((workflow) => (
     <div class="steps__group">
       {workflow.title && <h3 class="steps__title">{workflow.title}</h3>}
-      <ol class="steps__list" role="list">
+      <ol class="steps__list">
         {workflow.steps.map((step, i) => (
           <li class="steps__item">
             <span class="steps__num" aria-hidden="true">{two(i + 1)}</span>
-            <p class="steps__text">{step}</p>
+            <span class="steps__text">{step}</span>
           </li>
         ))}
       </ol>
@@ -27,30 +27,23 @@ const two = (n: number) => String(n).padStart(2, '0');
 
 <style>
   .steps { display: grid; gap: var(--s-8); }
+  .steps__group { display: grid; gap: var(--s-4); }
   .steps__title {
-    margin-block-end: var(--s-2);
+    margin: 0;
     font-family: var(--font-heading);
     font-stretch: var(--wdth-heading);
     font-size: var(--t-md);
     font-weight: var(--w-strong);
     line-height: var(--lh-snug);
   }
-  .steps__list { margin: 0; padding: 0; list-style: none; }
-  .steps__item {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--s-3);
-    align-items: baseline;
-    padding-block: var(--s-3);
-    border-block-start: var(--hairline) solid var(--rule);
-  }
-  .steps__item:last-child { border-block-end: var(--hairline) solid var(--rule); }
+  .steps__list { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+  .steps__item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: baseline; }
   .steps__num {
     font-family: var(--font-mono);
-    font-size: var(--t-xs);
-    line-height: var(--leading-xs);
+    font-size: var(--t-sm);
+    line-height: var(--leading-sm);
     color: var(--fg-muted);
     font-variant-numeric: var(--num-tabular);
   }
-  .steps__text { font-size: var(--t-md); line-height: var(--leading-md); max-inline-size: var(--measure-wide); }
+  .steps__text { font-size: var(--t-md); line-height: var(--leading-md); max-inline-size: 40.8rem; }
 </style>

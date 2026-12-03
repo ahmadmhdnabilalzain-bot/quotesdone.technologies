@@ -1,0 +1,83 @@
+/*
+ * v3 fallback for the shared contract names (.tile, .tile__inner, data-surface, .display,
+ * .headline, .body-lg, .prose). Used by the inner pages until foundation's ui.css carries the
+ * same classes; delete the matching rules then. Tokens only, logical properties only.
+ */
+.tile {
+  --tile-pad: clamp(var(--s-12), 5vw + var(--s-4), var(--s-24));
+  padding-block: var(--tile-pad);
+  background: var(--bg);
+  color: var(--fg);
+}
+.tile[data-surface="carbon"] {
+  --bg: var(--carbon);
+  --fg: var(--alloy);
+  --fg-muted: var(--mist);
+  --rule: color-mix(in srgb, var(--alloy) 14%, transparent);
+  --rule-strong: color-mix(in srgb, var(--alloy) 32%, transparent);
+  --focus: var(--alloy);
+  background: var(--bg);
+  color: var(--fg);
+}
+.tile[data-surface="alloy"] { /* tokens.css [data-surface="alloy"] already sets the light values */
+  --bg: var(--alloy);
+  --fg: var(--carbon);
+  --fg-muted: var(--graphite);
+  --rule: color-mix(in srgb, var(--carbon) 14%, transparent);
+  --rule-strong: color-mix(in srgb, var(--carbon) 32%, transparent);
+  --focus: var(--carbon);
+  background: var(--bg);
+  color: var(--fg);
+}
+.tile__inner {
+  inline-size: 100%;
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  min-inline-size: 0;
+}
+
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--wdth-display);
+  font-weight: var(--w-display);
+  font-size: var(--t-xl);
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-hero);
+  text-wrap: balance;
+}
+.headline {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-stretch: var(--wdth-heading);
+  font-weight: var(--w-strong);
+  font-size: var(--t-md);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+.body-lg {
+  margin: 0;
+  font-size: var(--t-md);
+  line-height: var(--leading-md);
+}
+/* Editorial reading text: 17px / 1.47, a column of at most 980px. Only the editorial pages use it. */
+.prose {
+  margin: 0;
+  max-inline-size: min(100%, 61.25rem);
+  font-size: 1.0625rem;
+  line-height: 1.47;
+}
+
+/* Shared media frames (ProductShot stand-in and product visuals): one 12px radius. */
+.shot-frame { border-radius: 12px; overflow: hidden; }
+
+.link-out {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--fg);
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+}
