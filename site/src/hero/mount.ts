@@ -1,31 +1,46 @@
 /**
- * Hero orchestration (DOM side). The page shows the poster (the assembled object, pre-rendered) at
- * once. After first paint, and only on a desktop-class screen with WebGL and without reduced motion,
- * this loads the three.js scene, starts the single assembly move and keeps the loop running only
- * while the hero is on screen and the tab is visible. Every failure leaves the poster in place.
+ * Hero orchestration (DOM side). The page shows the poster (the settled scene, pre-rendered) at once.
+ * After first paint, and only on a desktop-class screen with WebGL and without reduced motion, this
+ * loads the three.js scene, plays the single opening move and keeps the loop running only while the
+ * hero is on screen and the tab is visible. Every failure leaves the poster in place.
  *
  * Section data attributes:
- *   data-paths:  pending (labels hidden until the move ends) | resolved (labels visible)
- *   data-webgl:  on (canvas drawing, poster hidden) | absent (poster shown)
- *   data-frame:  wide | tall (which framing the labels use)
+ *   data-paths:  pending (labels hidden until the move ends) | resolved
+ *   data-webgl:  on (canvas drawing, poster hidden, labels placed) | absent (poster shown)
+ *
+ * Capture mode (poster rendering and review): ?hero=<progress 0..1>&t=<seconds> draws one fixed
+ * frame at any viewport size, with no loop.
  */
 import { gsap } from 'gsap';
 import { createLogger } from '../lib/log.ts';
-import { labelAnchors, type HeroView, MOVE_SECONDS } from './layout.ts';
+import { MOVE_SECONDS } from './layout.ts';
 import type { HeroScene } from './scene.ts';
 
 const log = createLogger('hero');
 /** Below this width the poster is the hero (a phone cannot afford the scene). */
 const SCENE_MIN_WIDTH = 768;
 
-export function mountHero(root: HTMLElement): void {
+
+export interface HeroMountOptions {
+  /** Image URLs for the product screens, in label order; null for a product with no approved screen. */
+  readonly screens: readonly (string | null)[];
+  readonly pendingStatus: string;
+}
+
+export function mountHero(root: HTMLElement, options: HeroMountOptions): void {
   const stage = root.querySelector<HTMLElement>('[data-hero-stage]');
   const labels = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-label]'));
   if (!stage) return;
   const stageEl: HTMLElement = stage;
 
+  const params = new URLSearchParams(window.location.search);
+  const capture = params.has('hero')
+    ? { progress: Number(params.get('hero') ?? 1), seconds: Number(params.get('t') ?? 6) }
+    : null;
+  if (capture) root.dataset.capture = 'on';
+
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || window.innerWidth < SCENE_MIN_WIDTH || !supportsWebGL()) {
+  if (!capture && (reduced || window.innerWidth < SCENE_MIN_WIDTH || !supportsWebGL())) {
     // The poster is the assembled object, static. Labels sit where the poster puts them.
     root.dataset.paths = 'resolved';
     return;
@@ -58,7 +73,18 @@ export function mountHero(root: HTMLElement): void {
     let scene: HeroScene;
     try {
       stageEl.append(canvas);
-      scene = createHeroScene(canvas, { width, height, dpr, seed: 1 });
+      const pendingIndex = options.screens.findIndex((screen) => screen === null);
+      scene = createHeroScene(canvas, {
+        width,
+        height,
+        dpr,
+        screens: options.screens,
+        pendingPanel: {
+          name: labels[pendingIndex]?.textContent?.trim() ?? '',
+          status: options.pendingStatus,
+          fontFamily: getComputedStyle(root).fontFamily,
+        },
+      });
     } catch (error) {
       canvas.remove();
       giveUp('WebGL unavailable', error);
@@ -68,6 +94,7 @@ export function mountHero(root: HTMLElement): void {
     let running = false;
     let onScreen = false;
     let disposed = false;
+    let imagesReady = false;
     const pointer = { x: 0, y: 0 };
     const reveal = { value: 0 };
     const move = gsap.to(reveal, {
@@ -84,14 +111,16 @@ export function mountHero(root: HTMLElement): void {
     const tick = (seconds: number): void => {
       scene.setScroll(scrollAmount());
       scene.render(seconds);
+      placeLabels();
     };
 
     const update = (): void => {
       const live = onScreen && document.visibilityState === 'visible' && !disposed;
+      if (live && running && imagesReady && move.paused() && move.progress() < 1) move.play();
       if (live && !running) {
         running = true;
         gsap.ticker.add(tick);
-        move.play();
+        if (imagesReady) move.play();
       } else if (!live && running) {
         running = false;
         gsap.ticker.remove(tick);
@@ -126,9 +155,11 @@ export function mountHero(root: HTMLElement): void {
       teardown('context lost');
     });
 
-    const applyView = (view: HeroView): void => {
-      root.dataset.frame = view.frame;
-      placeLabels(view);
+    const placeLabels = (): void => {
+      scene.labelAnchors().forEach((at, i) => {
+        labels[i]?.style.setProperty('--x', `${(at.x * 100).toFixed(3)}%`);
+        labels[i]?.style.setProperty('--y', `${(at.y * 100).toFixed(3)}%`);
+      });
     };
 
     const onPointer = (event: PointerEvent): void => {
@@ -154,17 +185,37 @@ export function mountHero(root: HTMLElement): void {
     observer.observe(root);
     const resizer = new ResizeObserver(() => {
       const size = measure();
-      applyView(scene.resize(size.width, size.height, size.dpr));
+      scene.resize(size.width, size.height, size.dpr);
+      placeLabels();
+      if (capture) scene.render(capture.seconds);
     });
     resizer.observe(root);
     document.addEventListener('visibilitychange', update);
 
-    // The first frame is the scattered state, drawn before the poster lets go (no blank flash).
+    if (capture) {
+      // One fixed frame, once the screen images are in.
+      void scene.ready.then(() => {
+        scene.setProgress(capture.progress);
+        scene.render(capture.seconds);
+        placeLabels();
+        root.dataset.webgl = 'on';
+        root.dataset.paths = capture.progress >= 1 ? 'resolved' : 'pending';
+        root.dataset.captured = 'done';
+      });
+      return;
+    }
+
+    // The first frame is the disordered state, drawn before the poster lets go (no blank flash).
+    // The move waits for the screen images, but never for long.
     scene.setProgress(0);
     scene.render(0);
-    applyView(scene.view());
+    placeLabels();
     root.dataset.webgl = 'on';
-    update();
+    void Promise.race([scene.ready, new Promise<void>((done) => setTimeout(done, 2500))]).then(() => {
+      if (disposed) return;
+      imagesReady = true;
+      update();
+    });
   }
 
   function measure(): { width: number; height: number; dpr: number } {
@@ -179,18 +230,6 @@ export function mountHero(root: HTMLElement): void {
     const box = root.getBoundingClientRect();
     if (box.height <= 0) return 0;
     return Math.min(1, Math.max(0, -box.top / box.height));
-  }
-
-  /** Puts each product label at its channel end: the same anchors the scene and the poster use. */
-  function placeLabels(view: HeroView): void {
-    const anchors = labelAnchors(view, labels.length);
-    labels.forEach((label, i) => {
-      const at = anchors[i];
-      if (!at) return;
-      const prefix = view.frame === 'wide' ? 'w' : 't';
-      label.style.setProperty(`--${prefix}x`, `${(at.x * 100).toFixed(3)}%`);
-      label.style.setProperty(`--${prefix}y`, `${(at.y * 100).toFixed(3)}%`);
-    });
   }
 }
 

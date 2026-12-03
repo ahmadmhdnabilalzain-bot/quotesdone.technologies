@@ -1,31 +1,41 @@
 ---
 /**
- * Signature hero: a machined monolith assembles from scattered cells, and three rhodamine channels run
- * out to the product names. The poster is the assembled object, pre-rendered from the same scene, so
- * the first paint, no-JS, reduced motion, no-WebGL and phones all show the finished object. The WebGL
- * scene (src/hero/scene.ts) replaces it on desktop after first paint. All words are in this HTML.
+ * Signature hero, "signal to product": disordered data streams cross one glass plane, leave it in
+ * order and run into three floating product screens (real product captures; a product without an
+ * approved screen shows its name and status only). The poster is the settled scene, pre-rendered from
+ * the same code, so first paint, no-JS, reduced motion, no-WebGL and phones all show the finished
+ * picture. The WebGL scene (src/hero/scene.ts) replaces it on desktop after first paint.
+ * All words are in this HTML.
  */
 import hero from '../../content/en/home-v2/hero.json';
-import { labelAnchors, viewFor } from '../../hero/layout.ts';
+import quotesdoneScreen from '../../assets/hero/quotesdone.webp?url';
+import sonoboltScreen from '../../assets/hero/sonobolt.webp?url';
 
-// Label anchors for both framings (the runtime recomputes them for the real viewport).
-const wideAnchors = labelAnchors(viewFor(1.6), hero.paths.length);
-const tallAnchors = labelAnchors(viewFor(0.52), hero.paths.length);
-const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
-const POSTER_WIDE = '/hero/wide.svg';
-const POSTER_TALL = '/hero/tall.svg';
+const POSTER_WIDE = '/hero/wide.webp';
+const POSTER_TALL = '/hero/tall.webp';
+// Panel order follows hero.paths; a product with no entry here has no approved screen yet.
+const SCREENS: Record<string, string> = { Sonobolt: sonoboltScreen, QuotesDone: quotesdoneScreen };
+const screens = hero.paths.map((name) => SCREENS[name] ?? null);
+const PENDING_STATUS = 'In development';
 ---
 
-<section class="hero" data-hero data-paths="pending" aria-labelledby="hero-title">
+<section
+  class="hero"
+  data-hero
+  data-paths="pending"
+  data-screens={JSON.stringify(screens)}
+  data-pending-status={PENDING_STATUS}
+  aria-labelledby="hero-title"
+>
   <div class="hero__stage" data-hero-stage>
     <picture>
-      <source media="(max-width: 47.99rem)" srcset={POSTER_TALL} width="460" height="1000" />
+      <source media="(max-width: 47.99rem)" srcset={POSTER_TALL} width="780" height="1560" />
       <img
         class="hero__poster"
         src={POSTER_WIDE}
         alt=""
-        width="1600"
-        height="1000"
+        width="2880"
+        height="1800"
         decoding="async"
         fetchpriority="high"
       />
@@ -46,12 +56,8 @@ const POSTER_TALL = '/hero/tall.svg';
   </div>
 
   <ul class="hero__paths">
-    {hero.paths.map((name, i) => (
-      <li
-        class="type-mono hero__label"
-        data-hero-label
-        style={`--wx:${pct(wideAnchors[i]!.x)};--wy:${pct(wideAnchors[i]!.y)};--tx:${pct(tallAnchors[i]!.x)};--ty:${pct(tallAnchors[i]!.y)}`}
-      >
+    {hero.paths.map((name) => (
+      <li class="type-mono hero__label" data-hero-label>
         {name}
       </li>
     ))}
@@ -105,7 +111,7 @@ const POSTER_TALL = '/hero/tall.svg';
   .hero__copy { max-inline-size: 60rem; }
   .hero__eyebrow { margin: 0 0 var(--s-3); color: var(--fg-muted); }
   .hero__title {
-    font-size: clamp(2.75rem, 4.9vw, 5.5rem);
+    font-size: clamp(2.5rem, 4.3vw, 4.75rem);
     max-inline-size: 10.6em;
     letter-spacing: var(--track-hero);
     line-height: var(--lh-display);
@@ -119,7 +125,8 @@ const POSTER_TALL = '/hero/tall.svg';
     margin-block-start: var(--s-5);
   }
 
-  /* Product labels: small mono at each channel's end. Hidden until the move has finished. */
+  /* Product labels: small mono under each screen, placed by the scene. Without the scene they stay
+     in the document for assistive technology only. */
   .hero__paths {
     position: absolute;
     inset: 0;
@@ -128,44 +135,39 @@ const POSTER_TALL = '/hero/tall.svg';
     padding: 0;
     list-style: none;
     pointer-events: none;
+    /* Scene coordinates run left to right in every language. */
+    direction: ltr;
   }
   .hero__label {
     position: absolute;
-    inset-inline-start: var(--wx);
-    inset-block-start: var(--wy);
-    translate: var(--s-2) -50%;
+    inset-inline-start: var(--x, 0);
+    inset-block-start: var(--y, 0);
+    translate: 0 -100%;
     margin: 0;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--fg) 28%, transparent);
+    border-block-end: 0;
+    background: var(--bg);
+    font-size: 0.6875rem;
     color: var(--fg);
     white-space: nowrap;
     transition: opacity 600ms var(--ease-enter);
   }
+  .hero:not([data-webgl="on"]) .hero__label {
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
   .hero[data-paths="pending"] .hero__label { opacity: 0; }
-  /* Tall framing (phones, portrait windows): the label sits above its channel, ending at the marker. */
-  @media (max-width: 47.99rem) {
-    .hero__label {
-      inset-inline-start: var(--tx);
-      inset-block-start: var(--ty);
-      translate: -100% -140%;
-    }
-  }
-  .hero[data-frame="tall"] .hero__label {
-    inset-inline-start: var(--tx);
-    inset-block-start: var(--ty);
-    translate: -100% -140%;
-  }
-  .hero[data-frame="wide"] .hero__label {
-    inset-inline-start: var(--wx);
-    inset-block-start: var(--wy);
-    translate: var(--s-2) -50%;
-  }
 
   @media (min-width: 48rem) {
     .hero { padding-block: calc(var(--hero-top) + var(--s-10)) var(--s-10); }
     .hero__scrim {
-      background: linear-gradient(to right, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 34%, transparent 58%);
+      background: linear-gradient(to right, color-mix(in srgb, var(--bg) 62%, transparent) 0%, color-mix(in srgb, var(--bg) 38%, transparent) 30%, transparent 48%);
     }
     :global(:dir(rtl)) .hero__scrim {
-      background: linear-gradient(to left, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 34%, transparent 58%);
+      background: linear-gradient(to left, color-mix(in srgb, var(--bg) 62%, transparent) 0%, color-mix(in srgb, var(--bg) 38%, transparent) 30%, transparent 48%);
     }
   }
 
@@ -187,5 +189,8 @@ const POSTER_TALL = '/hero/tall.svg';
 <script>
   import { mountHero } from '../../hero/mount.ts';
   const root = document.querySelector<HTMLElement>('[data-hero]');
-  if (root) mountHero(root);
+  if (root) {
+    const screens = JSON.parse(root.dataset.screens ?? '[]') as (string | null)[];
+    mountHero(root, { screens, pendingStatus: root.dataset.pendingStatus ?? '' });
+  }
 </script>

@@ -2,16 +2,15 @@
 
 Resume point for any account/session. Update at every milestone; newest checkpoint on top.
 
-## CURRENT STATE (2026-12-03): v3 design round in progress
+## CURRENT STATE (2026-12-03, later): hero v4 built by the lead, waiting for the owner's verdict
 - Branch: `claude/gifted-maxwell-ne88ec` (push only here). Draft PR: ahmadmhdnabilalzain-bot/quotesdone.technologies#1.
-- Spec: `docs/website/MASTER_BRIEF.md` (owner's brief, wins over everything). Day-1 3D build discarded (ledger #51).
-- v2 (built without skills) rejected by owner (ledger #56). It remains only as skeleton: routes, copy JSON, `src/lib`, tests. Gate was green at merge: astro check 0, lint ok, 96 unit, build 12 pages, budgets ok, e2e 72.
-- v3 = redo the LOOK with the owner's skills. Direction + worker contracts: `docs/website/v3-design.md` (Apple-style product tiles with REAL product screenshots, surface-separated sections, lit 3D hero object, owner's `my-design-standard`).
-- Method (owner, standing): lead session plans/briefs/reviews only; every task runs in its own cloud sub-session on Haiku 5.5, effort medium, branch `claude/v3-<task>`, env `env_01RGeGJecB8wqWKuCzgMwiCH` (allows quotesdone.com, sonobolt.com); lead checks every 5 minutes, merges, runs the gate, reviews screenshots.
-- v3 workers: foundation, media, hero, home, inner. Next: merge in that order, gate, review at 375/768/1280/1440 against `my-design-standard`, fix rounds, then a private preview link for the owner; owner buys the domain after approving.
-- Owner's setup: `docs/engineering-standards.md` + skills in `.claude/skills/` (my-design-standard, my-ux-laws, threejs-*, site-check, ...). `~/.claude` in a cloud session is ephemeral: re-run the owner's `claude-setup.sh` (case B) if more skills are needed.
-- Facts: Sonobolt = "Launching soon" (not live), MubinFlow = "In development", QuotesDone = live. Never "L.L.C."; never link app.sonobolt.com. Fact-check: `site/docs/fact-check-2026-12-02.md`.
-- Open owner items: approve product screenshots; company inbox for the contact form (`CONTACT_ENDPOINT` empty); domain purchase after design approval.
+- Spec: `docs/website/MASTER_BRIEF.md` (wins over everything). Ledger #57: no design plugins, everything hand-built (three.js, GSAP).
+- Hero v4 ("signal to product", ledger #61): `site/src/hero/layout.ts` (pure maths, unit-tested), `scene.ts` (three.js: stream ribbons shader, glass plane, three screens with real captures, floor reflection), `mount.ts` (poster first; scene on >=768px with WebGL and no reduced motion; `?hero=<0..1>&t=<s>` draws one fixed frame for capture), `components/home/HeroField.astro`. Posters: `node scripts/capture-hero-posters.mjs <url>` writes `public/hero/{wide,tall}.webp`. Review frames in `docs/website/review/hero-v4/`.
+- Not verified: real-GPU frame rate (only SwiftShader here), Safari, the look at 1024 to 1200px wide (far screen may crop), axe run on the new hero.
+- NO sub-sessions run until the owner approves the visual direction (ledger #60). Parked, not to be merged without approval: `claude/v3-hero-s`, Sonnet home polish session.
+- Next after approval: carry the hero's look through home and inner pages; Company page founder section from `site/docs/founder-and-licence-facts-2026-12-03.md` (ledger #62); preview link.
+- Facts: Sonobolt = "Launching soon", MubinFlow = "In development", QuotesDone = live. Never "L.L.C."; never link app.sonobolt.com. Licence: DET Dubai Trader Licence No. 1633275, one owner.
+- Open owner items: hero verdict; founder name spelling, portrait and contact details to publish; approve product screenshots; contact inbox (`CONTACT_ENDPOINT` empty); domain purchase after approval.
 - Run: `cd site && npm ci && npm run dev`. Gate: `npm run lint && npx astro check && npx vitest run && npm run build && npm run check && npm run test:e2e -- --trace off`.
 
 Everything below is history from 2026-11-26 (day-1 build, logo work); the branch note there is stale.
