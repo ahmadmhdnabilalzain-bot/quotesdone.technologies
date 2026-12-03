@@ -66,7 +66,7 @@ const mubinflow = getProduct('mubinflow');
     </div>
   </article>
 
-  <article class="ptile ptile--slate" data-surface="slate" aria-labelledby="ptile-mubinflow">
+  <article class="ptile" data-surface="alloy" aria-labelledby="ptile-mubinflow">
     <header class="ptile__head">
       <p class="ptile__category">{mubinflow.category}</p>
       <h3 id="ptile-mubinflow" class="ptile__name">{mubinflow.name}</h3>
@@ -128,10 +128,7 @@ const mubinflow = getProduct('mubinflow');
     --tile-bg: var(--carbon, #0e1013);
     --tile-fg: var(--alloy, #eceae4);
   }
-  .ptile--slate {
-    --tile-bg: var(--graphite, #23262c);
-    --tile-fg: var(--alloy, #eceae4);
-  }
+
   .ptile__head {
     inline-size: min(100%, 90rem);
     margin-inline: auto;
@@ -139,10 +136,13 @@ const mubinflow = getProduct('mubinflow');
     gap: 0.75rem;
     justify-items: start;
   }
+  .ptile .status {
+    font-size: 1rem;
+  }
   .ptile__category {
     margin: 0;
-    font-size: 0.8125rem;
-    letter-spacing: 0.04em;
+    font-size: 1.0625rem;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
     color: color-mix(in oklab, var(--tile-fg) 62%, transparent);
   }
@@ -179,7 +179,9 @@ const mubinflow = getProduct('mubinflow');
     max-block-size: 62svh;
   }
   .ptile__media--drawing {
-    color: var(--tile-fg);
+    --fg: var(--carbon, #0e1013);
+    --fg-muted: color-mix(in oklab, var(--carbon, #0e1013) 70%, transparent);
+    color: var(--carbon, #0e1013);
   }
 
   @media (max-width: 47.99rem) {

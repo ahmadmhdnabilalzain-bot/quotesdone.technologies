@@ -112,7 +112,7 @@ const top = (c: number): number => c - NODE_H / 2;
     inline-size: 100%;
     block-size: auto;
     overflow: visible;
-    --sw: 2;
+    --sw: 2.5;
   }
   @media (max-width: 47.99rem) {
     .pvis svg { --sw: 3.4; }
@@ -124,7 +124,7 @@ const top = (c: number): number => c - NODE_H / 2;
   .f-signal { fill: var(--signal); }
 
   /* Construction language: dashed frames, dashed nodes, a dashed axis and extension lines. */
-  .mf-frame, .mf-ext, .mf-dash { stroke-dasharray: 6 6; }
+  .mf-frame, .mf-ext, .mf-dash { stroke-dasharray: none; }
   .mf-axis { stroke-dasharray: 2 10; stroke-width: calc(var(--sw) * 0.7); }
   .mf-dim line, .mf-reg { stroke-width: calc(var(--sw) * 0.8); }
 
@@ -143,32 +143,3 @@ const top = (c: number): number => c - NODE_H / 2;
   }
 </style>
 
-<script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!reduced) {
-    document.querySelectorAll<SVGSVGElement>('[data-visual="mubinflow"]').forEach((svg) => {
-      const draws = svg.querySelectorAll<SVGGeometryElement>('.mf-draw');
-      const frames = svg.querySelectorAll<SVGElement>('.mf-frame, .mf-ext, .mf-axis');
-      const nodes = svg.querySelectorAll<SVGGElement>('.mf-node');
-      const labels = svg.querySelectorAll<HTMLElement>('.mf-label');
-
-      gsap.set(draws, {
-        strokeDasharray: (_: number, el: SVGGeometryElement) => el.getTotalLength(),
-        strokeDashoffset: (_: number, el: SVGGeometryElement) => el.getTotalLength(),
-      });
-      gsap.set(nodes, { opacity: 0 });
-
-      const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 85%', once: true } });
-      tl.from(frames, { opacity: 0, duration: 0.6, ease: 'power1.out', stagger: 0.05 }, 0)
-        .to(draws, { strokeDashoffset: 0, duration: 0.8, ease: 'power1.inOut', stagger: 0.04 }, 0.3)
-        .to(nodes, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.1 }, 1.1)
-        .from(labels, { opacity: 0, duration: 0.5, stagger: 0.1 }, 0.6);
-    });
-  }
-</script>

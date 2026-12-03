@@ -3,7 +3,7 @@
  * for scroll choreography, SplitText for headline lines. Transform and opacity only.
  *
  * - Desktop, motion allowed: each product tile pins briefly and scrubs through one sequence:
- *   the name and promise lines rise out of masks, the product image rises and settles into place
+ *   the name and promise lines settle up a short distance, the product image rises and settles into place
  *   with a parallax counter-move inside its frame, and the status chip and link settle last.
  * - Phones, motion allowed: no pinning; each tile reveals once as it enters.
  * - How we build: the connecting rail fills with the scroll, one node per stage.
@@ -46,7 +46,7 @@ export function initPortfolioTiles(): void {
         const shot = tile.querySelector<HTMLElement>('.shot');
         const meta = tile.querySelector<HTMLElement>('.ptile__meta');
         if (!name || !promise || !media || !shot || !meta) continue;
-        const split = SplitText.create([name, promise], { type: 'lines', mask: 'lines' });
+        const split = SplitText.create([name, promise], { type: 'lines' });
         const timeline = gsap.timeline({
           defaults: { ease: EASE.enter },
           scrollTrigger: {
@@ -59,10 +59,10 @@ export function initPortfolioTiles(): void {
           },
         });
         timeline
-          .from(split.lines, { yPercent: 105, duration: 0.5, stagger: 0.08 }, 0)
-          .from(media, { y: 160, scale: 0.9, opacity: 0, duration: 0.8, ease: EASE.travel }, 0.05)
-          .from(shot, { y: -70, duration: 0.8, ease: 'none' }, 0.05)
-          .from(meta, { opacity: 0, y: 16, duration: 0.3, ease: EASE.seat }, 0.72);
+          .from(split.lines, { y: 18, duration: 0.5, stagger: 0.08 }, 0)
+          .from(media, { y: 70, scale: 0.97, duration: 0.8, ease: EASE.travel }, 0.05)
+          .from(shot, { y: -30, duration: 0.8, ease: 'none' }, 0.05)
+          .from(meta, { y: 12, duration: 0.3, ease: EASE.seat }, 0.72);
       } catch (error) {
         // A failed sequence leaves the tile in its static, visible state.
         log.error('tile sequence failed; tile left static', error);
@@ -76,7 +76,6 @@ export function initPortfolioTiles(): void {
       const media = tile.querySelector<HTMLElement>('.ptile__media');
       if (!media) continue;
       gsap.from(media, {
-        opacity: 0,
         y: 24,
         duration: DURATION.reveal,
         ease: EASE.enter,
