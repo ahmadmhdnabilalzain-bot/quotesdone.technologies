@@ -38,18 +38,22 @@ const isCurrent = (href: string): boolean => here === href || here.startsWith(`$
           <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
         ))}
       </ul>
-      <a class="btn btn--primary site-header__cta" href={ui.cta.href}>{ui.cta.label}</a>
+      <a class="btn btn--primary site-header__cta" href={ui.cta.href} data-magnetic>{ui.cta.label}</a>
     </nav>
   </div>
 </header>
 
 <script>
+  import { initUiMotion } from '../motion/ui-motion.ts';
+
   /*
    * Header behaviour: scrolled state, and the mobile sheet (Escape closes, focus is trapped
    * while open and returned to the Menu button on close, body scroll is locked while open,
    * a link click closes it, and it closes when the viewport reaches the desktop breakpoint).
    * Plain listeners only: no requestAnimationFrame (lint rule 1).
    */
+  initUiMotion();
+
   const SCROLL_THRESHOLD_PX = 8;
   const DESKTOP_QUERY = '(min-width: 60rem)';
 

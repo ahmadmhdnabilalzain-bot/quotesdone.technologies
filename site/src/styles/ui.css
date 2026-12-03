@@ -298,4 +298,20 @@ html.js .site-header[data-menu="open"] .site-header__cta {
   .site-footer__fine { border-block-start: 0; }
 }
 
+/* ---- Page transitions (cross-document View Transitions; CSS only, no script needed) ----
+ * Browsers without support navigate normally. The header keeps its own name so it stays still. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(site-header),
+::view-transition-new(site-header) { animation: none; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-enter);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}
+
 /* ---- Focus for keyboard only, no ring for pointer. base.css provides :focus-visible. ---- */
