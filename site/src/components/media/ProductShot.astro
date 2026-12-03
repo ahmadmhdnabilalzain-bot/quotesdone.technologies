@@ -1,0 +1,35 @@
+---
+/**
+ * STAND-IN (v3 home worker). The media worker owns the real component; this one keeps the same
+ * props so the home sections render before the merge. It draws a neutral 16:10 placeholder block,
+ * never a fake screenshot. Replace this file with the real one at merge.
+ *
+ * Props: product ('sonobolt' | 'quotesdone'), view ('hero' | 'detail' | 'phone'), eager (optional).
+ */
+interface Props {
+  product: 'sonobolt' | 'quotesdone';
+  view?: 'hero' | 'detail' | 'phone';
+  eager?: boolean;
+}
+
+const { product, view = 'hero' } = Astro.props;
+const label = product === 'sonobolt' ? 'Sonobolt' : 'QuotesDone';
+---
+<div class={`shot shot--browser shot--${view}`} data-product={product}>
+  <div class="shot__placeholder" role="img" aria-label={`${label} product screenshot (placeholder)`}></div>
+</div>
+
+<style>
+  .shot {
+    inline-size: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--graphite, #23262c);
+  }
+  .shot__placeholder {
+    aspect-ratio: 16 / 10;
+    background: var(--graphite, #23262c);
+    border: 1px solid color-mix(in oklab, var(--alloy, #eceae4) 14%, transparent);
+    border-radius: 12px;
+  }
+</style>
