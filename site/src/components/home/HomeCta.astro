@@ -1,43 +1,63 @@
 ---
 /**
- * Home Section 08: corporate call to action. Dark (Carbon) section with a hairline rule above.
- * Large, plain and left-aligned on the 12-column grid. It makes no promise of a free consultation
- * or a delivery timeline (brief section 6). Copy: src/content/en/home-v2/story.json (cta).
+ * Home: closing call to action. One filled button, no promise of a free consultation or a
+ * delivery timeline (brief section 6). Copy: src/content/en/home-v2/story.json (cta).
  */
 import story from '../../content/en/home-v2/story.json';
 
 const { heading, body, label, href } = story.cta;
 ---
-<section class="section rule-top home-cta" id="start-a-conversation" aria-labelledby="home-cta-title">
-  <div class="frame">
-    <div class="grid12 home-cta__grid">
-      <h2 id="home-cta-title" class="type-display home-cta__heading" data-reveal="line">{heading}</h2>
-      <p class="type-lead home-cta__body">{body}</p>
-      <div class="home-cta__action">
-        <a class="btn btn--primary" href={href}>{label}</a>
-      </div>
+<section class="cta" id="start-a-conversation" data-surface="carbon" aria-labelledby="home-cta-title">
+  <div class="cta__inner">
+    <h2 id="home-cta-title" class="cta__heading">{heading}</h2>
+    <p class="cta__body">{body}</p>
+    <div class="cta__action">
+      <a class="btn btn--primary" href={href}>{label}</a>
     </div>
   </div>
 </section>
 
 <style>
-  .home-cta__grid {
-    row-gap: var(--s-6);
+  .cta {
+    background: var(--carbon, #0e1013);
+    color: var(--alloy, #eceae4);
+    padding-block: clamp(8rem, 16vw, 12rem);
   }
-  .home-cta__heading,
-  .home-cta__body,
-  .home-cta__action {
-    grid-column: 1 / -1;
+  .cta__inner {
+    inline-size: min(100% - 2 * clamp(1rem, 4vw, 3rem), 90rem);
+    margin-inline: auto;
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
   }
-  .home-cta__action {
-    margin-block-start: var(--s-2);
+  .cta__heading {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 600;
+    font-size: clamp(2.5rem, 5.6vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    max-inline-size: 20ch;
   }
-  @media (min-width: 48rem) {
-    .home-cta__heading {
-      grid-column: 1 / span 10;
-    }
-    .home-cta__body {
-      grid-column: 1 / span 6;
-    }
+  .cta__body {
+    margin: 0;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    line-height: 1.45;
+    max-inline-size: 34rem;
+    color: color-mix(in oklab, var(--alloy, #eceae4) 72%, transparent);
+  }
+  .cta__action {
+    margin-block-start: 1rem;
+  }
+  .cta .btn--primary {
+    min-block-size: 44px;
+    padding-inline: 1.5rem;
+    border-radius: 6px;
+    background: var(--rhodamine, #e3185b);
+    color: #fff;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
   }
 </style>

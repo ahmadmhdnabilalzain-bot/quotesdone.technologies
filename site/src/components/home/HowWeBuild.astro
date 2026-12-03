@@ -1,168 +1,151 @@
 ---
 /**
- * Home Section 05: "Our approach". Three stages on one connected linear diagram.
- * Desktop: a horizontal rail, one node per stage. Mobile: the rail turns vertical on the
- * inline-start edge. Motion (scroll, once) is added by the script below; without JS or with
- * reduced motion the section is the finished, fully visible composition.
+ * Home: how we build. The one real sequence: Understand, Design and build, Refine. Numbers are
+ * allowed here only. One connected rail joins the three stages; with motion allowed it fills
+ * with the scroll (src/motion/home-motion.ts). Without JS the rail is simply full.
+ * Copy: src/content/en/home-v2/method.json.
  */
 import copy from '../../content/en/home-v2/method.json';
 
 const { approach } = copy;
 ---
-<section class="section approach" id="approach" aria-labelledby="approach-title">
-  <div class="frame">
-    <div class="grid12">
-      <div class="approach__head">
-        <p class="eyebrow">{approach.eyebrow}</p>
-        <h2 id="approach-title" class="type-display approach__heading" data-reveal="line">{approach.heading}</h2>
-      </div>
+<section class="how" id="approach" data-surface="alloy" aria-labelledby="how-title">
+  <div class="how__inner">
+    <h2 id="how-title" class="how__title">{approach.heading}</h2>
 
-      <ol class="approach__steps">
-        {approach.stages.map((stage, i) => (
-          <li class="approach__step" data-step={String(i)}>
-            {i < approach.stages.length - 1 && <span class="approach__connector" aria-hidden="true" />}
-            <span class="approach__node" aria-hidden="true" />
-            <p class="type-mono approach__index">{stage.index}</p>
-            <h3 class="approach__title">{stage.title}</h3>
-            <p class="type-body approach__body">{stage.body}</p>
-          </li>
-        ))}
-      </ol>
+    <ol class="how__steps">
+      <span class="how__rail" aria-hidden="true"><span class="how__rail-fill"></span></span>
+      {approach.stages.map((stage) => (
+        <li class="how__step">
+          <span class="how__node" aria-hidden="true"></span>
+          <p class="how__index">{stage.index}</p>
+          <h3 class="how__stage">{stage.title}</h3>
+          <p class="how__body">{stage.body}</p>
+        </li>
+      ))}
+    </ol>
 
-      <p class="approach__more">
-        <a class="link-arrow" href={approach.link.href}>{approach.link.label}</a>
-      </p>
-    </div>
+    <p class="how__more">
+      <a class="link-arrow" href={approach.link.href}>{approach.link.label}</a>
+    </p>
   </div>
 </section>
 
-<script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import { EASE, DURATION } from '../../motion/easing.ts';
-
-  // Draw-on runs once, when the section reaches the viewport. Reduced motion: no script
-  // effects at all, the CSS state is the final state.
-  const section = document.getElementById('approach');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (section && !reduce) {
-    gsap.registerPlugin(ScrollTrigger);
-    const steps = Array.from(section.querySelectorAll<HTMLElement>('.approach__step'));
-    const rtl = document.documentElement.dir === 'rtl';
-    // gsap.matchMedia rebuilds the set-up when the viewport crosses the breakpoint.
-    gsap.matchMedia().add('(min-width: 48rem)', () => buildDiagram(section, steps, { horizontal: true, rtl }));
-    gsap.matchMedia().add('(max-width: 47.99rem)', () => buildDiagram(section, steps, { horizontal: false, rtl }));
-  }
-
-  function buildDiagram(section: HTMLElement, steps: HTMLElement[], opts: { horizontal: boolean; rtl: boolean }): () => void {
-    const { horizontal, rtl } = opts;
-    const origin = horizontal ? (rtl ? '100% 50%' : '0% 50%') : '50% 0%';
-    const axis = horizontal ? { scaleX: 0 } : { scaleY: 0 };
-    const grow = horizontal ? { scaleX: 1 } : { scaleY: 1 };
-    const timeline = gsap.timeline({
-      scrollTrigger: { trigger: section, start: 'top 72%', once: true },
-    });
-    // Each stage appears as the line reaches its node; the connector to the next stage draws next.
-    const LEG = DURATION.reveal + 0.3;
-    let at = 0;
-    steps.forEach((step) => {
-      const node = step.querySelector<HTMLElement>('.approach__node');
-      const connector = step.querySelector<HTMLElement>('.approach__connector');
-      const content = step.querySelectorAll<HTMLElement>('.approach__index, .approach__title, .approach__body');
-      if (node) timeline.fromTo(node, { opacity: 0 }, { opacity: 1, duration: DURATION.reveal, ease: EASE.enter }, at);
-      timeline.fromTo(
-        content,
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: DURATION.reveal, ease: EASE.enter, stagger: 0.06 },
-        at,
-      );
-      if (connector) {
-        timeline.fromTo(connector, { ...axis, transformOrigin: origin }, { ...grow, duration: LEG, ease: EASE.travel }, at);
-      }
-      at += LEG;
-    });
-    return () => {
-      timeline.kill();
-    };
-  }
-</script>
-
 <style>
-  .approach__head { grid-column: 1 / -1; }
-  .approach__heading { margin-block-start: var(--s-3); max-inline-size: 16ch; }
-
-  .approach__steps {
-    position: relative;
-    grid-column: 1 / -1;
-    display: grid;
-    margin: var(--s-10) 0 0;
-    padding: 0;
+  .how {
+    background: var(--alloy, #eceae4);
+    color: var(--carbon, #0e1013);
+    padding-block: clamp(6rem, 12vw, 9rem);
+  }
+  .how__inner {
+    inline-size: min(100% - 2 * clamp(1rem, 4vw, 3rem), 90rem);
+    margin-inline: auto;
+  }
+  .how__title {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    max-inline-size: 22ch;
+    margin: 0 0 clamp(4rem, 8vw, 6rem);
+  }
+  .how__steps {
     list-style: none;
-  }
-
-  .approach__step {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 3rem;
     position: relative;
-    padding-block: var(--s-4) var(--s-6);
-    padding-inline-start: var(--s-5);
   }
-
-  /* Node: a 12px square with a 1px outline, centred on the rail. */
-  .approach__node {
+  .how__step {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    padding-block-start: 3rem;
+  }
+  /* The rail: a track, and a fill that the script scales with the scroll. */
+  .how__rail {
     position: absolute;
-    inset-block-start: -0.375rem;
-    inset-inline-start: -0.375rem;
-    inline-size: 0.75rem;
-    block-size: 0.75rem;
-    border: var(--hairline) solid var(--fg);
-    background: var(--bg);
+    inset-block-start: 0.4375rem;
+    inset-inline: 0;
+    block-size: 2px;
+    background: color-mix(in oklab, var(--carbon, #0e1013) 22%, transparent);
+    pointer-events: none;
   }
-
-  /* Rail segment from this node to the next one. */
-  .approach__connector {
+  .how__rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--carbon, #0e1013);
+    transform-origin: 0% 50%;
+  }
+  .how__node {
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
-    inline-size: 1px;
-    block-size: 100%;
-    background: var(--rule-strong);
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
+    border-radius: 50%;
+    background: var(--carbon, #0e1013);
   }
-
-  .approach__index { color: var(--fg-muted); }
-  .approach__title {
-    margin-block-start: var(--s-2);
-    font-size: var(--t-lg);
+  .how__index {
+    margin: 0;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
-  .approach__body {
-    margin-block-start: var(--s-2);
-    color: var(--fg-muted);
+  .how__stage {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 600;
   }
-
-  .approach__more { grid-column: 1 / -1; margin: var(--s-8) 0 0; }
+  .how__body {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.47;
+    max-inline-size: 26rem;
+    color: color-mix(in oklab, var(--carbon, #0e1013) 74%, transparent);
+  }
+  .how__more {
+    margin: clamp(3.5rem, 6vw, 5rem) 0 0;
+  }
 
   @media (min-width: 48rem) {
-    .approach__head { grid-column: 1 / span 10; }
-    .approach__steps {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--gutter);
-      margin-block-start: var(--s-12);
+    .how__steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
     }
-    .approach__step {
-      grid-column: span 4;
-      padding: var(--s-6) var(--s-2) 0 0;
-    }
-    /* The horizontal rail: the connector runs node to node, across the column gutter. */
-    .approach__connector {
-      inset-block-start: 0;
-      inline-size: calc(100% + var(--gutter));
-      block-size: 1px;
-    }
-    .approach__step:last-child .approach__connector { display: none; }
-    .approach__node { inset-block-start: -0.375rem; }
-    .approach__more { margin-block-start: var(--s-12); }
   }
-
   @media (max-width: 47.99rem) {
-    .approach__step:last-child { padding-block-end: 0; }
+    .how__steps {
+      padding-inline-start: 2rem;
+      gap: 2.5rem;
+    }
+    .how__step {
+      padding-block-start: 0;
+    }
+    .how__rail {
+      inset-block: 0.4375rem;
+      inset-inline-start: 0.4375rem;
+      inline-size: 2px;
+      block-size: auto;
+    }
+    .how__rail-fill {
+      transform-origin: 50% 0%;
+    }
+    .how__node {
+      inset-block-start: 0.6rem;
+      inset-inline-start: -2rem;
+    }
   }
 </style>
+
+<script>
+  import { initApproachRail } from '../../motion/home-motion.ts';
+  initApproachRail();
+</script>

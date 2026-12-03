@@ -1,125 +1,53 @@
 ---
 /**
- * Home Section 07: company philosophy. The emotional centre of the homepage: a calm LIGHT (Alloy)
- * section with generous space and one quiet image. The image is a dense stack of thin horizontal
- * lines that thins into a single line running the full width, with one Rhodamine point resting on
- * it. The lines draw on once when the section arrives (script below); the finished drawing is the
- * static state (no JS, reduced motion). Copy: src/content/en/home-v2/story.json (philosophy).
+ * Home: company philosophy, the light, calm emotional centre. A big statement, with the paragraph
+ * in a readable column directly beneath it (not stranded in a corner). Type carries the section;
+ * the converging-lines drawing was dropped because it did not read as crafted at full size.
+ * Copy: src/content/en/home-v2/story.json (philosophy).
  */
 import story from '../../content/en/home-v2/story.json';
 
 const { heading, body } = story.philosophy;
-
-/** Geometry: 26 lines start evenly spaced on the left and converge onto the centre line at x 640. */
-const VIEW_W = 1600;
-const VIEW_H = 500;
-const MID = VIEW_H / 2;
-const CONVERGE_X = 640;
-const LINE_COUNT = 26;
-const TOP = 70;
-const BOTTOM = VIEW_H - 70;
-const convergingPaths = Array.from({ length: LINE_COUNT }, (_, i) => {
-  const y0 = TOP + (i * (BOTTOM - TOP)) / (LINE_COUNT - 1);
-  return `M0 ${y0.toFixed(2)}C320 ${y0.toFixed(2)} 400 ${MID} ${CONVERGE_X} ${MID}`;
-});
-const singleLine = `M${CONVERGE_X} ${MID}H${VIEW_W}`;
-const point = { cx: 1120, cy: MID, r: 5 };
 ---
-<section class="philosophy" data-surface="alloy" id="philosophy" aria-labelledby="philosophy-title">
-  <div class="frame">
-    <div class="grid12 philosophy__grid">
-      <h2 id="philosophy-title" class="type-display philosophy__heading" data-reveal="line">{heading}</h2>
-
-      <div class="philosophy__figure" aria-hidden="true">
-        <svg class="philosophy__svg" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} focusable="false" aria-hidden="true">
-          {convergingPaths.map((d) => <path class="phi__line phi__draw" d={d} />)}
-          <path class="phi__line phi__draw phi__line--main" d={singleLine} />
-          <circle class="phi__point" cx={point.cx} cy={point.cy} r={point.r} />
-        </svg>
-      </div>
-
-      <p class="type-lead philosophy__body">{body}</p>
-    </div>
+<section class="phil" id="philosophy" data-surface="alloy" aria-labelledby="phil-title">
+  <div class="phil__inner">
+    <h2 id="phil-title" class="phil__statement">{heading}</h2>
+    <p class="phil__body">{body}</p>
   </div>
 </section>
 
 <style>
-  .philosophy {
-    background: var(--bg);
-    color: var(--fg);
-    padding-block: calc(var(--section-gap) * 1.5);
+  .phil {
+    background: var(--alloy, #eceae4);
+    color: var(--carbon, #0e1013);
+    padding-block: clamp(8rem, 16vw, 12rem);
   }
-  .philosophy__grid {
-    row-gap: var(--s-8);
+  .phil__inner {
+    inline-size: min(100% - 2 * clamp(1rem, 4vw, 3rem), 90rem);
+    margin-inline: auto;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
   }
-  .philosophy__heading {
-    grid-column: 1 / -1;
+  .phil__statement {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 600;
+    font-size: clamp(2.75rem, 6.6vw, 6rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    max-inline-size: 18ch;
   }
-  .philosophy__figure {
-    grid-column: 1 / -1;
+  .phil__body {
+    margin: 0;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    line-height: 1.5;
+    max-inline-size: 36rem;
+    margin-inline-start: min(40%, 26rem);
+    color: color-mix(in oklab, var(--carbon, #0e1013) 74%, transparent);
   }
-  .philosophy__svg {
-    inline-size: 100%;
-    block-size: auto;
-    overflow: visible;
-  }
-  .philosophy__svg :global(.phi__line) {
-    fill: none;
-    stroke: var(--fg);
-    stroke-width: 1;
-    stroke-opacity: 0.7;
-    vector-effect: non-scaling-stroke;
-  }
-  .philosophy__svg :global(.phi__line--main) {
-    stroke-opacity: 1;
-  }
-  .philosophy__svg :global(.phi__point) {
-    fill: var(--signal);
-    stroke: none;
-  }
-  .philosophy__body {
-    grid-column: 1 / -1;
-    color: var(--fg);
-  }
-
-  @media (min-width: 48rem) {
-    .philosophy__heading {
-      grid-column: 1 / span 8;
-    }
-    .philosophy__body {
-      grid-column: 7 / span 6;
+  @media (max-width: 47.99rem) {
+    .phil__body {
+      margin-inline-start: 0;
     }
   }
 </style>
-
-<script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  // One draw-on when the section arrives. Reduced motion and no-JS keep the finished drawing.
-  const section = document.getElementById('philosophy');
-  if (section && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    gsap.registerPlugin(ScrollTrigger);
-    const lines = section.querySelectorAll<SVGPathElement>('.phi__draw');
-    const point = section.querySelector<SVGCircleElement>('.phi__point');
-    lines.forEach((line) => {
-      const length = line.getTotalLength();
-      gsap.set(line, { strokeDasharray: length, strokeDashoffset: length });
-    });
-    const trigger = { trigger: section, start: 'top 70%', once: true };
-    gsap.to(lines, {
-      strokeDashoffset: 0,
-      duration: 1.8,
-      ease: 'quart.out',
-      stagger: { each: 0.03, from: 'start' },
-      scrollTrigger: trigger,
-      // Hand the drawing back to plain strokes once it is complete.
-      onComplete() {
-        lines.forEach((line) => gsap.set(line, { clearProps: 'strokeDasharray,strokeDashoffset' }));
-      },
-    });
-    if (point) {
-      gsap.fromTo(point, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'quart.out', delay: 1.2, scrollTrigger: trigger });
-    }
-  }
-</script>
