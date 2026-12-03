@@ -23,9 +23,12 @@ Node 22.23.4 or later (`engines` in `package.json`). From this folder:
 | `npm run check` | Build-time checks on `dist/`: copy rules on visible text, no source maps, titles and descriptions, transfer budgets. Run after `npm run build`. |
 | `npm run test:e2e -- --trace off` | Builds, then runs Playwright on the built site (desktop and iPhone 13 emulation). |
 | `npm run og` | Re-renders `public/og.png` (the social image) after a logo or colour change. |
+| `npm run check:dead` | knip dead-code scan. Fails only on findings not listed in `quality-baseline.json`. |
+| `npm run check:dupes` | jscpd duplicate scan. Fails above 2% duplicated lines (`.jscpd.json`). |
 
 Before a release, run in this order: `npm run lint`, `npm test`, `npm run build`, `npm run check`,
-`npm run test:e2e -- --trace off`. All five must pass.
+`npm run test:e2e -- --trace off`. All five must pass. `npm run check:dead` and `npm run check:dupes`
+must pass too. The known findings and their decisions are in `docs/quality-report.md`.
 
 ## Structure
 
@@ -54,7 +57,7 @@ src/
 public/             favicon, fonts, og.png, and any other static files
 scripts/            content-rules.mjs, check-content.mjs, check-budgets.mjs, lint-source.mjs, make-og.mjs
 tests/unit/         vitest specs
-tests/e2e/          Playwright specs (support.ts, pages.spec.ts, home.spec.ts)
+tests/e2e/          Playwright specs (support.ts, pages.spec.ts, home.spec.ts, hero-live.spec.ts)
 docs/               typography.md (the type system) and the fact-check of the product sites
 ```
 
