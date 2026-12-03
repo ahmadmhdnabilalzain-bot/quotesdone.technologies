@@ -184,7 +184,7 @@ describe('POST /api/contact: form posts with scripts off', () => {
         body: new URLSearchParams(formGood).toString(),
       });
     const refused = [{}, { 'sec-fetch-site': 'cross-site' }, { 'sec-fetch-site': 'none' }, { origin: 'https://evil.example' }];
-    for (const headers of refused) {
+    for (const headers of refused as Record<string, string>[]) {
       const sender = fakeSender();
       const res = await send(bare(headers), { CONTACT_SENDER: sender.binding });
       expect(res.status, JSON.stringify(headers)).toBe(403);
@@ -192,7 +192,7 @@ describe('POST /api/contact: form posts with scripts off', () => {
       expect(res.headers.get('location')).toBeNull();
       expect(sender.calls).toHaveLength(0);
     }
-    for (const headers of [{ origin: SITE }, { 'sec-fetch-site': 'same-origin' }]) {
+    for (const headers of [{ origin: SITE }, { 'sec-fetch-site': 'same-origin' }] as Record<string, string>[]) {
       const res = await send(bare(headers), { CONTACT_SENDER: fakeSender().binding });
       expect(res.status, JSON.stringify(headers)).toBe(303);
     }
@@ -289,7 +289,7 @@ describe('POST /api/contact: origin and method', () => {
       { 'sec-fetch-site': 'cross-site' },
       { origin: SITE, 'sec-fetch-site': 'cross-site' },
     ];
-    for (const headers of refused) {
+    for (const headers of refused as Record<string, string>[]) {
       const sender = fakeSender();
       const res = await send(post(headers), { CONTACT_SENDER: sender.binding });
       expect(res.status, JSON.stringify(headers)).toBe(403);
@@ -305,7 +305,7 @@ describe('POST /api/contact: origin and method', () => {
       { origin: 'https://quotesdone-technologies.pages.dev' },
       { 'sec-fetch-site': 'none' },
     ];
-    for (const headers of accepted) {
+    for (const headers of accepted as Record<string, string>[]) {
       const res = await send(post(headers), { CONTACT_SENDER: fakeSender().binding });
       expect(res.status, JSON.stringify(headers)).toBe(200);
     }

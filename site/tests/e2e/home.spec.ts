@@ -1,5 +1,5 @@
 /** Homepage: section order, the hero CTA, the header and mobile menu, the contact form, and the no-JS and reduced-motion states. */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { watchErrors } from './support';
 import { SOCIAL_LINKS } from '../../src/lib/social.ts';
 
@@ -81,17 +81,46 @@ test.describe('contact form', () => {
     await expect(page.locator('#cf-summary')).not.toBeEmpty();
   });
 
-  test('a valid submit says plainly that nothing was sent (no inbox is connected yet)', async ({ page }) => {
+  async function fillValidForm(page: Page): Promise<void> {
     await page.goto('/contact');
     await page.fill('#cf-name', 'Test visitor');
     await page.fill('#cf-email', 'visitor@example.com');
     await page.selectOption('#cf-topic', 'product-enquiry');
     await page.fill('#cf-message', 'This is an automated test message.');
     await page.check('#cf-privacy');
+  }
+
+  test('a valid submit posts to the endpoint and reports that the message was sent', async ({ page }) => {
+    let posted = false;
+    await page.route('**/api/contact', (route) => {
+      posted = route.request().method() === 'POST';
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    await fillValidForm(page);
     await page.locator('#contact-form button[type="submit"]').click();
-    await expect(page.locator('#cf-status')).toContainText(
-      'This preview is not connected to an inbox yet, so your message was not sent.',
-    );
+    await expect(page.locator('#cf-status')).toHaveText('Message sent. We will reply by e-mail.');
+    expect(posted).toBe(true);
+  });
+
+  test('a rate-limited submit says to wait a minute', async ({ page }) => {
+    await page.route('**/api/contact', (route) => route.fulfill({ status: 429, contentType: 'application/json', body: '{"ok":false}' }));
+    await fillValidForm(page);
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page.locator('#cf-summary')).toContainText('Please wait a minute and try again.');
+  });
+
+  test('a failed submit says it could not be sent', async ({ page }) => {
+    await page.route('**/api/contact', (route) => route.fulfill({ status: 502, contentType: 'application/json', body: '{"ok":false}' }));
+    await fillValidForm(page);
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page.locator('#cf-summary')).toHaveText('Could not send. Please try again.');
+  });
+
+  test('a gateway timeout says the message may have been sent and asks the visitor to wait', async ({ page }) => {
+    await page.route('**/api/contact', (route) => route.fulfill({ status: 504, contentType: 'application/json', body: '{"ok":false}' }));
+    await fillValidForm(page);
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page.locator('#cf-summary')).toContainText('Your message may have been sent');
   });
 });
 
@@ -104,6 +133,28 @@ test.describe('without JavaScript', () => {
     const count = await headings.count();
     expect(count).toBeGreaterThan(5);
     for (let i = 0; i < count; i++) await expect(headings.nth(i)).toBeVisible();
+  });
+
+  test('a form post without JavaScript lands on the sent result page', async ({ page }) => {
+    await page.route('**/api/contact', (route) =>
+      route.fulfill({ status: 303, headers: { Location: '/contact/sent/' }, body: '' }),
+    );
+    await page.goto('/contact');
+    await page.fill('#cf-name', 'Test visitor');
+    await page.fill('#cf-email', 'visitor@example.com');
+    await page.selectOption('#cf-topic', 'product-enquiry');
+    await page.fill('#cf-message', 'This is an automated test message.');
+    await page.check('#cf-privacy');
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/contact\/sent\/?$/);
+    await expect(page.locator('h1')).toHaveText('Message sent');
+  });
+
+  test('the result pages are noindex', async ({ page }) => {
+    for (const result of ['sent', 'not-sent', 'check-form', 'maybe-sent']) {
+      await page.goto(`/contact/${result}/`);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    }
   });
 });
 
