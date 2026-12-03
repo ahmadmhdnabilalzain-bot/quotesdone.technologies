@@ -18,7 +18,8 @@
     "lint": "astro check && node scripts/lint-source.mjs",
     "check:dead": "node scripts/check-dead.mjs",
     "check:dupes": "jscpd",
-    "og": "node scripts/make-og.mjs"
+    "og": "node scripts/make-og.mjs",
+    "hero:screens": "node scripts/make-hero-screens.mjs"
   },
   "dependencies": {
     "astro": "7.4.13",

@@ -29,9 +29,8 @@ const REDUCED = '(prefers-reduced-motion: reduce)';
 const IMAGE_WAIT_MS = 2500;
 
 export interface HeroMountOptions {
-  /** Image URLs for the product screens, in label order; null for a product with no approved screen. */
-  readonly screens: readonly (string | null)[];
-  readonly pendingStatus: string;
+  /** Image URLs for the product screens (each product's logo on its ground), in label order. */
+  readonly screens: readonly string[];
 }
 
 type CreateScene = typeof import('./scene.ts').createHeroScene;
@@ -136,16 +135,7 @@ function runScene(
   let scene: HeroScene;
   try {
     stage.append(canvas);
-    const pendingIndex = options.screens.findIndex((screen) => screen === null);
-    scene = createHeroScene(canvas, {
-      ...measure(),
-      screens: options.screens,
-      pendingPanel: {
-        name: labels[pendingIndex]?.textContent?.trim() ?? '',
-        status: options.pendingStatus,
-        fontFamily: getComputedStyle(root).fontFamily,
-      },
-    });
+    scene = createHeroScene(canvas, { ...measure(), screens: options.screens });
   } catch (error) {
     canvas.remove();
     log.warn('WebGL unavailable; still poster shown', error);

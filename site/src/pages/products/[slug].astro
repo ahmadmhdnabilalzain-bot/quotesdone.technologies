@@ -1,38 +1,29 @@
 ---
 /**
- * /products/<slug> for a product with real captures (Sonobolt, QuotesDone). MubinFlow has its own
- * page (products/mubinflow.astro) because it has no screenshots. One editorial story per product,
- * driven by src/content/en/products/<slug>.json through src/lib/products.ts.
+ * /products/<slug>: one page per product, driven by src/content/en/products/<slug>.json through
+ * src/lib/products.ts. The product is pictured by its own logo (ledger #69); the page explains what
+ * it does and, when the product has its own website, links to it at the top and at the end.
  */
 import Base from '../../layouts/Base.astro';
 import ProductHead from '../../components/product/ProductHead.astro';
+import ProductLogo from '../../components/product/ProductLogo.astro';
 import ProductSection from '../../components/product/ProductSection.astro';
 import ProductSteps from '../../components/product/ProductSteps.astro';
-import ProductShot from '../../components/media/ProductShot.astro';
 import pages from '../../content/en/pages.json';
 import copy from '../../content/en/products-page.json';
-import { products, nextProduct, softwareApplicationJsonLd, statusState, type PortfolioProduct, type ProductSlug } from '../../lib/products.ts';
-import { type ProductKey } from '../../lib/product-media.ts';
+import { products, nextProduct, softwareApplicationJsonLd, statusState, type PortfolioProduct } from '../../lib/products.ts';
 import { breadcrumbJsonLd } from '../../lib/seo.ts';
 import '../../components/product/tile-fallback.css';
 
 export function getStaticPaths() {
-  return products
-    .filter((product) => product.slug !== 'mubinflow')
-    .map((product) => ({ params: { slug: product.slug }, props: { product } }));
-}
-
-/** Narrows a portfolio slug to a product with captures. MubinFlow never reaches this template. */
-function shotKey(slug: ProductSlug): ProductKey {
-  if (slug === 'mubinflow') throw new Error('[products] MubinFlow has no product screenshots');
-  return slug;
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
 }
 
 interface Props { product: PortfolioProduct }
 const { product } = Astro.props;
 const d = product.detail;
-const key = shotKey(product.slug);
 const next = nextProduct(product.slug);
+const domain = product.externalUrl ? new URL(product.externalUrl).hostname : undefined;
 const crumbs = [
   { name: pages.common.products, path: '/products' },
   { name: product.name, path: product.corporatePath },
@@ -45,6 +36,7 @@ const ctaExternal = /^https:\/\//.test(d.cta.href);
 const sections = [
   d.howItWorks.length > 0 && 'how',
   d.goodToKnow && 'good',
+  d.coverage && 'coverage',
   d.whereItStands && 'stands',
 ].filter(Boolean) as string[];
 const surfaceFor = (name: string) => (sections.indexOf(name) % 2 === 0 ? 'alloy' : 'carbon') as 'alloy' | 'carbon';
@@ -52,7 +44,7 @@ const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
 ---
 <Base title={d.seo.title} description={d.seo.description} jsonLd={jsonLd}>
   <div class="product-story">
-    <div class="tile__inner product-story__head">
+    <div class="tile__inner">
       <ProductHead
         crumbs={crumbs}
         name={product.name}
@@ -62,30 +54,39 @@ const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
         lede={d.supporting}
       />
     </div>
-    <div class="tile__inner product-story__hero" data-lead-shot>
-      <ProductShot product={key} view="hero" eager />
+    <div class="tile__inner product-story__lead">
+      <div data-lead-plate><ProductLogo slug={product.slug} alt={`${product.name} logo`} wide eager /></div>
+      {domain && product.externalUrl && (
+        <p class="product-story__site">
+          <a class="link-arrow link-arrow--out" href={product.externalUrl} rel="noopener">
+            {copy.visitPrefix} {domain}
+            <span class="visually-hidden"> (opens the product's own site)</span>
+          </a>
+        </p>
+      )}
     </div>
 
     {d.howItWorks.length > 0 && (
       <ProductSection id="how-it-works" heading={copy.labels.howItWorks} surface={surfaceFor('how')}>
         <ProductSteps workflows={d.howItWorks} />
-        <Fragment slot="media">
-          <div class="product-story__detail"><ProductShot product={key} view="detail" /></div>
-        </Fragment>
       </ProductSection>
     )}
 
     {d.goodToKnow && (
       <ProductSection id="good-to-know" heading={d.goodToKnow.heading} surface={surfaceFor('good')}>
-        <div class="pair">
-          <div class="pair__text">
-            <ul class="facts">
-              {d.goodToKnow.items.map((item) => <li>{item}</li>)}
-            </ul>
-            {d.note && <p class="story-note">{d.note}</p>}
-          </div>
-          <div class="pair__phone"><ProductShot product={key} view="phone" /></div>
-        </div>
+        <ul class="facts">
+          {d.goodToKnow.items.map((item) => <li>{item}</li>)}
+        </ul>
+        {d.note && <p class="story-note">{d.note}</p>}
+      </ProductSection>
+    )}
+
+    {d.coverage && (
+      <ProductSection id="coverage" heading={d.coverage.heading} surface={surfaceFor('coverage')}>
+        <p class="prose body-lg">{d.coverage.intro}</p>
+        <ul class="facts">
+          {d.coverage.items.map((item) => <li>{item}</li>)}
+        </ul>
       </ProductSection>
     )}
 
@@ -95,7 +96,7 @@ const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
       </ProductSection>
     )}
 
-    <section class="tile product-cta" data-surface={ctaSurface} aria-label={copy.labels.nextProduct}>
+    <section class="tile product-cta" data-surface={ctaSurface} aria-label={d.cta.label}>
       <div class="tile__inner product-cta__inner">
         {ctaExternal ? (
           <a class="btn btn--primary" href={d.cta.href} rel="noopener">
@@ -120,12 +121,9 @@ const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
 </script>
 
 <style>
-  .product-story__hero { padding-block-end: var(--s-12); transform-origin: 50% 0; }
-  .product-story__detail { inline-size: 100%; }
-  .pair { display: grid; gap: var(--s-10); align-items: start; }
-  .pair__text { display: grid; gap: var(--s-6); min-inline-size: 0; }
-  /* Phone at phone scale: never wider than 20rem (320px), beside the text on desktop. */
-  .pair__phone { inline-size: min(100%, 20rem); margin-inline: auto; }
+  .product-story__lead { display: grid; gap: var(--s-2); padding-block-end: var(--s-12); }
+  .product-story__lead [data-lead-plate] { transform-origin: 50% 0; }
+  .product-story__site { margin: 0; }
   .facts { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
   .facts li { font-size: 1.0625rem; line-height: 1.47; max-inline-size: 40.8rem; padding-inline-start: var(--s-3); position: relative; }
   .facts li::before {
@@ -138,12 +136,9 @@ const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
     border-radius: 50%;
     background: var(--fg-muted);
   }
-  .story-note { color: var(--fg-muted); font-size: 1.0625rem; line-height: 1.47; }
+  .story-note { margin: 0; color: var(--fg-muted); font-size: 1.0625rem; line-height: 1.47; max-inline-size: 40.8rem; }
   .story-stands { max-inline-size: 40.8rem; }
   .product-cta__inner { display: grid; gap: var(--s-4); justify-items: start; }
   .product-cta__of { margin: 0; font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
   .product-cta__next { margin: 0; }
-  @media (min-width: 48rem) {
-    .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); column-gap: var(--s-10); }
-  }
 </style>

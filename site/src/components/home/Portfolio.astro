@@ -1,196 +1,44 @@
 ---
 /**
- * Home: portfolio, the centre of the page. Three full-bleed product tiles, one viewport tall on
- * desktop, alternating surfaces (Alloy, Carbon, slate). Each tile: product name large, one-line
- * promise, status chip, one link and the product image large. MubinFlow has no approved build, so
- * its tile is typographic with its drafting diagram and is labelled "In development".
+ * Home: portfolio. Each product is shown by its own logo with what it does; the row opens that
+ * product's page on this site, and that page links to the product's own website (ledger #69).
  * Product data: lib/products.ts. Section copy: content/en/home-v2/portfolio.json.
  */
-import ProductShot from '../media/ProductShot.astro';
-import MubinFlowVisual from '../visuals/MubinFlowVisual.astro';
+import ProductList from '../product/ProductList.astro';
 import copy from '../../content/en/home-v2/portfolio.json';
-import { getProduct, statusState } from '../../lib/products.ts';
-
-const sonobolt = getProduct('sonobolt');
-const quotesdone = getProduct('quotesdone');
-const mubinflow = getProduct('mubinflow');
+import '../product/tile-fallback.css';
 ---
 
-<section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" data-surface="alloy">
-  <div class="portfolio__intro">
-    <h2 id="portfolio-title" class="portfolio__title">{copy.heading}</h2>
-    <p class="portfolio__lead">{copy.intro}</p>
+<section class="tile portfolio" id="portfolio" aria-labelledby="portfolio-title" data-surface="alloy">
+  <div class="tile__inner">
+    <div class="portfolio__intro">
+      <h2 id="portfolio-title" class="portfolio__title">{copy.heading}</h2>
+      <p class="portfolio__lead">{copy.intro}</p>
+    </div>
+    <ProductList headingLevel="h3" />
   </div>
-
-  <article class="ptile" data-surface="alloy" aria-labelledby="ptile-sonobolt">
-    <header class="ptile__head">
-      <p class="ptile__category">{sonobolt.category}</p>
-      <h3 id="ptile-sonobolt" class="ptile__name">{sonobolt.name}</h3>
-      <p class="ptile__promise">{sonobolt.headline}</p>
-      <div class="ptile__meta">
-        <span class="status" data-state={statusState(sonobolt.status)}>{sonobolt.statusLabel}</span>
-        {sonobolt.externalUrl ? (
-          <a class="link-arrow link-arrow--out" href={sonobolt.externalUrl} rel="noopener">
-            {sonobolt.primaryActionLabel}
-            <span class="visually-hidden"> (opens the product's own site)</span>
-          </a>
-        ) : (
-          <a class="link-arrow" href={sonobolt.primaryActionHref}>{sonobolt.primaryActionLabel}</a>
-        )}
-      </div>
-    </header>
-    <div class="ptile__media">
-      <ProductShot product="sonobolt" view="hero" />
-    </div>
-  </article>
-
-  <article class="ptile ptile--carbon" data-surface="carbon" aria-labelledby="ptile-quotesdone">
-    <header class="ptile__head">
-      <p class="ptile__category">{quotesdone.category}</p>
-      <h3 id="ptile-quotesdone" class="ptile__name">{quotesdone.name}</h3>
-      <p class="ptile__promise">{quotesdone.headline}</p>
-      <div class="ptile__meta">
-        <span class="status" data-state={statusState(quotesdone.status)}>{quotesdone.statusLabel}</span>
-        {quotesdone.externalUrl ? (
-          <a class="link-arrow link-arrow--out" href={quotesdone.externalUrl} rel="noopener">
-            {quotesdone.primaryActionLabel}
-            <span class="visually-hidden"> (opens the product's own site)</span>
-          </a>
-        ) : (
-          <a class="link-arrow" href={quotesdone.primaryActionHref}>{quotesdone.primaryActionLabel}</a>
-        )}
-      </div>
-    </header>
-    <div class="ptile__media">
-      <ProductShot product="quotesdone" view="hero" />
-    </div>
-  </article>
-
-  <article class="ptile" data-surface="alloy" aria-labelledby="ptile-mubinflow">
-    <header class="ptile__head">
-      <p class="ptile__category">{mubinflow.category}</p>
-      <h3 id="ptile-mubinflow" class="ptile__name">{mubinflow.name}</h3>
-      <p class="ptile__promise">{mubinflow.headline}</p>
-      <div class="ptile__meta">
-        <span class="status" data-state={statusState(mubinflow.status)}>In development</span>
-        <a class="link-arrow" href={mubinflow.primaryActionHref}>{mubinflow.primaryActionLabel}</a>
-      </div>
-    </header>
-    <div class="ptile__media ptile__media--drawing">
-      <MubinFlowVisual />
-    </div>
-  </article>
 </section>
 
 <style>
-  .portfolio {
-    background: var(--alloy, #eceae4);
-    color: var(--carbon, #0e1013);
-  }
   .portfolio__intro {
-    inline-size: min(100% - 2 * clamp(1rem, 4vw, 3rem), 90rem);
-    margin-inline: auto;
-    padding-block: clamp(6rem, 12vw, 9rem) clamp(3rem, 6vw, 5rem);
     display: grid;
-    gap: 1.25rem;
+    gap: var(--s-2);
+    padding-block-end: clamp(var(--s-8), 7vw, var(--s-16));
   }
   .portfolio__title {
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-weight: 600;
-    font-size: clamp(2.5rem, 5.2vw, 4.75rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    max-inline-size: 18ch;
     margin: 0;
+    max-inline-size: 18ch;
+    font-family: var(--font-display);
+    font-weight: var(--w-strong);
+    font-size: var(--t-display);
+    line-height: 1.02;
+    letter-spacing: var(--track-hero);
   }
   .portfolio__lead {
-    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-    line-height: 1.45;
+    margin: 0;
     max-inline-size: 38rem;
-    margin: 0;
-    color: color-mix(in oklab, var(--carbon, #0e1013) 72%, transparent);
-  }
-
-  /* Full-bleed tile: one viewport tall on desktop, its own surface. */
-  .ptile {
-    min-block-size: 100svh;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: clamp(2rem, 4vw, 3.5rem);
-    padding-block: clamp(4rem, 8vw, 6rem);
-    padding-inline: clamp(1rem, 4vw, 3rem);
-    background: var(--tile-bg);
-    color: var(--tile-fg);
-    --tile-bg: var(--alloy, #eceae4);
-    --tile-fg: var(--carbon, #0e1013);
-  }
-  .ptile--carbon {
-    --tile-bg: var(--carbon, #0e1013);
-    --tile-fg: var(--alloy, #eceae4);
-  }
-
-  .ptile__head {
-    inline-size: min(100%, 90rem);
-    margin-inline: auto;
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-  }
-  .ptile .status {
-    font-size: 1rem;
-  }
-  .ptile__category {
-    margin: 0;
-    font-size: 1.0625rem;
-    letter-spacing: 0;
-    color: color-mix(in oklab, var(--tile-fg) 62%, transparent);
-  }
-  .ptile__name {
-    margin: 0;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-weight: 600;
-    font-size: clamp(3rem, 7.4vw, 6.5rem);
-    line-height: 1;
-    letter-spacing: -0.035em;
-  }
-  .ptile__promise {
-    margin: 0;
-    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-    max-inline-size: 34rem;
-  }
-  .ptile__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.75rem;
-    margin-block-start: 0.5rem;
-  }
-  .ptile__media {
-    inline-size: min(100%, 90rem);
-    margin-inline: auto;
-    min-block-size: 0;
-    display: grid;
-    align-content: center;
-  }
-  .ptile__media :global(.shot) {
-    max-block-size: 62svh;
-  }
-  .ptile__media--drawing {
-    --fg: var(--carbon, #0e1013);
-    --fg-muted: color-mix(in oklab, var(--carbon, #0e1013) 70%, transparent);
-    color: var(--carbon, #0e1013);
-  }
-
-  @media (max-width: 47.99rem) {
-    .ptile {
-      min-block-size: 0;
-    }
+    font-size: var(--t-md);
+    line-height: var(--leading-md);
+    color: var(--fg-muted);
   }
 </style>
-
-<script>
-  import { initPortfolioTiles } from '../../motion/home-motion.ts';
-  initPortfolioTiles();
-</script>

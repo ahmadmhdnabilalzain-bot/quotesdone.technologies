@@ -19,12 +19,10 @@
     "exports|src/lib/log.ts|lastError",
     "types|src/lib/log.ts|LogLevel",
     "types|src/lib/log.ts|LogEntry",
-    "exports|src/components/media/reveal/mount.ts|releaseShot",
     "exports|src/hero/scene.ts|CARBON_HEX",
     "exports|src/hero/scene.ts|ALLOY_HEX",
     "exports|src/hero/scene.ts|RHODAMINE_HEX",
     "types|src/lib/contact-form.ts|ContactTopic",
-    "types|src/lib/product-media.ts|ShotFrame",
     "types|src/lib/products.ts|ProductDetail"
   ]
 }

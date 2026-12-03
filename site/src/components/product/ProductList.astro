@@ -1,0 +1,73 @@
+---
+/**
+ * The portfolio as a list: each product is its logo, what it does and its status, and the whole row
+ * opens that product's page on this site. Used by the home page and by /products.
+ */
+import ProductLogo from './ProductLogo.astro';
+import copy from '../../content/en/products-page.json';
+import { products, statusState } from '../../lib/products.ts';
+
+interface Props { headingLevel: 'h2' | 'h3' }
+const { headingLevel: Heading } = Astro.props;
+---
+<ul class="plist" aria-label={copy.listLabel}>
+  {products.map((product) => (
+    <li class="prow">
+      <div class="prow__plate"><ProductLogo slug={product.slug} /></div>
+      <div class="prow__text">
+        <p class="prow__category">{product.category}</p>
+        <Heading class="prow__name">{product.name}</Heading>
+        <p class="prow__headline">{product.headline}</p>
+        <p class="prow__body">{product.shortDescription}</p>
+        <div class="prow__meta">
+          <span class="status" data-state={statusState(product.status)}>{product.statusLabel}</span>
+          <a class="link-arrow prow__link" href={product.corporatePath}>{copy.aboutPrefix} {product.name}</a>
+        </div>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .plist {
+    display: grid;
+    gap: clamp(var(--s-8), 7vw, var(--s-16));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .prow { position: relative; display: grid; gap: var(--s-4); }
+  .prow__text { display: grid; gap: var(--s-2); justify-items: start; min-inline-size: 0; }
+  .prow__category { margin: 0; font-size: var(--t-base); line-height: var(--leading-base); color: var(--fg-muted); }
+  .prow__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--w-strong);
+    font-size: var(--t-headline);
+    line-height: var(--lh-display);
+    letter-spacing: var(--track-display);
+  }
+  .prow__headline { margin: 0; font-size: var(--t-md); line-height: var(--lh-snug); letter-spacing: -0.01em; }
+  .prow__body { margin: 0; max-inline-size: 34rem; font-size: var(--t-body-lg); line-height: var(--lh-body-lg); color: var(--fg-muted); }
+  .prow__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
+  /* The whole row is the target; the link's own text stays the accessible name. */
+  .prow__link::before { content: ""; position: absolute; inset: 0; }
+  .prow__plate { transition: transform var(--dur-swap) var(--ease-enter); }
+  @media (hover: hover) {
+    .prow:hover .prow__plate { transform: translateY(-4px); }
+    .prow:hover .prow__link::after { transform: translateX(0.3em); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prow__plate { transition: none; }
+    .prow:hover .prow__plate { transform: none; }
+  }
+  @media (min-width: 48rem) {
+    .prow {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      align-items: center;
+    }
+    .prow__plate { grid-column: 1 / span 6; }
+    .prow__text { grid-column: 8 / -1; gap: var(--s-2); }
+  }
+</style>

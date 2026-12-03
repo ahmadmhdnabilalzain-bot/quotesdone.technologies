@@ -4,8 +4,7 @@
     "scripts/check-*.mjs",
     "scripts/lint-source.mjs",
     "scripts/make-og.mjs",
-    "scripts/capture-hero-posters.mjs",
-    "scripts/capture-product-media.mjs"
+    "scripts/capture-hero-posters.mjs"
   ],
   "project": ["src/**/*.{ts,mjs,astro}", "scripts/**/*.mjs", "tests/**/*.ts", "*.{ts,mjs}"],
   "ignore": ["tests/artifacts/**", "public/**"],

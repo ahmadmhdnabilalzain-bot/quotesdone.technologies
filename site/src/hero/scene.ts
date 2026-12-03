@@ -11,7 +11,6 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   Color,
   DoubleSide,
   EdgesGeometry,
@@ -48,6 +47,9 @@ import {
   type HeroView,
   type Lane,
 } from './layout.ts';
+import { createLogger } from '../lib/log.ts';
+
+const log = createLogger('hero:scene');
 
 export const CARBON_HEX = '#0e1013';
 export const ALLOY_HEX = '#eceae4';
@@ -57,10 +59,8 @@ export interface HeroSceneOptions {
   readonly width: number;
   readonly height: number;
   readonly dpr: number;
-  /** Image URLs for the product screens, in panel order. `null` draws the "in development" panel. */
-  readonly screens: readonly (string | null)[];
-  /** Words on the panel that has no approved product screen. */
-  readonly pendingPanel: { readonly name: string; readonly status: string; readonly fontFamily: string };
+  /** Image URLs for the product screens, in panel order. */
+  readonly screens: readonly string[];
 }
 
 export interface HeroScene {
@@ -296,26 +296,6 @@ function buildStreamGeometry(lanes: readonly Lane[]): BufferGeometry {
   return geometry;
 }
 
-/** The panel for a product with no approved screen: its name and status, nothing that looks like UI. */
-function drawPendingPanel(canvas: HTMLCanvasElement, words: HeroSceneOptions['pendingPanel']): void {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const { width, height } = canvas;
-  const wash = ctx.createLinearGradient(0, 0, width, height);
-  wash.addColorStop(0, '#171a20');
-  wash.addColorStop(1, '#0b0d11');
-  ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = ALLOY_HEX;
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = `600 ${Math.round(height * 0.135)}px ${words.fontFamily}`;
-  ctx.fillText(words.name, width * 0.075, height * 0.26);
-  ctx.globalAlpha = 0.62;
-  ctx.font = `400 ${Math.round(height * 0.043)}px ${words.fontFamily}`;
-  ctx.fillText(words.status, width * 0.078, height * 0.36);
-  ctx.globalAlpha = 1;
-}
-
 export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOptions): HeroScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setClearColor(new Color(CARBON_HEX), 1);
@@ -422,10 +402,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   PANEL_CENTRES.forEach((centre, index) => {
     const reveal = { value: 0 };
     reveals.push(reveal);
-    const source = options.screens[index] ?? null;
-    let map: Texture;
+    const source = options.screens[index];
+    const map = track(new Texture());
     if (source) {
-      map = track(new Texture());
       loading.push(
         loader
           .loadAsync(source)
@@ -436,14 +415,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
             // Upload now, so the first frame of the move does not pay for it.
             renderer.initTexture(map);
           })
-          .catch(() => undefined),
+          .catch((error: unknown) => log.warn(`screen ${index} failed to load; panel left dark`, error)),
       );
-    } else {
-      const surface = document.createElement('canvas');
-      surface.width = 1280;
-      surface.height = 800;
-      drawPendingPanel(surface, options.pendingPanel);
-      map = track(new CanvasTexture(surface));
     }
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = renderer.capabilities.getMaxAnisotropy();

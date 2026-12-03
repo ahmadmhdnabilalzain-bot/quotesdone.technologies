@@ -1,0 +1,55 @@
+---
+/**
+ * A product's own logo on a plate in that product's own brand ground. The one way a product is
+ * pictured on this site (ledger #69). `wide` is the banner cut used at the top of a product page.
+ */
+import { getProductLogo } from '../../lib/product-logos.ts';
+import type { ProductSlug } from '../../lib/products.ts';
+
+interface Props {
+  slug: ProductSlug;
+  /** Alt text. Leave empty where the product's name is in the text beside the plate. */
+  alt?: string;
+  wide?: boolean;
+  eager?: boolean;
+}
+const { slug, alt = '', wide = false, eager = false } = Astro.props;
+const logo = getProductLogo(slug);
+---
+<div
+  class:list={['logo-plate', wide && 'logo-plate--wide']}
+  style={`--plate: ${logo.ground}; --fit: ${wide ? logo.fit * 0.62 : logo.fit}`}
+  data-product-logo={slug}
+>
+  <img
+    src={logo.image.src}
+    width={logo.image.width}
+    height={logo.image.height}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</div>
+
+<style>
+  .logo-plate {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-media);
+    background: var(--plate);
+    /* A hairline so the plate keeps its edge on a Carbon surface. */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--alloy) 9%, transparent);
+  }
+  .logo-plate--wide { aspect-ratio: 5 / 2; }
+  .logo-plate img {
+    display: block;
+    inline-size: calc(var(--fit) * 100%);
+    block-size: auto;
+  }
+  @media (max-width: 47.99rem) {
+    .logo-plate--wide { aspect-ratio: 16 / 10; }
+    .logo-plate--wide img { inline-size: calc(var(--fit) * 150%); }
+  }
+</style>

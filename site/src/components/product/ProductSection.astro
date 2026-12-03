@@ -1,7 +1,7 @@
 ---
 /**
- * One titled tile of a product page. Desktop: the heading in columns 1-4 and the body in 6-12;
- * the `media` slot (a product shot) runs full width underneath. Mobile: heading, body, media.
+ * One titled tile of a product page. Desktop: the heading in columns 1-4 and the body in 6-12.
+ * Mobile: heading, then body.
  * Sections are separated by surface colour, never by rules.
  */
 import '../../components/product/tile-fallback.css';
@@ -17,7 +17,6 @@ const { id, heading, surface } = Astro.props;
   <div class="tile__inner product-section__inner">
     <h2 id={id} class="headline product-section__title">{heading}</h2>
     <div class="product-section__body"><slot /></div>
-    <div class="product-section__media"><slot name="media" /></div>
   </div>
 </section>
 
@@ -25,8 +24,6 @@ const { id, heading, surface } = Astro.props;
   .product-section__inner { display: grid; gap: var(--s-6); }
   .product-section__title { font-size: var(--t-lg); }
   .product-section__body { min-inline-size: 0; display: grid; gap: var(--s-6); font-size: 1.0625rem; line-height: 1.47; }
-  .product-section__media:empty { display: none; }
-  .product-section__media { display: grid; justify-items: center; }
   @media (min-width: 48rem) {
     .product-section__inner {
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -36,6 +33,5 @@ const { id, heading, surface } = Astro.props;
     }
     .product-section__title { grid-column: 1 / span 4; }
     .product-section__body { grid-column: 6 / -1; }
-    .product-section__media { grid-column: 1 / -1; }
   }
 </style>

@@ -70,9 +70,6 @@
   line-height: 1.47;
 }
 
-/* Shared media frames (ProductShot stand-in and product visuals): one 12px radius. */
-.shot-frame { border-radius: 12px; overflow: hidden; }
-
 .link-out {
   display: inline-flex;
   align-items: center;

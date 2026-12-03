@@ -1,23 +1,27 @@
 ---
 /**
  * Signature hero, "signal to product": disordered data streams cross one glass plane, leave it in
- * order and run into three floating product screens (real product captures; a product without an
- * approved screen shows its name and status only). The poster is the settled scene, pre-rendered from
+ * order and run into three floating product screens, each showing that product's own logo on its
+ * own brand ground (never a screenshot of its website; ledger #69). The poster is the settled scene, pre-rendered from
  * the same code, so first paint, no-JS, reduced motion, no-WebGL and phones all show the finished
  * picture. The WebGL scene (src/hero/scene.ts) replaces it on desktop after first paint.
  * All words are in this HTML.
  */
 import hero from '../../content/en/home-v2/hero.json';
+import mubinflowScreen from '../../assets/hero/mubinflow.webp?url';
 import quotesdoneScreen from '../../assets/hero/quotesdone.webp?url';
 import sonoboltScreen from '../../assets/hero/sonobolt.webp?url';
 
 const POSTER_WIDE = '/hero/wide.webp';
 const POSTER_MID = '/hero/wide-1440.webp';
 const POSTER_TALL = '/hero/tall.webp';
-// Panel order follows hero.paths; a product with no entry here has no approved screen yet.
-const SCREENS: Record<string, string> = { Sonobolt: sonoboltScreen, QuotesDone: quotesdoneScreen };
-const screens = hero.paths.map((name) => SCREENS[name] ?? null);
-const PENDING_STATUS = 'In development';
+// Panel order follows hero.paths. Textures: node scripts/make-hero-screens.mjs.
+const SCREENS: Record<string, string> = { Sonobolt: sonoboltScreen, QuotesDone: quotesdoneScreen, MubinFlow: mubinflowScreen };
+const screens = hero.paths.map((name) => {
+  const screen = SCREENS[name];
+  if (!screen) throw new Error(`[hero] no screen texture for "${name}" (hero.json paths)`);
+  return screen;
+});
 ---
 
 <section
@@ -25,7 +29,6 @@ const PENDING_STATUS = 'In development';
   data-hero
   data-paths="pending"
   data-screens={JSON.stringify(screens)}
-  data-pending-status={PENDING_STATUS}
   aria-labelledby="hero-title"
 >
   <div class="hero__stage" data-hero-stage>
@@ -199,7 +202,7 @@ const PENDING_STATUS = 'In development';
   import { mountHero } from '../../hero/mount.ts';
   const root = document.querySelector<HTMLElement>('[data-hero]');
   if (root) {
-    const screens = JSON.parse(root.dataset.screens ?? '[]') as (string | null)[];
-    mountHero(root, { screens, pendingStatus: root.dataset.pendingStatus ?? '' });
+    const screens = JSON.parse(root.dataset.screens ?? '[]') as string[];
+    mountHero(root, { screens });
   }
 </script>
