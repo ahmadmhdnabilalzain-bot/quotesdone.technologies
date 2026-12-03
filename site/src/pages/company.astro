@@ -1,10 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/contact/PageHead.astro';
 import IdentityList from '../components/inner/IdentityList.astro';
 import pages from '../content/en/pages.json';
 import company from '../content/en/company.json';
 import { breadcrumbJsonLd } from '../lib/seo.ts';
+import portrait from '../assets/founder/ahmad-alzain.jpg';
 import '../components/product/tile-fallback.css';
 
 const c = company.page;
@@ -24,6 +26,29 @@ const crumbs = [
         <div class="split__body prose">
           <p>{c.dubai.body}</p>
           <IdentityList />
+        </div>
+      </div>
+    </section>
+
+    <section class="tile" data-surface="slate" aria-labelledby="founder-title">
+      <div class="tile__inner split founder">
+        <div class="split__title founder__aside">
+          <h2 id="founder-title" class="headline founder__heading">{c.founder.heading}</h2>
+          <Image
+            class="founder__portrait"
+            src={portrait}
+            alt={c.founder.portraitAlt}
+            widths={[320, 480, 640, 960]}
+            sizes="(min-width: 48rem) 30vw, 100vw"
+            quality={80}
+          />
+        </div>
+        <div class="split__body prose">
+          <div class="founder__id">
+            <h3 class="headline founder__name">{c.founder.name}</h3>
+            <p class="founder__role">{c.founder.role}</p>
+          </div>
+          {c.founder.body.map((paragraph) => <p>{paragraph}</p>)}
         </div>
       </div>
     </section>
@@ -74,6 +99,20 @@ const crumbs = [
   .split__title { font-size: var(--t-lg); }
   .split__body { display: grid; gap: var(--s-4); min-inline-size: 0; }
   .split__body > p { margin: 0; }
+  .founder__aside { display: grid; gap: var(--s-4); }
+  .founder__heading { font-size: var(--t-lg); }
+  .founder__portrait {
+    inline-size: 100%;
+    max-inline-size: 22rem;
+    block-size: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+    border-radius: var(--radius-media);
+  }
+  .founder__id { display: grid; gap: var(--s-1); }
+  .founder__name { font-size: var(--t-md); }
+  .founder__role { margin: 0; color: var(--fg-muted); }
   .portfolio { display: grid; gap: var(--s-8); margin: 0; padding: 0; list-style: none; }
   .portfolio__item { display: grid; gap: var(--s-1); }
   .portfolio__name { font-size: var(--t-md); }

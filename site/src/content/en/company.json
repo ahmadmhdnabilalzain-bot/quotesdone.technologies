@@ -11,6 +11,18 @@
       "heading": "Based in Dubai",
       "body": "QuotesDone Technologies is a Sole Establishment in Dubai, licensed by the Dubai Department of Economy and Tourism. The company is registered in Dubai, United Arab Emirates, and is the parent of every product in its portfolio."
     },
+    "founder": {
+      "$source": "Owner-confirmed 2026-12-03 (ledger #65, #66); facts from quotesdone.com/about and sonobolt.com/about, see site/docs/founder-and-licence-facts-2026-12-03.md. Unevidenced figures left out.",
+      "heading": "Founder",
+      "name": "Ahmad Alzain",
+      "role": "Founder, QuotesDone Technologies",
+      "portraitAlt": "Ahmad Alzain, founder of QuotesDone Technologies",
+      "body": [
+        "Ahmad Alzain founded QuotesDone Technologies and leads its products.",
+        "He trained as an engineer, with a B.Eng in Electronics and Communication, and spent close to a decade in the UAE and the wider Middle East in systems engineering, technical sales and procurement: preparing bills of quantities, running tenders and negotiating supplier contracts. QuotesDone began there.",
+        "He is also a working DJ and music producer, known on stage as DJ Zaino. Sonobolt comes from that side of his work."
+      ]
+    },
     "portfolio": {
       "heading": "The portfolio",
       "intro": "Each product is independent. It has its own name, its own site and its own rules for what it says and does.",
