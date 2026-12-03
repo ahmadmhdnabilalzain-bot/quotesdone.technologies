@@ -34,9 +34,13 @@ try {
     await page.addStyleTag({ content: HIDE_CHROME });
     await page.waitForTimeout(500);
     const png = await page.screenshot({ type: 'png' });
-    const out = `public/hero/${poster.name}.webp`;
-    const info = await sharp(png).webp({ quality: 82 }).toFile(out);
-    console.log(`${out}: ${info.width}x${info.height}, ${Math.round(info.size / 1024)} KB`);
+    const sizes = poster.name === 'wide' ? [['wide', null], ['wide-1440', 1440]] : [[poster.name, null]];
+    for (const [name, width] of sizes) {
+      const out = `public/hero/${name}.webp`;
+      const image = width ? sharp(png).resize({ width }) : sharp(png);
+      const info = await image.webp({ quality: 82 }).toFile(out);
+      console.log(`${out}: ${info.width}x${info.height}, ${Math.round(info.size / 1024)} KB`);
+    }
     await page.close();
   }
 } finally {

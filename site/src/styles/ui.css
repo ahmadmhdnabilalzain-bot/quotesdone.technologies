@@ -101,8 +101,8 @@
 /* ---- Buttons ----
  * Primary: a filled block. Alloy on the dark grounds, Carbon on alloy: both come from the surface
  * tokens, so it inverts by itself. Ghost: a 1px outline that fills on hover. Radius 6px.
- * Every button is at least 44px tall (touch target). Press feedback is 200ms on transform and
- * opacity only. Focus: the 2px ring from base.css, drawn at the button's own radius.
+ * Every button is at least 44px tall (touch target). Press feedback is a 150ms scale, CSS only
+ * (no script writes transform on a button). Hover applies only where a pointer can hover. Focus: the 2px ring from base.css, drawn at the button's own radius.
  */
 .btn {
   display: inline-flex;
@@ -124,7 +124,6 @@
   cursor: pointer;
   transition:
     transform var(--dur-press) var(--ease-seat),
-    opacity var(--dur-press) var(--ease-seat),
     background-color var(--dur-swap) var(--ease-hover),
     color var(--dur-swap) var(--ease-hover),
     border-color var(--dur-swap) var(--ease-hover);
@@ -134,28 +133,40 @@
   outline-offset: 3px;
   border-radius: var(--radius-control);
 }
-.btn:active { transform: scale(0.98); opacity: 0.9; }
+.btn:active { transform: scale(0.97); }
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}
+.btn[aria-busy="true"] { cursor: progress; pointer-events: none; opacity: 0.7; }
 
 .btn--primary {
   background-color: var(--fg);
   color: var(--bg);
   border-color: var(--fg);
 }
-.btn--primary:hover {
-  background-color: color-mix(in srgb, var(--fg) 88%, var(--signal));
-  border-color: color-mix(in srgb, var(--fg) 88%, var(--signal));
-  color: var(--bg);
-}
 
 .btn--ghost {
   background-color: transparent;
   color: var(--fg);
-  border-color: var(--fg);
+  border-color: var(--rule-strong);
 }
-.btn--ghost:hover {
-  background-color: var(--fg);
-  color: var(--bg);
+/* A neutral step, never the accent: Rhodamine is light and status only. */
+@media (hover: hover) {
+  .btn--primary:hover {
+    background-color: color-mix(in srgb, var(--fg) 88%, var(--bg));
+    border-color: color-mix(in srgb, var(--fg) 88%, var(--bg));
+    color: var(--bg);
+  }
+  .btn--ghost:hover {
+    background-color: color-mix(in srgb, var(--fg) 10%, transparent);
+    border-color: var(--fg);
+  }
 }
+.btn--ghost:active { background-color: color-mix(in srgb, var(--fg) 16%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .btn { transition: none; }
@@ -225,7 +236,8 @@
 .status[data-state="launching-soon"],
 .status[data-state="in-development"],
 .status[data-state="private-preview"] {
-  color: var(--fg-muted);
+  /* Quieter than live, and still at least 4.5:1 on the chip's own tint on every surface. */
+  color: color-mix(in srgb, var(--fg) 78%, var(--bg));
 }
 
 /* ---- Header (components/Header.astro). Overrides base.css's header block. ----
@@ -253,10 +265,14 @@ html.js .site-header:not([data-scrolled]) .site-header__bar { border-block-end-c
   min-block-size: 44px;
   color: var(--fg);
 }
-.site-header__links a:hover {
-  text-decoration-line: underline;
-  text-decoration-color: var(--fg-muted);
+.site-header__links a { text-decoration-thickness: 1px; text-underline-offset: 0.4em; }
+@media (hover: hover) {
+  .site-header__links a:hover {
+    text-decoration-line: underline;
+    text-decoration-color: var(--fg-muted);
+  }
 }
+.site-header__menu:active { transform: scale(0.97); }
 .site-header__menu {
   border-radius: var(--radius-control);
   border-color: var(--rule-strong);

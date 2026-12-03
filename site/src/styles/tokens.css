@@ -158,7 +158,7 @@
   /* ---- v3 shape, press and tile metrics ---- */
   --radius-control: 6px;    /* buttons, chips, inputs: the one control radius */
   --radius-media: 12px;     /* product frames and screenshots: the one media radius */
-  --dur-press: 200ms;       /* press feedback on buttons: transform and opacity only */
+  --dur-press: 150ms;       /* press feedback on buttons: transform only */
   --tile-pad: 4rem;         /* 64px: section padding on phone */
   --tile-max: 90rem;        /* 1440px: maximum content width inside a tile */
 }

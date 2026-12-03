@@ -12,6 +12,7 @@ import quotesdoneScreen from '../../assets/hero/quotesdone.webp?url';
 import sonoboltScreen from '../../assets/hero/sonobolt.webp?url';
 
 const POSTER_WIDE = '/hero/wide.webp';
+const POSTER_MID = '/hero/wide-1440.webp';
 const POSTER_TALL = '/hero/tall.webp';
 // Panel order follows hero.paths; a product with no entry here has no approved screen yet.
 const SCREENS: Record<string, string> = { Sonobolt: sonoboltScreen, QuotesDone: quotesdoneScreen };
@@ -33,6 +34,8 @@ const PENDING_STATUS = 'In development';
       <img
         class="hero__poster"
         src={POSTER_WIDE}
+        srcset={`${POSTER_MID} 1440w, ${POSTER_WIDE} 2880w`}
+        sizes="100vw"
         alt=""
         width="2880"
         height="1800"
@@ -55,7 +58,7 @@ const PENDING_STATUS = 'In development';
     </div>
   </div>
 
-  <ul class="hero__paths">
+  <ul class="hero__paths" aria-hidden="true">
     {hero.paths.map((name) => (
       <li class="type-mono hero__label" data-hero-label>
         {name}
@@ -95,8 +98,13 @@ const PENDING_STATUS = 'In development';
   }
   .hero__canvas { opacity: 0; transition: opacity var(--dur-swap) var(--ease-hover); }
   .hero[data-webgl="on"] .hero__canvas { opacity: 1; }
-  .hero__poster { transition: opacity var(--dur-swap) var(--ease-hover); }
-  .hero[data-webgl="on"] .hero__poster { opacity: 0; }
+  /* Live mode never shows the poster: the scene builds from empty, so there is nothing to replace. */
+  :global(.hero-live) .hero__poster { visibility: hidden; }
+
+  /* Live mode: the copy waits for its entrance (hero/mount.ts). If the script never runs, the
+     fail-safe shows it after a moment; it only ever makes things visible. */
+  :global(.hero-live) .hero__copy > * { opacity: 0; animation: hero-copy-failsafe 0s linear 3s forwards; }
+  @keyframes hero-copy-failsafe { to { opacity: 1; } }
 
   /* Readability: a scrim from the ground on the text side, under the copy. */
   .hero__scrim {
@@ -109,7 +117,7 @@ const PENDING_STATUS = 'In development';
 
   .hero__inner { position: relative; z-index: 2; }
   .hero__copy { max-inline-size: 60rem; }
-  .hero__eyebrow { margin: 0 0 var(--s-3); color: var(--fg-muted); }
+  .hero__eyebrow { margin: 0 0 var(--s-3); color: color-mix(in srgb, var(--fg) 80%, var(--bg)); }
   .hero__title {
     font-size: clamp(2.5rem, 4.3vw, 4.75rem);
     max-inline-size: 10.6em;
@@ -117,7 +125,11 @@ const PENDING_STATUS = 'In development';
     line-height: var(--lh-display);
     text-wrap: balance;
   }
-  .hero__lead { margin-block-start: var(--s-4); max-inline-size: 34rem; color: var(--fg); }
+  .hero__lead {
+    margin-block-start: var(--s-4);
+    max-inline-size: 34rem;
+    color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  }
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
@@ -125,8 +137,8 @@ const PENDING_STATUS = 'In development';
     margin-block-start: var(--s-5);
   }
 
-  /* Product labels: small mono under each screen, placed by the scene. Without the scene they stay
-     in the document for assistive technology only. */
+  /* Product labels: a small tab on each screen's top-left corner, placed by the scene (a transform
+     from the stage origin). Decorative: the products section below carries the real names and links. */
   .hero__paths {
     position: absolute;
     inset: 0;
@@ -135,31 +147,28 @@ const PENDING_STATUS = 'In development';
     padding: 0;
     list-style: none;
     pointer-events: none;
-    /* Scene coordinates run left to right in every language. */
+    /* Scene pixels run left to right in every language. */
     direction: ltr;
   }
   .hero__label {
     position: absolute;
-    inset-inline-start: var(--x, 0);
-    inset-block-start: var(--y, 0);
+    inset-block-start: 0;
+    inset-inline-start: 0;
     translate: 0 -100%;
     margin: 0;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid color-mix(in srgb, var(--fg) 28%, transparent);
-    border-block-end: 0;
-    background: var(--bg);
-    font-size: 0.6875rem;
+    padding: 0.3rem 0.625rem;
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+    background: var(--slate);
+    font-family: var(--font-text);
+    font-size: var(--t-xs);
+    font-weight: var(--w-medium);
+    line-height: 1.3;
     color: var(--fg);
     white-space: nowrap;
-    transition: opacity 600ms var(--ease-enter);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-enter);
   }
-  .hero:not([data-webgl="on"]) .hero__label {
-    clip-path: inset(50%);
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-  }
-  .hero[data-paths="pending"] .hero__label { opacity: 0; }
+  .hero[data-webgl="on"] .hero__label[data-on] { opacity: 1; }
 
   @media (min-width: 48rem) {
     .hero { padding-block: calc(var(--hero-top) + var(--s-10)) var(--s-10); }
@@ -182,7 +191,7 @@ const PENDING_STATUS = 'In development';
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero__canvas, .hero__poster, .hero__label { transition: none; }
+    .hero__canvas, .hero__label { transition: none; }
   }
 </style>
 

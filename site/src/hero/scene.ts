@@ -39,6 +39,7 @@ import {
   PANEL_CENTRES,
   PLANE,
   buildLanes,
+  dollyAt,
   frontAt,
   introAt,
   labelPoint,
@@ -70,9 +71,10 @@ export interface HeroScene {
   setScroll(amount: number): void;
   resize(width: number, height: number, dpr: number): HeroView;
   view(): HeroView;
-  /** Label positions as fractions of the stage (0..1 from the top-left), one per screen. */
-  labelAnchors(): { x: number; y: number }[];
-  render(seconds: number): void;
+  /** Label positions in stage pixels from the top-left, as x0, y0, x1, y1, ... (a reused buffer). */
+  labelAnchors(): Float32Array;
+  /** Draws one frame. `deltaSeconds` (time since the last frame) keeps the easing rate-independent. */
+  render(seconds: number, deltaSeconds?: number): void;
   dispose(): void;
 }
 
@@ -124,7 +126,7 @@ const STREAM_VERTEX = /* glsl */ `
     // Depth of field by hand: streams away from the focus distance get wider and fainter.
     float blur = clamp(abs(-mv.z - uFocus) / 15.0, 0.0, 1.0);
     blur *= blur;
-    float widthPx = mix(1.1, 7.5, blur) * (1.0 + aAccent * 0.7);
+    float widthPx = mix(1.3, 7.5, blur) * (1.0 + aAccent * 0.7);
     clip.xy += normal * aSide * widthPx / uViewport * clip.w;
     gl_Position = clip;
 
@@ -233,8 +235,10 @@ const SCREEN_FRAGMENT = /* glsl */ `
     float line = uReveal * 1.14 - vUv.x;
     float lit = smoothstep(0.0, 0.14, line);
     float scan = (1.0 - smoothstep(0.0, 0.05, abs(line - 0.01))) * (1.0 - step(0.999, uReveal));
+    scan *= smoothstep(0.0, 0.04, uReveal);
     vec3 colour = mix(vec3(0.0015, 0.002, 0.0028), image, lit) + uGlow * scan * 0.5;
-    float alpha = 1.0;
+    // The screen itself arrives with its first streams, not before.
+    float alpha = smoothstep(0.0, 0.12, uReveal);
     if (uMirror > 0.5) alpha = pow(1.0 - vUv.y, 2.6) * 0.26 * lit;
     gl_FragColor = vec4(colour, alpha);
     #include <colorspace_fragment>
@@ -411,8 +415,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   const bezelGeometry = track(new BoxGeometry(PANEL.w + 0.1, PANEL.h + 0.1, PANEL.depth));
   const bezelEdges = track(new EdgesGeometry(bezelGeometry));
   const screenGeometry = track(new PlaneGeometry(PANEL.w, PANEL.h));
-  const bezelMaterial = track(new MeshBasicMaterial({ color: new Color('#07090b') }));
-  const edgeMaterial = track(new LineBasicMaterial({ color: new Color(ALLOY_HEX), transparent: true, opacity: 0.3 }));
+  const EDGE_OPACITY = 0.3;
+  const frames: { bezel: MeshBasicMaterial; edge: LineBasicMaterial }[] = [];
   const loading: Promise<void>[] = [];
 
   PANEL_CENTRES.forEach((centre, index) => {
@@ -429,6 +433,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
             map.image = loaded.image as unknown;
             map.needsUpdate = true;
             loaded.dispose();
+            // Upload now, so the first frame of the move does not pay for it.
+            renderer.initTexture(map);
           })
           .catch(() => undefined),
       );
@@ -447,7 +453,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
         new ShaderMaterial({
           vertexShader: SCREEN_VERTEX,
           fragmentShader: SCREEN_FRAGMENT,
-          transparent: mirrored,
+          transparent: true,
           depthWrite: !mirrored,
           side: DoubleSide,
           uniforms: {
@@ -462,8 +468,11 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
     const panel = new Group();
     panel.position.set(centre[0], centre[1], centre[2]);
     panel.rotation.y = PANEL.yaw;
-    panel.add(new Mesh(bezelGeometry, bezelMaterial));
-    panel.add(new LineSegments(bezelEdges, edgeMaterial));
+    const bezel = track(new MeshBasicMaterial({ color: new Color('#07090b'), transparent: true, opacity: 0 }));
+    const edge = track(new LineBasicMaterial({ color: new Color(ALLOY_HEX), transparent: true, opacity: 0 }));
+    frames.push({ bezel, edge });
+    panel.add(new Mesh(bezelGeometry, bezel));
+    panel.add(new LineSegments(bezelEdges, edge));
     const face = new Mesh(screenGeometry, screenMaterial(false));
     face.position.z = PANEL.depth / 2 + 0.002;
     panel.add(face);
@@ -483,6 +492,13 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   let height = options.height;
   const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
   let scroll = 0;
+  let easedScroll = 0;
+  let dolly = 1;
+  const anchors = new Float32Array(PANEL_CENTRES.length * 2);
+  const labelPoints = PANEL_CENTRES.map((_, index) => labelPoint(index));
+  /** Pointer and scroll follow at this rate per second, whatever the display's refresh rate. */
+  const FOLLOW_RATE = 3.5;
+  const DOLLY_DISTANCE = 1.6;
   const target = new Vector3();
   const projected = new Vector3();
 
@@ -490,18 +506,20 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
     camera.fov = view.fovY;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    placeCamera(0);
+    placeCamera(0, 0);
     const middle = PANEL_CENTRES[ACCENT_PANEL] ?? [0, 0, 0];
     focus.value = camera.position.distanceTo(new Vector3(middle[0], middle[1], middle[2]));
   }
 
-  function placeCamera(seconds: number): void {
-    pointer.easedX += (pointer.x - pointer.easedX) * 0.05;
-    pointer.easedY += (pointer.y - pointer.easedY) * 0.05;
+  function placeCamera(seconds: number, deltaSeconds: number): void {
+    const follow = 1 - Math.exp(-deltaSeconds * FOLLOW_RATE);
+    pointer.easedX += (pointer.x - pointer.easedX) * follow;
+    pointer.easedY += (pointer.y - pointer.easedY) * follow;
+    easedScroll += (scroll - easedScroll) * follow;
     camera.position.set(
       view.position[0] + Math.sin(seconds * 0.12) * 0.32 + pointer.easedX * 0.7,
       view.position[1] + Math.cos(seconds * 0.1) * 0.1 - pointer.easedY * 0.32,
-      view.position[2] - scroll * 2.2,
+      view.position[2] - easedScroll * 2.2 + dolly * DOLLY_DISTANCE,
     );
     target.set(view.target[0], view.target[1], view.target[2]);
     camera.lookAt(target);
@@ -525,10 +543,18 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
     ready: Promise.all(loading).then(() => undefined),
     setProgress(progress) {
       intro.value = introAt(progress);
+      dolly = dollyAt(progress);
       // After the move the front is far beyond every stream, so nothing is clipped or highlighted.
       front.value = progress >= 1 ? 100 : frontAt(progress);
       reveals.forEach((reveal, index) => {
         reveal.value = progress >= 1 ? 1 : panelRevealAt(index, progress);
+        // The frame arrives with the screen's first streams.
+        const arrived = Math.min(1, reveal.value / 0.12);
+        const frame = frames[index];
+        if (frame) {
+          frame.bezel.opacity = arrived;
+          frame.edge.opacity = arrived * EDGE_OPACITY;
+        }
       });
     },
     setPointer(x, y) {
@@ -541,15 +567,16 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
     resize,
     view: () => view,
     labelAnchors() {
-      return PANEL_CENTRES.map((_, index) => {
-        const at = labelPoint(index);
+      labelPoints.forEach((at, index) => {
         projected.set(at[0], at[1], at[2]).project(camera);
-        return { x: (projected.x + 1) / 2, y: (1 - projected.y) / 2 };
+        anchors[index * 2] = ((projected.x + 1) / 2) * width;
+        anchors[index * 2 + 1] = ((1 - projected.y) / 2) * height;
       });
+      return anchors;
     },
-    render(seconds) {
+    render(seconds, deltaSeconds = 0) {
       time.value = seconds;
-      placeCamera(seconds);
+      placeCamera(seconds, deltaSeconds);
       renderer.render(scene, camera);
     },
     dispose() {

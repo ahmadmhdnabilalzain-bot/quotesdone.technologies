@@ -5,6 +5,7 @@ import {
   PLANE,
   STREAMS_PER_PANEL,
   buildLanes,
+  dollyAt,
   frontAt,
   introAt,
   labelPoint,
@@ -54,6 +55,8 @@ describe('hero layout', () => {
     expect(introAt(0)).toBe(0);
     expect(introAt(1)).toBe(1);
     expect(frontAt(0)).toBe(0);
+    expect(dollyAt(0)).toBe(1);
+    expect(dollyAt(1)).toBe(0);
     PANEL_CENTRES.forEach((_, index) => {
       expect(panelRevealAt(index, 0)).toBe(0);
       expect(panelRevealAt(index, 1)).toBe(1);

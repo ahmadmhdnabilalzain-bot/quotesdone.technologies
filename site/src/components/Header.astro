@@ -38,7 +38,7 @@ const isCurrent = (href: string): boolean => here === href || here.startsWith(`$
           <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
         ))}
       </ul>
-      <a class="btn btn--primary site-header__cta" href={ui.cta.href} data-magnetic>{ui.cta.label}</a>
+      <a class="btn btn--primary site-header__cta" href={ui.cta.href}>{ui.cta.label}</a>
     </nav>
   </div>
 </header>

@@ -98,12 +98,12 @@ const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
     <section class="tile product-cta" data-surface={ctaSurface} aria-label={copy.labels.nextProduct}>
       <div class="tile__inner product-cta__inner">
         {ctaExternal ? (
-          <a class="btn btn--primary" href={d.cta.href} rel="noopener" data-magnetic>
+          <a class="btn btn--primary" href={d.cta.href} rel="noopener">
             {d.cta.label}
             <span class="visually-hidden"> (opens the product's own site)</span>
           </a>
         ) : (
-          <a class="btn btn--primary" href={d.cta.href} data-magnetic>{d.cta.label}</a>
+          <a class="btn btn--primary" href={d.cta.href}>{d.cta.label}</a>
         )}
         <p class="product-cta__of">{copy.labels.productOf}</p>
         <p class="product-cta__next">

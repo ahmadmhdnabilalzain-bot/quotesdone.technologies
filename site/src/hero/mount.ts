@@ -1,25 +1,32 @@
 /**
- * Hero orchestration (DOM side). The page shows the poster (the settled scene, pre-rendered) at once.
- * After first paint, and only on a desktop-class screen with WebGL and without reduced motion, this
- * loads the three.js scene, plays the single opening move and keeps the loop running only while the
- * hero is on screen and the tab is visible. Every failure leaves the poster in place.
+ * Hero orchestration (DOM side).
+ *
+ * Two modes, decided before first paint by the inline script in Base.astro (class `hero-live` on
+ * <html>: a desktop-class screen that allows motion):
+ *   - still: the poster (the settled scene, pre-rendered) is the hero. No script work beyond this.
+ *   - live:  the poster is never shown. The copy enters first, then the three.js scene loads after
+ *            first paint and plays the opening move; the loop runs only while the hero is on screen
+ *            and the tab is visible. Any failure falls back to still.
  *
  * Section data attributes:
- *   data-paths:  pending (labels hidden until the move ends) | resolved
- *   data-webgl:  on (canvas drawing, poster hidden, labels placed) | absent (poster shown)
+ *   data-paths:  pending | resolved (the opening move has finished, or will never run)
+ *   data-webgl:  on (canvas drawing) | absent
+ * Each label gets data-on when its screen has lit.
  *
  * Capture mode (poster rendering and review): ?hero=<progress 0..1>&t=<seconds> draws one fixed
  * frame at any viewport size, with no loop.
  */
 import { gsap } from 'gsap';
+import { SplitText } from 'gsap/SplitText';
 import { createLogger } from '../lib/log.ts';
-import { MOVE_SECONDS } from './layout.ts';
+import { LABEL_REVEAL, MOVE_SECONDS, PANEL_CENTRES, panelRevealAt } from './layout.ts';
 import type { HeroScene } from './scene.ts';
 
 const log = createLogger('hero');
-/** Below this width the poster is the hero (a phone cannot afford the scene). */
-const SCENE_MIN_WIDTH = 768;
-
+const LIVE_CLASS = 'hero-live';
+const REDUCED = '(prefers-reduced-motion: reduce)';
+/** How long the move waits for the screen images before starting without them. */
+const IMAGE_WAIT_MS = 2500;
 
 export interface HeroMountOptions {
   /** Image URLs for the product screens, in label order; null for a product with no approved screen. */
@@ -27,210 +34,281 @@ export interface HeroMountOptions {
   readonly pendingStatus: string;
 }
 
+type CreateScene = typeof import('./scene.ts').createHeroScene;
+interface Capture {
+  readonly progress: number;
+  readonly seconds: number;
+}
+
 export function mountHero(root: HTMLElement, options: HeroMountOptions): void {
   const stage = root.querySelector<HTMLElement>('[data-hero-stage]');
-  const labels = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-label]'));
   if (!stage) return;
-  const stageEl: HTMLElement = stage;
+  const capture = readCapture();
+  const html = document.documentElement;
 
-  const params = new URLSearchParams(window.location.search);
-  const capture = params.has('hero')
-    ? { progress: Number(params.get('hero') ?? 1), seconds: Number(params.get('t') ?? 6) }
-    : null;
-  if (capture) root.dataset.capture = 'on';
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!capture && (reduced || window.innerWidth < SCENE_MIN_WIDTH || !supportsWebGL())) {
-    // The poster is the assembled object, static. Labels sit where the poster puts them.
-    root.dataset.paths = 'resolved';
+  if (!capture && (!html.classList.contains(LIVE_CLASS) || !supportsWebGL())) {
+    showStill(root);
     return;
   }
   root.dataset.paths = 'pending';
+  if (capture) root.dataset.capture = 'on';
+  else enterCopy(root);
 
-  const giveUp = (reason: string, error?: unknown): void => {
-    log.warn(`staying on the still poster: ${reason}`, error ?? '');
-    root.dataset.paths = 'resolved';
-  };
-
-  // After first paint: the load event, then one task later, so the copy and poster are on screen first.
+  // After first paint: the load event, then one task later, so the copy is on screen first.
   const start = (): void => {
     setTimeout(() => {
       import('./scene.ts')
-        .then((module) => begin(module.createHeroScene))
-        .catch((error: unknown) => giveUp('scene module failed to load', error));
+        .then((module) => runScene(root, stage, options, capture, module.createHeroScene))
+        .catch((error: unknown) => {
+          log.warn('scene module failed to load; still poster shown', error);
+          showStill(root);
+        });
     }, 0);
   };
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start, { once: true });
+}
 
-  function begin(createHeroScene: typeof import('./scene.ts').createHeroScene): void {
-    const canvas = document.createElement('canvas');
-    canvas.className = 'hero__canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.setAttribute('focusable', 'false');
+/** The poster is the hero. Also the landing state after any failure. */
+function showStill(root: HTMLElement): void {
+  document.documentElement.classList.remove(LIVE_CLASS);
+  delete root.dataset.webgl;
+  root.dataset.paths = 'resolved';
+}
 
-    const { width, height, dpr } = measure();
-    let scene: HeroScene;
-    try {
-      stageEl.append(canvas);
-      const pendingIndex = options.screens.findIndex((screen) => screen === null);
-      scene = createHeroScene(canvas, {
-        width,
-        height,
-        dpr,
-        screens: options.screens,
-        pendingPanel: {
-          name: labels[pendingIndex]?.textContent?.trim() ?? '',
-          status: options.pendingStatus,
-          fontFamily: getComputedStyle(root).fontFamily,
-        },
+function readCapture(): Capture | null {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('hero')) return null;
+  return { progress: Number(params.get('hero') ?? 1), seconds: Number(params.get('t') ?? 6) };
+}
+
+/**
+ * The copy's entrance (live mode only; the stylesheet holds it hidden until this runs, with its own
+ * timed fail-safe). Headline lines rise out of a mask, then the supporting copy and actions settle.
+ */
+function enterCopy(root: HTMLElement): void {
+  const title = root.querySelector<HTMLElement>('.hero__title');
+  const eyebrow = root.querySelector<HTMLElement>('.hero__eyebrow');
+  const rest = root.querySelectorAll<HTMLElement>('.hero__lead, .hero__actions');
+  try {
+    gsap.registerPlugin(SplitText);
+    if (eyebrow) gsap.to(eyebrow, { opacity: 1, duration: 0.5, ease: 'power2.out' });
+    if (title) {
+      SplitText.create(title, {
+        type: 'lines',
+        mask: 'lines',
+        autoSplit: true,
+        onSplit: (self) =>
+          gsap.from(self.lines, { yPercent: 100, duration: 0.7, ease: 'power4.out', stagger: 0.08, delay: 0.1 }),
       });
-    } catch (error) {
-      canvas.remove();
-      giveUp('WebGL unavailable', error);
-      return;
+      gsap.set(title, { opacity: 1 });
     }
+    gsap.fromTo(
+      rest,
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.6, ease: 'power4.out', stagger: 0.06, delay: 0.5 },
+    );
+  } catch (error) {
+    // A failed entrance must never leave the copy hidden.
+    gsap.set(root.querySelectorAll('.hero__copy > *'), { opacity: 1, clearProps: 'transform' });
+    log.error('copy entrance failed; copy shown static', error);
+  }
+}
 
-    let running = false;
-    let onScreen = false;
-    let disposed = false;
-    let imagesReady = false;
-    const pointer = { x: 0, y: 0 };
-    const reveal = { value: 0 };
-    const move = gsap.to(reveal, {
-      value: 1,
-      duration: MOVE_SECONDS,
-      ease: 'none',
-      paused: true,
-      onUpdate: () => scene.setProgress(reveal.value),
-      onComplete: () => {
-        root.dataset.paths = 'resolved';
+function runScene(
+  root: HTMLElement,
+  stage: HTMLElement,
+  options: HeroMountOptions,
+  capture: Capture | null,
+  createHeroScene: CreateScene,
+): void {
+  const labels = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-label]'));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'hero__canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+
+  const measure = (): { width: number; height: number; dpr: number } => ({
+    width: Math.max(1, root.clientWidth),
+    height: Math.max(1, root.clientHeight),
+    dpr: Math.min(2, window.devicePixelRatio || 1),
+  });
+
+  let scene: HeroScene;
+  try {
+    stage.append(canvas);
+    const pendingIndex = options.screens.findIndex((screen) => screen === null);
+    scene = createHeroScene(canvas, {
+      ...measure(),
+      screens: options.screens,
+      pendingPanel: {
+        name: labels[pendingIndex]?.textContent?.trim() ?? '',
+        status: options.pendingStatus,
+        fontFamily: getComputedStyle(root).fontFamily,
       },
     });
+  } catch (error) {
+    canvas.remove();
+    log.warn('WebGL unavailable; still poster shown', error);
+    showStill(root);
+    return;
+  }
 
-    const tick = (seconds: number): void => {
-      scene.setScroll(scrollAmount());
-      scene.render(seconds);
+  // Labels move on the compositor, and only when their rounded position changes.
+  const placed = new Float32Array(labels.length * 2).fill(-1);
+  const placeLabels = (): void => {
+    const anchors = scene.labelAnchors();
+    labels.forEach((label, i) => {
+      const x = Math.round(anchors[i * 2] ?? 0);
+      const y = Math.round(anchors[i * 2 + 1] ?? 0);
+      if (placed[i * 2] === x && placed[i * 2 + 1] === y) return;
+      placed[i * 2] = x;
+      placed[i * 2 + 1] = y;
+      label.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
+  };
+  const showLabels = (progress: number): void => {
+    labels.forEach((label, i) => {
+      const lit = i < PANEL_CENTRES.length && panelRevealAt(i, progress) >= LABEL_REVEAL;
+      label.toggleAttribute('data-on', progress >= 1 || lit);
+    });
+  };
+  const setProgress = (progress: number): void => {
+    scene.setProgress(progress);
+    showLabels(progress);
+  };
+
+  if (capture) {
+    // One fixed frame, once the screen images are in.
+    void scene.ready.then(() => {
+      setProgress(capture.progress);
+      scene.render(capture.seconds);
       placeLabels();
-    };
+      root.dataset.webgl = 'on';
+      root.dataset.paths = capture.progress >= 1 ? 'resolved' : 'pending';
+      root.dataset.captured = 'done';
+    });
+    return;
+  }
 
-    const update = (): void => {
-      const live = onScreen && document.visibilityState === 'visible' && !disposed;
-      if (live && running && imagesReady && move.paused() && move.progress() < 1) move.play();
-      if (live && !running) {
-        running = true;
-        gsap.ticker.add(tick);
-        if (imagesReady) move.play();
-      } else if (!live && running) {
-        running = false;
-        gsap.ticker.remove(tick);
-        move.pause();
-      }
-    };
+  let running = false;
+  let onScreen = false;
+  let disposed = false;
+  let imagesReady = false;
+  let lastSeconds = 0;
+  // The hero's place in the page, read on resize only (never per frame).
+  let heroTop = 0;
+  let heroHeight = 1;
+  const readBox = (): void => {
+    const box = root.getBoundingClientRect();
+    heroTop = box.top + window.scrollY;
+    heroHeight = Math.max(1, box.height);
+  };
 
-    const teardown = (reason: string): void => {
-      if (disposed) return;
-      disposed = true;
+  const reveal = { value: 0 };
+  const move = gsap.to(reveal, {
+    value: 1,
+    duration: MOVE_SECONDS,
+    ease: 'none', // the curve lives in layout.ts, so the poster, the tests and the scene agree
+    paused: true,
+    onUpdate: () => setProgress(reveal.value),
+    onComplete: () => {
+      root.dataset.paths = 'resolved';
+    },
+  });
+
+  const tick = (seconds: number, deltaMs: number): void => {
+    lastSeconds = seconds;
+    scene.setScroll(Math.min(1, Math.max(0, (window.scrollY - heroTop) / heroHeight)));
+    scene.render(seconds, deltaMs / 1000);
+    placeLabels();
+  };
+
+  const update = (): void => {
+    const live = onScreen && document.visibilityState === 'visible' && !disposed;
+    if (live && !running) {
+      running = true;
+      gsap.ticker.add(tick);
+    } else if (!live && running) {
       running = false;
       gsap.ticker.remove(tick);
-      move.kill();
-      observer.disconnect();
-      resizer.disconnect();
-      document.removeEventListener('visibilitychange', update);
-      root.removeEventListener('pointermove', onPointer);
-      root.removeEventListener('pointerleave', onLeave);
-      try {
-        scene.dispose();
-      } catch (error) {
-        log.warn('dispose failed', error);
-      }
-      canvas.remove();
-      delete root.dataset.webgl;
-      root.dataset.paths = 'resolved';
-      log.warn(`WebGL stopped (${reason}); poster shown`);
-    };
-
-    canvas.addEventListener('webglcontextlost', (event) => {
-      event.preventDefault();
-      teardown('context lost');
-    });
-
-    const placeLabels = (): void => {
-      scene.labelAnchors().forEach((at, i) => {
-        labels[i]?.style.setProperty('--x', `${(at.x * 100).toFixed(3)}%`);
-        labels[i]?.style.setProperty('--y', `${(at.y * 100).toFixed(3)}%`);
-      });
-    };
-
-    const onPointer = (event: PointerEvent): void => {
-      if (event.pointerType === 'touch') return;
-      const box = root.getBoundingClientRect();
-      pointer.x = ((event.clientX - box.left) / box.width) * 2 - 1;
-      pointer.y = ((event.clientY - box.top) / box.height) * 2 - 1;
-      scene.setPointer(pointer.x, pointer.y);
-    };
-    const onLeave = (): void => {
-      scene.setPointer(0, 0);
-    };
-    root.addEventListener('pointermove', onPointer, { passive: true });
-    root.addEventListener('pointerleave', onLeave, { passive: true });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        onScreen = entries.some((entry) => entry.isIntersecting);
-        update();
-      },
-      { threshold: 0 },
-    );
-    observer.observe(root);
-    const resizer = new ResizeObserver(() => {
-      const size = measure();
-      scene.resize(size.width, size.height, size.dpr);
-      placeLabels();
-      if (capture) scene.render(capture.seconds);
-    });
-    resizer.observe(root);
-    document.addEventListener('visibilitychange', update);
-
-    if (capture) {
-      // One fixed frame, once the screen images are in.
-      void scene.ready.then(() => {
-        scene.setProgress(capture.progress);
-        scene.render(capture.seconds);
-        placeLabels();
-        root.dataset.webgl = 'on';
-        root.dataset.paths = capture.progress >= 1 ? 'resolved' : 'pending';
-        root.dataset.captured = 'done';
-      });
-      return;
+      move.pause();
     }
+    if (live && imagesReady && move.progress() < 1) move.play();
+  };
 
-    // The first frame is the disordered state, drawn before the poster lets go (no blank flash).
-    // The move waits for the screen images, but never for long.
-    scene.setProgress(0);
-    scene.render(0);
-    placeLabels();
-    root.dataset.webgl = 'on';
-    void Promise.race([scene.ready, new Promise<void>((done) => setTimeout(done, 2500))]).then(() => {
-      if (disposed) return;
-      imagesReady = true;
+  const onPointer = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch') return;
+    scene.setPointer(
+      ((event.clientX / window.innerWidth) * 2 - 1),
+      ((event.clientY - (heroTop - window.scrollY)) / heroHeight) * 2 - 1,
+    );
+  };
+  const onLeave = (): void => scene.setPointer(0, 0);
+  const observer = new IntersectionObserver(
+    (entries) => {
+      onScreen = entries.some((entry) => entry.isIntersecting);
       update();
-    });
+    },
+    { threshold: 0 },
+  );
+  const resizer = new ResizeObserver(() => {
+    const size = measure();
+    scene.resize(size.width, size.height, size.dpr);
+    readBox();
+    // setSize clears the buffer: draw at once so a resize never shows an empty frame.
+    scene.render(lastSeconds);
+    placeLabels();
+  });
+  const reducedQuery = window.matchMedia(REDUCED);
+  const onReducedChange = (): void => {
+    if (reducedQuery.matches) teardown('reduced motion turned on');
+  };
+
+  function teardown(reason: string): void {
+    if (disposed) return;
+    disposed = true;
+    running = false;
+    gsap.ticker.remove(tick);
+    move.kill();
+    observer.disconnect();
+    resizer.disconnect();
+    document.removeEventListener('visibilitychange', update);
+    reducedQuery.removeEventListener('change', onReducedChange);
+    root.removeEventListener('pointermove', onPointer);
+    root.removeEventListener('pointerleave', onLeave);
+    try {
+      scene.dispose();
+    } catch (error) {
+      log.warn('dispose failed', error);
+    }
+    canvas.remove();
+    showStill(root);
+    log.warn(`scene stopped (${reason}); still poster shown`);
   }
 
-  function measure(): { width: number; height: number; dpr: number } {
-    return {
-      width: Math.max(1, root.clientWidth),
-      height: Math.max(1, root.clientHeight),
-      dpr: Math.min(2, window.devicePixelRatio || 1),
-    };
-  }
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    teardown('context lost');
+  });
+  root.addEventListener('pointermove', onPointer, { passive: true });
+  root.addEventListener('pointerleave', onLeave, { passive: true });
+  document.addEventListener('visibilitychange', update);
+  reducedQuery.addEventListener('change', onReducedChange);
+  observer.observe(root);
+  resizer.observe(root);
 
-  function scrollAmount(): number {
-    const box = root.getBoundingClientRect();
-    if (box.height <= 0) return 0;
-    return Math.min(1, Math.max(0, -box.top / box.height));
-  }
+  // The first frame is the empty start of the move. The move waits for the screen images, briefly.
+  readBox();
+  setProgress(0);
+  scene.render(0);
+  placeLabels();
+  root.dataset.webgl = 'on';
+  const timeout = new Promise<void>((done) => setTimeout(done, IMAGE_WAIT_MS));
+  void Promise.race([scene.ready, timeout]).then(() => {
+    if (disposed) return;
+    imagesReady = true;
+    update();
+  });
 }
 
 function supportsWebGL(): boolean {
@@ -244,4 +322,3 @@ function supportsWebGL(): boolean {
     return false;
   }
 }
-

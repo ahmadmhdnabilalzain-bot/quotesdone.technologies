@@ -46,7 +46,7 @@ export function initPortfolioTiles(): void {
         const shot = tile.querySelector<HTMLElement>('.shot');
         const meta = tile.querySelector<HTMLElement>('.ptile__meta');
         if (!name || !promise || !media || !shot || !meta) continue;
-        const split = SplitText.create([name, promise], { type: 'lines' });
+        const split = SplitText.create([name, promise], { type: 'lines', aria: 'none' });
         const timeline = gsap.timeline({
           defaults: { ease: EASE.enter },
           scrollTrigger: {

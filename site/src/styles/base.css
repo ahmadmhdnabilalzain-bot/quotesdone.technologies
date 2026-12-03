@@ -236,7 +236,6 @@ html.js .site-header:not([data-scrolled]) .site-header__bar { border-block-end-c
   min-inline-size: 44px;
   padding-inline: var(--s-2);
   border: var(--hairline) solid var(--rule-strong);
-  border-radius: 0;
   background-color: transparent;
   color: var(--fg);
   font-family: var(--font-text);
@@ -280,7 +279,6 @@ html.js .site-header:not([data-scrolled]) .site-header__bar { border-block-end-c
   color: var(--fg);
   text-decoration-line: none;
 }
-.site-header__links a:hover { text-decoration-line: underline; text-decoration-color: var(--signal); }
 /* Active page: an underline in the text colour, so the state does not rely on colour alone. */
 .site-header__links a[aria-current="page"] {
   text-decoration-line: underline;

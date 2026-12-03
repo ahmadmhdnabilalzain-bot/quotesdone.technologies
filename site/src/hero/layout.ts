@@ -32,7 +32,7 @@ export const CHAOS_START_X = -17;
 export const CHAOS_REACH = 11;
 
 /** The one orchestrated move, in seconds. */
-export const MOVE_SECONDS = 3.6;
+export const MOVE_SECONDS = 2.8;
 
 export function clamp01(x: number): number {
   return x < 0 ? 0 : x > 1 ? 1 : x;
@@ -41,9 +41,9 @@ export function smoothstep(a: number, b: number, x: number): number {
   const t = clamp01((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 }
-export function easeInOutCubic(x: number): number {
-  const t = clamp01(x);
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/** Fast start, long settle: things arriving. */
+export function easeOutQuart(x: number): number {
+  return 1 - Math.pow(1 - clamp01(x), 4);
 }
 
 /** Deterministic random numbers in [0, 1): the scene, the poster and the tests agree. */
@@ -139,13 +139,13 @@ export function viewFor(aspect: number): HeroView {
 
 /** 0..1: the disordered streams and the plane fading in at the start of the move. */
 export function introAt(progress: number): number {
-  return smoothstep(0, 0.22, progress);
+  return smoothstep(0, 0.14, progress);
 }
 
 /** World x of the ordered front as it leaves the plane and runs to the screens. */
 export function frontAt(progress: number): number {
   const reach = Math.max(...PANEL_CENTRES.map((_, index) => panelEdge(index).x)) + 2.6;
-  return easeInOutCubic((progress - 0.16) / 0.62) * reach;
+  return easeOutQuart((progress - 0.05) / 0.95) * reach;
 }
 
 /** 0..1: how far a screen has lit up. It starts when the front reaches its edge. */
@@ -153,6 +153,14 @@ export function panelRevealAt(index: number, progress: number): number {
   const edge = panelEdge(index);
   return smoothstep(edge.x - 0.1, edge.x + 2.4, frontAt(progress)) * smoothstep(0, 0.2, progress);
 }
+
+/** How far the camera still has to push in (1 at the start of the move, 0 when it has settled). */
+export function dollyAt(progress: number): number {
+  return 1 - easeOutQuart(progress);
+}
+
+/** The progress at which a screen's label appears: its screen is mostly lit. */
+export const LABEL_REVEAL = 0.6;
 
 /** Top-left corner of a screen, lifted a little: where its HTML label sits. */
 export function labelPoint(index: number): Vec3 {
