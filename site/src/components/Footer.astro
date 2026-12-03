@@ -2,10 +2,11 @@
 /**
  * Site footer (MASTER_BRIEF §6 Section 09). Every label and link comes from content/en/ui.json,
  * so the footer never depends on lib/products.ts. Styles: the `.site-footer*` rules in base.css.
- * Identity wording: copy deck §5. Sole Establishment, never "L.L.C.". No social links (none confirmed).
+ * Identity wording: copy deck §5. Sole Establishment, never "L.L.C.". Social links come from lib/social.ts.
  */
 import wordmarkUrl from '../assets/logo/wordmark-dark.svg?url';
 import ui from '../content/en/ui.json';
+import SocialLinks from './SocialLinks.astro';
 
 // The footer is always on the dark ground, so the light wordmark file is used as it is (an image, cached
 // across pages). The header keeps the inline cut: it is recoloured by CSS to follow the surface.
@@ -19,6 +20,7 @@ const f = ui.footer;
         <img class="site-footer__logo" src={wordmarkUrl} alt="" width="4367" height="797" decoding="async" />
       </a>
       <p class="site-footer__descriptor">{f.descriptor}</p>
+      <SocialLinks />
     </div>
     <nav class="site-footer__col site-footer__col--products" aria-labelledby="footer-products">
       <h2 id="footer-products" class="eyebrow site-footer__heading">{f.productsLabel}</h2>
