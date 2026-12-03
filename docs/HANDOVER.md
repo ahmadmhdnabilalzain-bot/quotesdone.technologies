@@ -13,7 +13,7 @@ Resume point for any account/session. Update at every milestone; newest checkpoi
 - Next after approval: carry the hero's look through home and inner pages; Company page founder section from `site/docs/founder-and-licence-facts-2026-12-03.md` (ledger #62); preview link.
 - Facts: Sonobolt = "Launching soon", MubinFlow = "In development", QuotesDone = live. Never "L.L.C."; never link app.sonobolt.com. Licence: DET Dubai Trader Licence No. 1633275, one owner.
 - Open owner items: hero verdict; founder name spelling, portrait and contact details to publish; approve product screenshots; contact inbox (`CONTACT_ENDPOINT` empty); domain purchase after approval.
-- Run: `cd site && npm ci && npm run dev`. Gate: `npm run lint && npx astro check && npx vitest run && npm run build && npm run check && npm run test:e2e -- --trace off`.
+- Run: `cd site && npm ci && npm run dev`. Gate: `npm run lint && npx astro check && npx vitest run && npm run build && npm run check && npm run check:dead && npm run check:dupes && npm run test:e2e -- --trace off`.
 
 Everything below is history from 2026-11-26 (day-1 build, logo work); the branch note there is stale.
 
