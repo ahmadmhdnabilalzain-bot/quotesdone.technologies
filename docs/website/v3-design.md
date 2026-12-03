@@ -3,14 +3,21 @@
 Owner verdict on v2: "trash, nowhere near what I want; the skills were not used."
 v2 stays only as the skeleton: routes, copy JSON, data in `src/lib`, tests, SEO. The LOOK is redone.
 
-## Every worker, before writing any code (mandatory, report which you ran)
-1. Read `docs/website/MASTER_BRIEF.md` sections 3 (creative direction) and the section for your page.
-2. Invoke with the Skill tool: `my-design-standard`, `my-ux-laws`, `frontend-design:frontend-design`,
-   `vectorlab-ux-skills:anti-slop`, `vectorlab-ux-skills:spacing`, `vectorlab-ux-skills:typography`,
-   and the ones named in your task. Follow them; where two disagree, `my-design-standard` wins,
-   and the Master Brief wins over every skill.
-3. Before finishing: `vectorlab-ux-skills:ux-audit` and `site-check` on your pages; screenshots at
-   375, 768, 1280, 1440; fix what they find. Never report a skill you did not run.
+## Owner update (2026-12-03, ledger #57): no design plugins; hand-build everything
+Do NOT invoke the design plugins (frontend-design, vectorlab-ux-skills, design, audit-suite, copywriting-kit).
+Everything is custom code written from scratch: GSAP (ScrollTrigger, SplitText, timelines), three.js
+(custom geometry, materials, GLSL shaders, post-processing), SVG, CSS, Canvas, and any other web
+technology that lifts the result (View Transitions, scroll-driven CSS, WebGL shader transitions).
+No templates, no UI kits, no component libraries. The bar: a super-premium site fit for a company
+that presents itself as a leader in software.
+Still apply: the Master Brief, the owner's own standard in `.claude/skills/my-design-standard` and
+`my-ux-laws` (read the files), and the three.js reference skills in `.claude/skills/threejs-*` as
+technical documentation for hand-written code. Verify in a real browser with screenshots at
+375, 768, 1280, 1440 and look at them yourself.
+Craft expected on every page, not only the hero: scroll-choreographed GSAP sequences per tile
+(pinned where it serves the story, scrubbed, with SplitText headline reveals), shader-based image
+reveals for product screenshots, magnetic/pressed button feedback, smooth page transitions, all with
+reduced-motion and no-JS fallbacks, 60fps (transform/opacity/shader only), and the performance budget kept.
 
 ## Direction (decided by the lead; do not blend in others)
 Benchmark: **Apple product pages** for the portfolio (full-bleed tiles alternating light and
