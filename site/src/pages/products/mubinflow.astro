@@ -23,7 +23,6 @@ const crumbs = [
 const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
 ---
 <Base title={d.seo.title} description={d.seo.description} jsonLd={[breadcrumbJsonLd(trail)]}>
-  <div class="frame">
     <div class="tile__inner">
       <ProductHead
         crumbs={crumbs}
@@ -65,7 +64,6 @@ const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
         </p>
       </div>
     </section>
-  </div>
 </Base>
 
 <style>

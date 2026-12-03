@@ -13,7 +13,6 @@ const crumbs = [
 ];
 ---
 <Base title={contact.meta.title} description={contact.meta.description} jsonLd={[breadcrumbJsonLd(crumbs)]}>
-  <div class="frame">
     <PageHead title={contact.headline} crumbs={crumbs} />
 
     <section class="tile" data-surface="carbon" aria-label="Contact">
@@ -47,7 +46,6 @@ const crumbs = [
         </section>
       </div>
     </section>
-  </div>
 </Base>
 
 <style>

@@ -14,7 +14,6 @@ const crumbs = [
 ];
 ---
 <Base title={company.meta.title} description={company.meta.description} jsonLd={[breadcrumbJsonLd(crumbs)]}>
-  <div class="frame">
     <PageHead title={c.headline} crumbs={crumbs}>
       <p>{c.intro}</p>
     </PageHead>
@@ -68,7 +67,6 @@ const crumbs = [
         <a class="link-arrow" href={c.closing.href}>{c.closing.linkLabel}</a>
       </div>
     </section>
-  </div>
 </Base>
 
 <style>
