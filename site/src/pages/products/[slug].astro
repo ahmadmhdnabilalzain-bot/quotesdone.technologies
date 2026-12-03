@@ -1,7 +1,7 @@
 ---
 /**
  * /products/<slug>: one page per product, driven by src/content/en/products/<slug>.json through
- * src/lib/products.ts. The product is pictured by its own logo (ledger #69); the page explains what
+ * src/lib/products.ts. The head sits on the product's own brand ground with its logo in place of a name (ledger #69, #70); the page explains what
  * it does and, when the product has its own website, links to it at the top and at the end.
  */
 import Base from '../../layouts/Base.astro';
@@ -12,6 +12,7 @@ import ProductSteps from '../../components/product/ProductSteps.astro';
 import pages from '../../content/en/pages.json';
 import copy from '../../content/en/products-page.json';
 import { products, nextProduct, softwareApplicationJsonLd, statusState, type PortfolioProduct } from '../../lib/products.ts';
+import { getProductLogo } from '../../lib/product-logos.ts';
 import { breadcrumbJsonLd } from '../../lib/seo.ts';
 import '../../components/product/tile-fallback.css';
 
@@ -23,6 +24,7 @@ interface Props { product: PortfolioProduct }
 const { product } = Astro.props;
 const d = product.detail;
 const next = nextProduct(product.slug);
+const logo = getProductLogo(product.slug);
 const domain = product.externalUrl ? new URL(product.externalUrl).hostname : undefined;
 const crumbs = [
   { name: pages.common.products, path: '/products' },
@@ -44,26 +46,26 @@ const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
 ---
 <Base title={d.seo.title} description={d.seo.description} jsonLd={jsonLd}>
   <div class="product-story">
-    <div class="tile__inner">
-      <ProductHead
-        crumbs={crumbs}
-        name={product.name}
-        eyebrow={product.category}
-        status={{ label: product.statusLabel, state: statusState(product.status) }}
-        title={d.opening}
-        lede={d.supporting}
-      />
-    </div>
-    <div class="tile__inner product-story__lead">
-      <div data-lead-plate><ProductLogo slug={product.slug} alt={`${product.name} logo`} wide eager /></div>
-      {domain && product.externalUrl && (
-        <p class="product-story__site">
-          <a class="link-arrow link-arrow--out" href={product.externalUrl} rel="noopener">
-            {copy.visitPrefix} {domain}
-            <span class="visually-hidden"> (opens the product's own site)</span>
-          </a>
-        </p>
-      )}
+    <div class="tile product-story__head" data-surface="carbon" style={`--bg: ${logo.ground}`}>
+      <div class="tile__inner">
+        <ProductHead
+          crumbs={crumbs}
+          eyebrow={product.category}
+          status={{ label: product.statusLabel, state: statusState(product.status) }}
+          title={d.opening}
+          lede={d.supporting}
+        >
+          <ProductLogo slot="mark" slug={product.slug} alt={product.name} lines="after" live={product.status === 'live'} eager />
+        </ProductHead>
+        {domain && product.externalUrl && (
+          <p class="product-story__site">
+            <a class="link-arrow link-arrow--out" href={product.externalUrl} rel="noopener">
+              {copy.visitPrefix} {domain}
+              <span class="visually-hidden"> (opens the product's own site)</span>
+            </a>
+          </p>
+        )}
+      </div>
     </div>
 
     {d.howItWorks.length > 0 && (
@@ -121,8 +123,7 @@ const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
 </script>
 
 <style>
-  .product-story__lead { display: grid; gap: var(--s-2); padding-block-end: var(--s-12); }
-  .product-story__lead [data-lead-plate] { transform-origin: 50% 0; }
+  .product-story__head { --tile-pad: var(--s-6); overflow-x: clip; }
   .product-story__site { margin: 0; }
   .facts { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
   .facts li { font-size: 1.0625rem; line-height: 1.47; max-inline-size: 40.8rem; padding-inline-start: var(--s-3); position: relative; }

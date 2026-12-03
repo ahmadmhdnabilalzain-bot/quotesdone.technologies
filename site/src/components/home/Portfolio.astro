@@ -1,7 +1,8 @@
 ---
 /**
- * Home: portfolio. Each product is shown by its own logo with what it does; the row opens that
- * product's page on this site, and that page links to the product's own website (ledger #69).
+ * Home: portfolio. An intro on Alloy, then one full-width band per product (ProductList): its
+ * own logo, what it does, and a link to its page on this site, which links to the product's own
+ * website (ledger #69, #70).
  * Product data: lib/products.ts. Section copy: content/en/home-v2/portfolio.json.
  */
 import ProductList from '../product/ProductList.astro';
@@ -9,22 +10,19 @@ import copy from '../../content/en/home-v2/portfolio.json';
 import '../product/tile-fallback.css';
 ---
 
-<section class="tile portfolio" id="portfolio" aria-labelledby="portfolio-title" data-surface="alloy">
-  <div class="tile__inner">
-    <div class="portfolio__intro">
+<section class="portfolio" id="portfolio" aria-labelledby="portfolio-title">
+  <div class="tile portfolio__top" data-surface="alloy">
+    <div class="tile__inner portfolio__intro">
       <h2 id="portfolio-title" class="portfolio__title">{copy.heading}</h2>
       <p class="portfolio__lead">{copy.intro}</p>
     </div>
-    <ProductList headingLevel="h3" />
   </div>
+  <ProductList headingLevel="h3" />
 </section>
 
 <style>
-  .portfolio__intro {
-    display: grid;
-    gap: var(--s-2);
-    padding-block-end: clamp(var(--s-8), 7vw, var(--s-16));
-  }
+  .portfolio__top { --tile-pad: clamp(var(--s-10), 9vw, var(--s-16)); }
+  .portfolio__intro { display: grid; gap: var(--s-2); }
   .portfolio__title {
     margin: 0;
     max-inline-size: 18ch;

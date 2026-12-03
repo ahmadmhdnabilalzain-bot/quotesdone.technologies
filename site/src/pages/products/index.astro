@@ -14,16 +14,13 @@ const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
   <div class="tile__inner">
     <ProductHead crumbs={crumbs} title={copy.headline} lede={copy.lede} />
   </div>
-  <section class="tile" data-surface="alloy" aria-label={copy.listLabel}>
-    <div class="tile__inner products-page__list">
-      <ProductList headingLevel="h2" />
-      <p class="products-page__note">{copy.ownSites}</p>
-    </div>
-  </section>
+  <ProductList headingLevel="h2" />
+  <div class="tile" data-surface="alloy">
+    <div class="tile__inner"><p class="products-page__note">{copy.ownSites}</p></div>
+  </div>
 </Base>
 
 <style>
-  .products-page__list { display: grid; gap: var(--s-12); }
   .products-page__note {
     margin: 0;
     max-inline-size: min(100%, 61.25rem);

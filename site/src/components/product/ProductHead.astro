@@ -11,7 +11,7 @@ interface Props {
   crumbs: Crumb[];
   title: string;
   lede?: string;
-  /** Product name shown above the promise, e.g. "Sonobolt". Omitted on the index. */
+  /** Product name shown above the promise, e.g. "Sonobolt". Omitted on the index. A `mark` slot (the product's logo) replaces it. */
   name?: string;
   /** Category, e.g. "Music technology". Shown as the eyebrow. */
   eyebrow?: string;
@@ -28,7 +28,7 @@ const trail: Crumb[] = [{ name: pages.common.home, path: '/' }, ...crumbs];
       ))}
     </ol>
   </nav>
-  {name && <p class="product-head__name">{name}</p>}
+  {Astro.slots.has('mark') ? <div class="product-head__mark"><slot name="mark" /></div> : name && <p class="product-head__name">{name}</p>}
   <h1 class="product-head__title display" data-reveal="lines">{title}</h1>
   {(eyebrow || status) && (
     <div class="product-head__meta">
@@ -68,6 +68,7 @@ const trail: Crumb[] = [{ name: pages.common.home, path: '/' }, ...crumbs];
     font-weight: var(--w-strong);
     line-height: var(--lh-snug);
   }
+  .product-head__mark { margin-block: var(--s-4) var(--s-2); }
   .product-head__title { max-inline-size: 16em; }
   .product-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
   .product-head__lede {

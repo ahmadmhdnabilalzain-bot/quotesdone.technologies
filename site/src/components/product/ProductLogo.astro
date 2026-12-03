@@ -1,26 +1,27 @@
 ---
 /**
- * A product's own logo on a plate in that product's own brand ground. The one way a product is
- * pictured on this site (ledger #69). `wide` is the banner cut used at the top of a product page.
+ * A product's own logo, set straight on the product's brand ground (no box), with the hero's ordered
+ * signal lines running into it from the screen edge: the signal arriving at the product. The one way
+ * a product is pictured on this site (ledger #69, #70). The parent supplies the ground and clips the
+ * lines (overflow-x: clip). `lines="after"` runs the lines on from the logo to the far edge instead.
  */
 import { getProductLogo } from '../../lib/product-logos.ts';
 import type { ProductSlug } from '../../lib/products.ts';
 
 interface Props {
   slug: ProductSlug;
-  /** Alt text. Leave empty where the product's name is in the text beside the plate. */
+  /** Alt text. Leave empty where the product's name is in the text beside the logo. */
   alt?: string;
-  wide?: boolean;
+  lines?: 'before' | 'after';
+  /** The one accent line: only for a live product. */
+  live?: boolean;
   eager?: boolean;
 }
-const { slug, alt = '', wide = false, eager = false } = Astro.props;
+const { slug, alt = '', lines = 'before', live = false, eager = false } = Astro.props;
 const logo = getProductLogo(slug);
 ---
-<div
-  class:list={['logo-plate', wide && 'logo-plate--wide']}
-  style={`--plate: ${logo.ground}; --fit: ${wide ? logo.fit * 0.62 : logo.fit}`}
-  data-product-logo={slug}
->
+<div class="pmark" style={`--fit: ${logo.fit}`} data-lines={lines} data-live={live ? '' : undefined} data-product-logo={slug}>
+  <span class="pmark__lines" aria-hidden="true" data-signal-lines></span>
   <img
     src={logo.image.src}
     width={logo.image.width}
@@ -28,28 +29,50 @@ const logo = getProductLogo(slug);
     alt={alt}
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"
+    data-signal-logo
   />
 </div>
 
+<script>
+  import { initProductSignals } from '../../motion/product-signal.ts';
+  initProductSignals();
+</script>
+
 <style>
-  .logo-plate {
-    display: grid;
-    place-items: center;
-    inline-size: 100%;
-    aspect-ratio: 16 / 10;
-    border-radius: var(--radius-media);
-    background: var(--plate);
-    /* A hairline so the plate keeps its edge on a Carbon surface. */
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--alloy) 9%, transparent);
+  .pmark {
+    --line-gap: 8px;
+    --line-count: 9;
+    position: relative;
+    inline-size: min(calc(var(--fit) * 36rem), 64vw);
   }
-  .logo-plate--wide { aspect-ratio: 5 / 2; }
-  .logo-plate img {
-    display: block;
-    inline-size: calc(var(--fit) * 100%);
-    block-size: auto;
+  .pmark img { display: block; inline-size: 100%; block-size: auto; }
+  /* Nine ordered hairlines, as wide as the screen; the parent clips what runs past its edge. */
+  .pmark__lines {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: calc(100% + var(--s-3));
+    inline-size: 100vw;
+    block-size: calc((var(--line-count) - 1) * var(--line-gap) + 1px);
+    translate: 0 -50%;
+    transform-origin: 0 50%;
+    background: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--alloy) 24%, transparent) 0 1px,
+      transparent 1px var(--line-gap)
+    );
   }
-  @media (max-width: 47.99rem) {
-    .logo-plate--wide { aspect-ratio: 16 / 10; }
-    .logo-plate--wide img { inline-size: calc(var(--fit) * 150%); }
+  .pmark[data-lines="after"] .pmark__lines {
+    inset-inline-end: auto;
+    inset-inline-start: calc(100% + var(--s-3));
   }
+  /* The accent stream of the hero, kept for the live product only. */
+  .pmark[data-live] .pmark__lines::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(5 * var(--line-gap));
+    block-size: 1px;
+    background: var(--signal);
+  }
+  :global([dir="rtl"]) .pmark__lines { transform-origin: 100% 50%; }
 </style>

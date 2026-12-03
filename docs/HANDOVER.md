@@ -3,8 +3,9 @@
 Resume point for any account/session. Update at every milestone; newest checkpoint on top.
 
 ## CURRENT STATE (2026-12-03, latest): products shown by logos (ledger #69), waiting for the owner's look
-- Products are pictured ONLY by their own logos, never website screenshots (ledger #69). Logos + plate settings: `site/src/assets/products/logos/` (`logos.json`), `site/src/lib/product-logos.ts`, `components/product/{ProductLogo,ProductList}.astro`; one template `pages/products/[slug].astro` for all three. Hero screens are logo textures: `npm run hero:screens`, then re-render posters. Review frames: `docs/website/review/products-logos/`.
+- Products are pictured ONLY by their own logos, never website screenshots (ledger #69). Logos + plate settings: `site/src/assets/products/logos/` (`logos.json`), `site/src/lib/product-logos.ts`, `components/product/{ProductLogo,ProductList}.astro` (ledger #70: no logo boxes; full-width bands in each product's ground with signal lines ending at the logo); one template `pages/products/[slug].astro` for all three. Hero screens are logo textures: `npm run hero:screens`, then re-render posters. Review frames: `docs/website/review/products-logos/`.
 - Product logo sources (read-only, never edit those repos): `quotesdone` `public/brand/`, `djai-engine` `docs/brand/kit/logo/`, `HR-Payroll` `docs/brand/logo/final/`. A new product = logo file + `logos.json` entry + `content/en/products/<slug>.json` + slug in `lib/products.ts`.
+- Contact form must deliver to the owner's management inbox, address never in the site or repo (ledger #65, #71): needs a server-side sender, not built yet.
 - Open: owner to confirm logos on the hero screens; hero name tabs above the screens now repeat the logos (remove or keep).
 - Branch: `claude/gifted-maxwell-ne88ec` (push only here). Draft PR: ahmadmhdnabilalzain-bot/quotesdone.technologies#1.
 - Spec: `docs/website/MASTER_BRIEF.md` (wins over everything). Ledger #57: no design plugins, everything hand-built (three.js, GSAP).
