@@ -47,8 +47,27 @@ const failed = (status: number, error: string): Outcome => ({
   page: error === 'send-timeout' ? 'maybe-sent' : 'not-sent',
 });
 
-export async function onRequestPost({ request, env }: Context): Promise<Response> {
-  const requestId = requestIdOf(request);
+export async function onRequestPost(context: Context): Promise<Response> {
+  const requestId = requestIdOf(context.request);
+  try {
+    return await respond(context, requestId);
+  } catch {
+    // The detail stays out of the log: it can carry a visitor's text. The request id is enough to find it.
+    log('error', 'contact.unexpected', requestId);
+    return failedResponse(context.request);
+  }
+}
+
+/** The answer to an unexpected failure: the same as a failed send, so the visitor is never told "sent". */
+function failedResponse(request: Request): Response {
+  if (!isFormPost(request)) return json(502, { ok: false, error: 'send-failed' });
+  return new Response(null, {
+    status: 303,
+    headers: { location: new URL('/contact/not-sent/', request.url).href, 'cache-control': 'no-store' },
+  });
+}
+
+async function respond({ request, env }: Context, requestId: string): Promise<Response> {
   const form = isFormPost(request);
   // Another website must not be able to post in a visitor's name. This is the one form-path refusal
   // that is not a redirect: sending another site's visitor to our pages would be wrong.
