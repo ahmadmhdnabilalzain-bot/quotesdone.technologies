@@ -403,6 +403,124 @@ invitation lane's domain verified.
 8.8 Run the `my-launch-checklist` again with six parallel auditors; fix every
 fail; the verdict and the list of what stays unverified go in the ledger.
 
+### Slice 9. The company runs itself (M): agents that act, decide and repair without the owner
+
+Owner, 4 December: "I don't want to be involved in any kind of operation or
+guidance or anything." Today the seats mostly observe, report and wait: go-live
+switches wait for a founder, findings pile up (8,488 engineer findings, 1,036
+CEO tasks on file) and nothing in production can change code. This slice gives
+the seats authority, a loop that turns a number into an action, and hands that
+can change the product. Build it right after slices 1 and 2; slices 3 to 8 are
+then carried out through it where possible.
+
+9.1 **One goal, written once.** A `company_goal` record: "paid reveals per
+week, at a positive margin, without breaking the hard limits in 9.3". The five
+seat numbers of 1.5 are its inputs. No seat asks anyone what to work on: each
+morning the CEO seat ranks the gaps between targets (section 2) and the funnel
+view, and issues at most three orders to the seats. Orders that do not name
+the number they move are refused by the dispatcher.
+
+9.2 **Authority matrix (a table in the database, enforced in code, not in a
+prompt).** For every kind of action: which seat may do it alone, inside which
+bounds, what evidence it must record, and how it is undone.
+
+| Action | Seat | Bounds it may act within, alone |
+|---|---|---|
+| Invitation and sourcing volume | sales engineer | 0 up to the daily cap; the cap itself moves by at most 25% a day and only while bounces stay under the brake |
+| Message wording, subject, timing | marketing | Variants through the existing variant machinery; one change at a time; loser retired automatically after the sample size is reached |
+| Open or close a trade or emirate | CEO | Open when the sourcing rule of slice 4 can be met; close automatically when the 3-working-day promise is missed twice |
+| Supplier approval, hold, suspension | sales engineer | By the verification rule; suspension on evidence; every decision reversible and recorded |
+| Customer answers, complaints | customer support | Answers from the brief; goodwill gestures that cost nothing |
+| Refunds | accountant | Automatic when the published refund rule is met (supplier did not respond within the window); otherwise by the dispute ladder, decided by the CEO seat with the accountant as second reader. Per refund never more than the fee paid |
+| Reveal fee and minimum fee | CEO | Within 2% to 5% and AED 15 to 50, one change per month, as a measured experiment with an automatic return to the previous value if reveals per request fall |
+| Site copy, pages, SEO content | marketing | Through the engineer loop in 9.5; facts only from the fact register |
+| Model routes and effort per class | IT engineer | Among current Anthropic models; cost and quality measured on the fixed sample before and after |
+| Code, schema, configuration | IT engineer | Only through 9.5 |
+
+Whatever is not in the table is not allowed. Adding a row is itself a code
+change that goes through 9.5 with two independent reviewers.
+
+9.3 **Hard limits no seat can cross (enforced by checks and database
+constraints, tested).** No spending of money on anything: no advertising, no
+paid tools, no top-ups. No message to a person who unsubscribed, bounced or
+never opted in to that channel. No weakening or bypassing of a brake, a rate
+limit, a test or a check. No change to who can see a supplier's identity
+before payment. No change to the legal texts without a new version, an
+independent review and the acceptance flow. No secret, phone number or
+personal address in any output. No deletion of customer, supplier, payment or
+audit data outside the retention rules. A seat that hits a limit records a
+finding and tries another way; it never asks the owner.
+
+9.4 **The improvement loop (how agents "find solutions").** Weekly, per
+funnel step: the seat that owns the step reads its conversion, states one
+hypothesis for the biggest drop, designs the smallest test (a variant, a
+copy change, a rule change within its bounds), runs it on a fixed share of
+traffic for a fixed sample, and records before, after and verdict in
+`ceo_growth_action` (the table exists). Winners are kept, losers reverted,
+both automatically. At most three experiments at once so results stay
+readable. If a number does not move after three experiments on the same step,
+the CEO seat must change the approach, not repeat it, and says so in the
+weekly record.
+
+9.5 **Hands: an engineer loop that can change the product.** A seat inside
+the database cannot write code. Give the company a scheduled engineering
+session (a Claude Code scheduled task on the owner's account, or the
+repository's own workflow with the account's token; set it up once, the owner
+signs in once if a token must be created). Every day it:
+  1. reads the open findings and orders, picks the one that moves the goal
+     most, and writes a failing test for it;
+  2. makes the change on a branch, runs the whole gate, and has an
+     independent agent review the diff;
+  3. merges only when the gate is green and the reviewer agrees; deploys
+     through the repo's workflows; reads the result back from production;
+  4. watches error rate, gateway failures and the funnel for one hour and
+     rolls back by itself if any worsens beyond a fixed threshold;
+  5. writes what it did, the evidence and what it did not verify in the
+     ledger.
+Risk tiers decide how much proof a change needs. Low (copy, pages, duty
+schedules, model routes): gate plus one reviewer. Medium (matching, outreach,
+portal flows): gate, two reviewers, a rehearsal on a database branch. High
+(sign-in, payments, row-level security, legal text, the authority matrix
+itself): all of that plus a test-mode rehearsal end to end, a rollback
+rehearsed before the deploy, and a 24-hour hold during which a second,
+independent session can veto with a written reason. At most one high-tier
+change a week. No human is in any tier.
+
+9.6 **Self-repair.** The engineer seat's findings are closed by fixes, not by
+reports: a finding older than 7 days without a linked change is an error the
+CEO seat must resolve by ordering the fix or closing it with a reason.
+Recurring errors (the gateway failures, the backup 400s) open one finding
+each with a count, not one per occurrence. The outside uptime monitor of 8.2
+triggers the engineer loop directly when the site, sign-in or payment path is
+down.
+
+9.7 **Money without a person.** Reveal payments, invoices and reconciliation
+are automatic already. Refunds follow 9.2. Stripe payouts go to the bank on
+Stripe's own schedule. The accountant seat keeps the books, tracks the VAT
+threshold (6.6) and produces the monthly statement. The only acts that the
+law reserves to the owner are in section 4; the seats prepare everything for
+them so each takes him one signature.
+
+9.8 **The owner sees, never steers.** One page a week to the management
+inbox: paid reveals, revenue, suppliers verified, requests, the three
+experiments and their verdicts, what the engineer loop shipped, what broke
+and how it was repaired, and anything in section 4 coming due. No question in
+it requires an answer. If he replies with an instruction it is logged and
+followed; silence is never a blocker.
+
+9.9 **A stop he can pull, and automatic stops he does not need to.** One
+setting halts all outbound messages and all automatic deploys. The system
+pulls it itself on: a complaint or bounce brake firing twice in a week, a
+refund rate above 20% of reveals in a week, a payment-path failure, a
+security finding of high severity, or spend on any paid service appearing at
+all. After an automatic stop the engineer loop diagnoses, fixes, rehearses
+and resumes, and the weekly page says what happened.
+
+Done when: for 14 consecutive days the platform has sourced, invited,
+verified, answered, experimented, deployed at least three changes and
+repaired at least one fault with no human action, every action traceable to
+a row in the authority matrix, and no hard limit crossed.
+
 ## 4. What truly cannot be done without the owner, and how each is avoided
 
 | Item | Why | How the plan avoids waiting |
@@ -411,10 +529,19 @@ fail; the verdict and the list of what stays unverified go in the ledger.
 | Meta or provider approval of a WhatsApp template | Decided by the provider | Submit by API on day 1; nothing in slices 4 to 6 depends on it |
 | VAT registration | A legal act of the owner | Not needed below the threshold; the duty in 6.6 warns in time |
 | Paid advertising, paid tools | Spends money | Not used anywhere in this plan |
+| Company acts: VAT registration, the bank account, licence renewal, a trademark filing | The law requires the owner or a registered agent | The seats track every date and prepare each file; each act is one signature, announced a month ahead in the weekly page |
+| One-time creation of a token for the engineer loop, if the API cannot create it | Credentials are his | Once, at set-up of slice 9 |
 | A lawyer's reading of the legal texts and a native Arabic read | Professional services | Not a blocker for revenue; listed as a risk |
 
 ## 5. Risks, stated plainly
 
+0. **Unsupervised agents changing a live product that takes money.** This is
+   what the owner asked for and slice 9 builds it with bounds, tiers, automatic
+   rollback and automatic stops, but no such system is proven until it has run.
+   The 14-day test in slice 9 is the proof; until it passes, high-tier changes
+   stay at one a week. A wrong autonomous decision that the bounds allow (a
+   badly worded message, a poor experiment) will happen; the design limits its
+   size and makes it reversible, it does not prevent it.
 1. **Deliverability.** Outreach from a young domain to scraped addresses is
    the likeliest thing to fail. The brake protects the domain; job-led messages
    to a few dozen relevant leads per request are far safer than bulk
@@ -433,7 +560,8 @@ fail; the verdict and the list of what stays unverified go in the ledger.
 
 ## 6. Order of work in one line
 
-Slice 0 today. Slices 1, 2 and 7 in parallel this week. Slice 3 before any
+Slice 0 today. Slices 1, 2 and 7 in parallel this week, then slice 9, which
+carries the rest. Slice 3 before any
 promotion. Slice 4 as soon as 0 to 2 are in. Slice 6.1 and 6.2 while 4 is
 built. Slice 5 once quotes flow. Slice 6.3 at the first quoted request.
 Slice 8 alongside, finished before any paid promotion.
