@@ -73,9 +73,16 @@ for (const htmlFile of htmlFiles) {
     console.error(`[budgets] ${page}: pre-3D code has import() but no dynamic chunk was resolved; the classifier needs fixing`);
   }
 
+  const cssBytes = styles.reduce((n, f) => n + gz(join(dist, f)), 0) + inlineStyleBytes;
+  const preJsBytes = [...pre].reduce((n, f) => n + gz(join(dist, f)), 0);
   check(`${page}: HTML`, gz(htmlFile), TRANSFER_BUDGETS_KB.html);
-  check(`${page}: CSS (files + inline)`, styles.reduce((n, f) => n + gz(join(dist, f)), 0) + inlineStyleBytes, TRANSFER_BUDGETS_KB.css);
-  check(`${page}: JS before 3D [${[...pre].map((c) => posix.basename(c)).join(', ')}]`, [...pre].reduce((n, f) => n + gz(join(dist, f)), 0), TRANSFER_BUDGETS_KB.preThreeJs);
+  check(`${page}: CSS (files + inline)`, cssBytes, TRANSFER_BUDGETS_KB.css);
+  check(`${page}: JS before 3D [${[...pre].map((c) => posix.basename(c)).join(', ')}]`, preJsBytes, TRANSFER_BUDGETS_KB.preThreeJs);
+  if (page === 'index.html') {
+    const phonePoster = join(dist, 'hero/tall.webp');
+    const phoneFirstLoad = gz(htmlFile) + cssBytes + preJsBytes + gz(phonePoster);
+    check(`${page}: phone first load (HTML, CSS, JS before 3D, phone poster; no 3D runtime)`, phoneFirstLoad, TRANSFER_BUDGETS_KB.phoneHomeFirstLoad);
+  }
   if (threeChunks.size > 0) {
     check(`${page}: 3D runtime [${[...threeChunks].map((c) => posix.basename(c)).join(', ')}]`, [...threeChunks].reduce((n, f) => n + gz(join(dist, f)), 0), TRANSFER_BUDGETS_KB.threeRuntime, THREE_RUNTIME_TOLERANCE);
   }

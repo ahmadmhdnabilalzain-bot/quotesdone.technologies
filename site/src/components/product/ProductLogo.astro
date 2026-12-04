@@ -1,0 +1,94 @@
+---
+/**
+ * A product's own logo, set straight on the product's brand ground (no box), with the hero's ordered
+ * signal lines running into it from the screen edge: the signal arriving at the product. The one way
+ * a product is pictured on this site (ledger #69, #70). The parent supplies the ground and clips the
+ * lines (overflow-x: clip). `lines="after"` runs the lines on from the logo to the far edge instead.
+ */
+import { getProductLogo } from '../../lib/product-logos.ts';
+import type { ProductSlug } from '../../lib/products.ts';
+
+interface Props {
+  slug: ProductSlug;
+  /** Alt text. Leave empty where the product's name is in the text beside the logo. */
+  alt?: string;
+  lines?: 'before' | 'after';
+  /** The one accent line: only for a live product. */
+  live?: boolean;
+  eager?: boolean;
+}
+const { slug, alt = '', lines = 'before', live = false, eager = false } = Astro.props;
+const logo = getProductLogo(slug);
+---
+<div class="pmark" style={`--fit: ${logo.fit}`} data-lines={lines} data-live={live ? '' : undefined} data-product-logo={slug}>
+  <span class="pmark__lines" aria-hidden="true"></span>
+  <img
+    src={logo.image.src}
+    width={logo.image.width}
+    height={logo.image.height}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</div>
+
+<script>
+  import { initProductSignals } from '../../motion/product-signal.ts';
+  initProductSignals();
+</script>
+
+<style>
+  .pmark {
+    --line-gap: 8px;
+    --line-count: 9;
+    --hairlines: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--alloy) 24%, transparent) 0 1px,
+      transparent 1px var(--line-gap)
+    );
+    position: relative;
+    inline-size: min(calc(var(--fit) * 36rem), 64vw);
+  }
+  .pmark img { display: block; inline-size: 100%; block-size: auto; }
+  /* A window as wide as the screen beside the logo; the parent clips what runs past its edge. */
+  .pmark__lines {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: calc(100% + var(--s-3));
+    inline-size: 100vw;
+    block-size: calc((var(--line-count) - 1) * var(--line-gap) + 1px);
+    translate: 0 -50%;
+    overflow: hidden;
+  }
+  .pmark[data-lines="after"] .pmark__lines {
+    inset-inline-end: auto;
+    inset-inline-start: calc(100% + var(--s-3));
+  }
+  /* Nine ordered hairlines. They enter by sliding inside the window: a move the browser's
+     compositor does alone, with no redraw per frame (a scale redraws the whole strip). */
+  .pmark__lines::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--hairlines);
+  }
+  /* The accent stream of the hero, kept for the live product only. */
+  .pmark[data-live] .pmark__lines::before {
+    background:
+      linear-gradient(var(--signal), var(--signal)) 0 calc(5 * var(--line-gap)) / 100% 1px no-repeat,
+      var(--hairlines);
+  }
+  /* Entrance (motion/product-signal.ts sets data-in once the mark is on screen). Only with JS and
+     only when motion is allowed; otherwise the mark is simply there. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .pmark__lines::before {
+      transition: translate 0.8s var(--ease-enter);
+    }
+    :global(html.js) .pmark img {
+      transition: opacity 0.4s var(--ease-enter) 0.4s;
+    }
+    :global(html.js) .pmark:not([data-in]) .pmark__lines::before { translate: -100% 0; will-change: translate; }
+    :global(html.js) .pmark:not([data-in]) img { opacity: 0; }
+    :global(html.js[dir="rtl"]) .pmark:not([data-in]) .pmark__lines::before { translate: 100% 0; }
+  }
+</style>

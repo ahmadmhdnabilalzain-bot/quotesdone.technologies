@@ -1,0 +1,47 @@
+---
+/**
+ * Home: company philosophy, the light, calm emotional centre. A big statement, with the paragraph
+ * in a readable column directly beneath it (not stranded in a corner). Type carries the section;
+ * the converging-lines drawing was dropped because it did not read as crafted at full size.
+ * Copy: src/content/en/home-v2/story.json (philosophy).
+ */
+import story from '../../content/en/home-v2/story.json';
+
+const { heading, body } = story.philosophy;
+---
+<section class="phil" id="philosophy" data-surface="alloy" aria-labelledby="phil-title">
+  <div class="phil__inner">
+    <h2 id="phil-title" class="phil__statement">{heading}</h2>
+    <p class="phil__body">{body}</p>
+  </div>
+</section>
+
+<style>
+  .phil {
+    background: var(--alloy, #eceae4);
+    color: var(--carbon, #0e1013);
+    padding-block: clamp(8rem, 16vw, 12rem);
+  }
+  .phil__inner {
+    inline-size: min(100% - 2 * clamp(1rem, 4vw, 3rem), 90rem);
+    margin-inline: auto;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+  .phil__statement {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 600;
+    font-size: clamp(2.75rem, 6.6vw, 6rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    max-inline-size: 18ch;
+  }
+  .phil__body {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    max-inline-size: 36rem;
+    color: color-mix(in oklab, var(--carbon, #0e1013) 74%, transparent);
+  }
+</style>

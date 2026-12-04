@@ -1,0 +1,52 @@
+---
+/**
+ * Home: closing call to action. One filled button, no promise of a free consultation or a
+ * delivery timeline (brief section 6). Copy: src/content/en/home-v2/story.json (cta).
+ */
+import story from '../../content/en/home-v2/story.json';
+
+const { heading, body, label, href } = story.cta;
+---
+<section class="cta" id="start-a-conversation" data-surface="carbon" aria-labelledby="home-cta-title">
+  <div class="cta__inner">
+    <h2 id="home-cta-title" class="cta__heading">{heading}</h2>
+    <p class="cta__body">{body}</p>
+    <div class="cta__action">
+      <a class="btn btn--primary" href={href}>{label}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    background: var(--carbon, #0e1013);
+    color: var(--alloy, #eceae4);
+    padding-block: clamp(8rem, 16vw, 12rem);
+  }
+  .cta__inner {
+    inline-size: min(100% - 2 * clamp(1rem, 4vw, 3rem), 90rem);
+    margin-inline: auto;
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+  }
+  .cta__heading {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 600;
+    font-size: clamp(2.5rem, 5.6vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    max-inline-size: 20ch;
+  }
+  .cta__body {
+    margin: 0;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    line-height: 1.45;
+    max-inline-size: 34rem;
+    color: color-mix(in oklab, var(--alloy, #eceae4) 72%, transparent);
+  }
+  .cta__action {
+    margin-block-start: 1rem;
+  }
+</style>

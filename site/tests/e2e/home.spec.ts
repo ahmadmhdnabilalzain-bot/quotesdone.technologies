@@ -1,178 +1,193 @@
+/** Homepage: section order, the hero CTA, the header and mobile menu, the contact form, and the no-JS and reduced-motion states. */
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
-import home from '../../src/content/en/home.json' with { type: 'json' };
-import ui from '../../src/content/en/ui.json' with { type: 'json' };
+import { watchErrors } from './support';
+import { SOCIAL_LINKS } from '../../src/lib/social.ts';
 
-const ARTIFACTS = 'tests/artifacts';
-mkdirSync(ARTIFACTS, { recursive: true });
+const HOME_SECTIONS = [
+  'Different problems. One way of thinking.',
+  'Better software starts with a better question.',
+  'Understand the work. Design the system. Make it better.',
+  'The right technology for the work that needs doing.',
+  'Technology should make work feel lighter.',
+  'Have a process that could work better?',
+];
 
-/** Collect console errors and uncaught page errors for the whole test. */
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+test('home has the seven sections in order (products straight after the hero), the first one headed by the h1', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const sections = await page.$$eval('main > section', (list) =>
+    list.map((section) => (section.querySelector('h1, h2')?.textContent ?? '').trim()),
+  );
+  expect(sections).toHaveLength(7);
+  expect(sections[0]).toBe('We build software that moves work forward.');
+  expect(sections.slice(1)).toEqual(HOME_SECTIONS);
+  expect(errors).toEqual([]);
+});
+
+test('the hero CTA lands on the portfolio', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Explore our products' }).click();
+  await expect(page).toHaveURL(/#portfolio$/);
+  await expect(page.locator('#portfolio')).toBeInViewport();
+});
+
+test('every header nav link goes to its page', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Primary' });
+  const toggle = page.locator('.site-header__menu'); // its label changes to Close while open
+  const links: Array<[string, RegExp]> = [
+    ['Products', /\/products\/?$/],
+    ['Our approach', /\/approach\/?$/],
+    ['Company', /\/company\/?$/],
+    ['Contact', /\/contact\/?$/],
+  ];
+  for (const [label, url] of links) {
+    await page.goto('/');
+    if (await toggle.isVisible()) await toggle.click();
+    await nav.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('h1')).toHaveCount(1);
+  }
+});
+
+test.describe('mobile menu', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('opens, keeps focus inside, closes on Escape and returns focus to the trigger', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.locator('.site-header__menu'); // its label changes to Close while open
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#site-nav').getByRole('link', { name: 'Products', exact: true })).toBeFocused();
+
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('.site-header')));
+      expect(inside, `focus after Tab ${i + 1}`).toBe(true);
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
   });
-  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  return errors;
-}
+});
 
-interface DebugInfo {
-  tier: string;
-  geometries: number;
-  textures: number;
-  estimatedBytes: number;
-  drawCalls: number;
-  triangles: number;
-  framesDrawn: number;
-  dpr: number;
-  gpu: string;
-  slots: Array<{ slotId: string; status: string }>;
-}
+test.describe('contact form', () => {
+  test('an empty submit shows the field errors', async ({ page }) => {
+    await page.goto('/contact');
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page.locator('#cf-name-error')).toBeVisible();
+    await expect(page.locator('#cf-name-error .field__message')).not.toBeEmpty();
+    await expect(page.locator('#cf-email-error')).toBeVisible();
+    await expect(page.locator('#cf-summary')).not.toBeEmpty();
+  });
 
-const dumpInfo = (page: Page) => page.evaluate(() => (window as unknown as { __qdt: { dumpInfo(): DebugInfo } }).__qdt.dumpInfo());
+  async function fillValidForm(page: Page): Promise<void> {
+    await page.goto('/contact');
+    await page.fill('#cf-name', 'Test visitor');
+    await page.fill('#cf-email', 'visitor@example.com');
+    await page.selectOption('#cf-topic', 'product-enquiry');
+    await page.fill('#cf-message', 'This is an automated test message.');
+    await page.check('#cf-privacy');
+  }
 
-test.describe('home, JavaScript disabled', () => {
+  test('a valid submit posts to the endpoint and reports that the message was sent', async ({ page }) => {
+    let posted = false;
+    await page.route('**/api/contact', (route) => {
+      posted = route.request().method() === 'POST';
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    await fillValidForm(page);
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page.locator('#cf-status')).toHaveText('Message sent. We will reply by e-mail.');
+    expect(posted).toBe(true);
+  });
+
+  test('a rate-limited submit says to wait a minute', async ({ page }) => {
+    await page.route('**/api/contact', (route) => route.fulfill({ status: 429, contentType: 'application/json', body: '{"ok":false}' }));
+    await fillValidForm(page);
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page.locator('#cf-summary')).toContainText('Please wait a minute and try again.');
+  });
+
+  test('a failed submit says it could not be sent', async ({ page }) => {
+    await page.route('**/api/contact', (route) => route.fulfill({ status: 502, contentType: 'application/json', body: '{"ok":false}' }));
+    await fillValidForm(page);
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page.locator('#cf-summary')).toHaveText('Could not send. Please try again.');
+  });
+
+  test('a gateway timeout says the message may have been sent and asks the visitor to wait', async ({ page }) => {
+    await page.route('**/api/contact', (route) => route.fulfill({ status: 504, contentType: 'application/json', body: '{"ok":false}' }));
+    await fillValidForm(page);
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page.locator('#cf-summary')).toContainText('Your message may have been sent');
+  });
+});
+
+test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('every word is in the HTML', async ({ page }) => {
-    const response = await page.goto('/');
-    expect(response?.status()).toBe(200);
-    const html = await response!.text();
-    expect(html).toContain(home.hero.headline);
-    expect(html).toContain(home.hero.subline);
-    for (const s of home.statements) expect(html).toContain(s.title);
-    for (const p of home.productIndex.items) expect(html).toContain(p.line);
-    expect(html).toContain(ui.footer.identity.replace(/·/g, '·'));
-    expect(html).not.toMatch(/L\.L\.C/);
-    await expect(page.locator('h1')).toHaveText(home.hero.headline);
-    // No JS: the still is the visible state.
-    await expect(page.locator('[data-scene-slot="hero"]')).toHaveAttribute('data-scene-state', 'still');
-    await expect(page.locator('[data-scene-slot="hero"] .scene-fallback')).toBeVisible();
-    // The CSS wordmark intro (placeholder for scene 1a) must END fully drawn, with no JS.
-    await page.waitForTimeout(1800);
-    await expect(page.locator('.hero__wordmark')).toHaveCSS('clip-path', /^(none|inset\(0(px|%)?( 0(px|%)?){0,3}\))$/);
-    // The datum under the wordmark is Rhodamine light.
-    await expect(page.locator('.hero__datum')).toHaveCSS('background-color', 'rgb(227, 24, 91)');
-    await page.screenshot({ path: `${ARTIFACTS}/${test.info().project.name}-nojs.png`, fullPage: false });
-  });
-});
-
-test.describe('home, 3D smoke scene', () => {
-  test('renders through WebGL with no console errors', async ({ page }, info) => {
-    const errors = watchErrors(page);
-    // SwiftShader is a software GPU, which auto-detection maps to 'still' on purpose.
-    // Pin the tier this project represents: desktop = 'high' (design target), iPhone 13 = 'mid'.
-    const tier = info.project.name === 'iphone13' ? 'mid' : 'high';
-    await page.goto(`/?tier=${tier}&debug`);
-    await expect(page.locator('h1')).toHaveText(home.hero.headline);
-    await page.waitForSelector('html[data-3d="live"]', { timeout: 30_000 });
-    await expect(page.locator('[data-scene-slot="hero"]')).toHaveAttribute('data-scene-state', 'live');
-    await page.waitForFunction(() => (window as unknown as { __qdt?: { dumpInfo(): DebugInfo } }).__qdt!.dumpInfo().framesDrawn > 10);
-
-    const dump = await dumpInfo(page);
-    expect(dump.tier).toBe(tier);
-    expect(dump.drawCalls).toBeGreaterThan(0);
-    expect(dump.triangles).toBeGreaterThan(0);
-    // Desktop runs at deviceScaleFactor 2: the 'high' design target must really render at DPR 2.
-    expect(dump.dpr).toBe(tier === 'mid' ? 1.5 : 2);
-    expect(dump.estimatedBytes).toBeLessThan(tier === 'mid' ? 64 * 1048576 : 192 * 1048576);
-    expect(dump.slots.find((s) => s.slotId === 'hero')?.status).toBe('ready');
-    console.log(`[${info.project.name}] ${JSON.stringify(dump)}`);
-
-    await page.screenshot({ path: `${ARTIFACTS}/${info.project.name}-smoke.png` });
-    // Prove the canvas is live (not blank, not frozen): the hero is the logo scene, whose rest frame
-    // is deliberately identical to the DOM SVG, so move the scroll into the exploded view and
-    // compare. (Reading a WebGL canvas from JS is not reliable without preserveDrawingBuffer.)
-    const a = await page.screenshot();
-    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6));
-    await page.waitForTimeout(600);
-    const b = await page.screenshot({ path: `${ARTIFACTS}/${info.project.name}-logo-exploded.png` });
-    expect(a.equals(b)).toBe(false);
-    expect(errors).toEqual([]);
-  });
-
-  test('context loss falls back to the still; the words do not move', async ({ page }) => {
-    const errors = watchErrors(page);
-    await page.goto('/?tier=high&debug');
-    await page.waitForSelector('html[data-3d="live"]', { timeout: 30_000 });
-    const before = await page.locator('h1').boundingBox();
-    const lost = await page.evaluate(() => (window as unknown as { __qdt: { loseContext(): boolean } }).__qdt.loseContext());
-    expect(lost).toBe(true);
-    await expect(page.locator('[data-scene-slot="hero"]')).toHaveAttribute('data-scene-state', 'failed');
-    await expect(page.locator('[data-scene-slot="hero"] .scene-still')).toHaveCSS('opacity', '1');
-    await expect(page.locator('h1')).toHaveText(home.hero.headline);
-    expect(await page.locator('h1').boundingBox()).toEqual(before);
-    expect(errors).toEqual([]);
-  });
-});
-
-test.describe('home, scene lifecycle', () => {
-  test('scroll away frees the scene (memory back to baseline); scroll back rebuilds it', async ({ page }) => {
-    const errors = watchErrors(page);
-    await page.goto('/?tier=high&debug');
-    await page.waitForSelector('html[data-3d="live"]', { timeout: 30_000 });
-    const live = await dumpInfo(page);
-    const slot = page.locator('[data-scene-slot="hero"]');
-
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(slot).toHaveAttribute('data-scene-state', 'still', { timeout: 10_000 });
-    const away = await dumpInfo(page);
-    expect(away.slots.find((s) => s.slotId === 'hero')?.status).toBe('disposed');
-    // Only the runtime's own resources remain (post-pass triangle; env map + shared target).
-    expect(away.geometries).toBeLessThan(live.geometries);
-    expect(away.geometries).toBeLessThanOrEqual(1);
-
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(slot).toHaveAttribute('data-scene-state', 'live', { timeout: 15_000 });
-    const back = await dumpInfo(page);
-    expect(back.geometries).toBe(live.geometries);
-    expect(errors).toEqual([]);
-  });
-
-  test('after one context loss, a restore brings the scene back', async ({ page }) => {
-    const errors = watchErrors(page);
-    await page.goto('/?tier=high&debug');
-    await page.waitForSelector('html[data-3d="live"]', { timeout: 30_000 });
-    const slot = page.locator('[data-scene-slot="hero"]');
-    await page.evaluate(() => (window as unknown as { __qdt: { loseContext(): boolean } }).__qdt.loseContext());
-    await expect(slot).toHaveAttribute('data-scene-state', 'failed');
-    await page.evaluate(() => (window as unknown as { __qdt: { restoreContext(): boolean } }).__qdt.restoreContext());
-    await expect(slot).toHaveAttribute('data-scene-state', 'live', { timeout: 15_000 });
-    expect(errors).toEqual([]);
-  });
-});
-
-test.describe('home, fallbacks', () => {
-  test('reduced motion never requests the 3D chunk', async ({ browser }) => {
-    const context = await browser.newContext({ reducedMotion: 'reduce' });
-    const page = await context.newPage();
-    const errors = watchErrors(page);
-    const requested: string[] = [];
-    page.on('request', (r) => requested.push(r.url()));
+  test('every h2 on the home page is visible', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2500); // past the idle window in which 3D would load
-    expect(await page.locator('html').getAttribute('data-tier')).toBe('still');
-    expect(requested.filter((u) => /\/_astro\/(mount|smoke)\.|three/.test(u))).toEqual([]);
-    expect(await page.locator('canvas').count()).toBe(0);
-    await expect(page.locator('h1')).toHaveText(home.hero.headline);
-    expect(errors).toEqual([]);
-    await context.close();
+    const headings = page.locator('h2');
+    const count = await headings.count();
+    expect(count).toBeGreaterThan(5);
+    for (let i = 0; i < count; i++) await expect(headings.nth(i)).toBeVisible();
   });
 
-  test('a software GPU (auto-detected) gets stills, not a stuttering scene', async ({ page }) => {
-    const errors = watchErrors(page);
+  test('a form post without JavaScript lands on the sent result page', async ({ page }) => {
+    await page.route('**/api/contact', (route) =>
+      route.fulfill({ status: 303, headers: { Location: '/contact/sent/' }, body: '' }),
+    );
+    await page.goto('/contact');
+    await page.fill('#cf-name', 'Test visitor');
+    await page.fill('#cf-email', 'visitor@example.com');
+    await page.selectOption('#cf-topic', 'product-enquiry');
+    await page.fill('#cf-message', 'This is an automated test message.');
+    await page.check('#cf-privacy');
+    await page.locator('#contact-form button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/contact\/sent\/?$/);
+    await expect(page.locator('h1')).toHaveText('Message sent');
+  });
+
+  test('the result pages are noindex', async ({ page }) => {
+    for (const result of ['sent', 'not-sent', 'check-form', 'maybe-sent']) {
+      await page.goto(`/contact/${result}/`);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    }
+  });
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the hero canvas is not started and the poster is visible', async ({ page }) => {
     await page.goto('/');
-    await page.waitForTimeout(2500);
-    expect(await page.locator('html').getAttribute('data-tier')).toBe('still');
-    await expect(page.locator('[data-scene-slot="hero"]')).toHaveAttribute('data-scene-state', 'still');
-    expect(errors).toEqual([]);
+    await expect(page.locator('[data-hero]')).toHaveAttribute('data-paths', 'resolved');
+    await expect(page.locator('[data-hero] canvas')).toHaveCount(0);
+    const poster = page.locator('.hero__poster:visible');
+    await expect(poster).toHaveCount(1);
+    await expect(poster).toBeVisible();
+    expect(await poster.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   });
+});
 
-  test('?still forces the fallback', async ({ page }) => {
-    await page.goto('/?still');
-    await page.waitForTimeout(1500);
-    expect(await page.locator('html').getAttribute('data-tier')).toBe('still');
-    expect(await page.locator('canvas').count()).toBe(0);
-  });
+test('the footer shows the five social links, each opening in a new tab with a safe rel and a 44 px target', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(request.url()));
+  await page.goto('/');
+  const footer = page.locator('footer');
+  const social = footer.getByRole('navigation', { name: 'Social accounts' }).getByRole('link');
+  await expect(social).toHaveCount(SOCIAL_LINKS.length);
+  for (const link of SOCIAL_LINKS) {
+    const anchor = footer.getByRole('link', { name: `QuotesDone Technologies on ${link.name}`, exact: true });
+    await expect(anchor, link.name).toHaveAttribute('href', link.url);
+    await expect(anchor, link.name).toHaveAttribute('target', '_blank');
+    await expect(anchor, link.name).toHaveAttribute('rel', 'noopener noreferrer');
+    const box = await anchor.boundingBox();
+    expect(box?.width ?? 0, link.name).toBeGreaterThanOrEqual(44);
+    expect(box?.height ?? 0, link.name).toBeGreaterThanOrEqual(44);
+  }
+  const hosts = SOCIAL_LINKS.map((link) => new URL(link.url).hostname);
+  expect(requested.filter((url) => hosts.some((host) => url.includes(host)))).toEqual([]);
 });

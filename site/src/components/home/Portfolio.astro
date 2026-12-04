@@ -1,0 +1,42 @@
+---
+/**
+ * Home: portfolio. An intro on Alloy, then one full-width band per product (ProductList): its
+ * own logo, what it does, and a link to its page on this site, which links to the product's own
+ * website (ledger #69, #70).
+ * Product data: lib/products.ts. Section copy: content/en/home-v2/portfolio.json.
+ */
+import ProductList from '../product/ProductList.astro';
+import copy from '../../content/en/home-v2/portfolio.json';
+import '../product/tile-fallback.css';
+---
+
+<section class="portfolio" id="portfolio" aria-labelledby="portfolio-title">
+  <div class="tile portfolio__top" data-surface="alloy">
+    <div class="tile__inner portfolio__intro">
+      <h2 id="portfolio-title" class="portfolio__title">{copy.heading}</h2>
+      <p class="portfolio__lead">{copy.intro}</p>
+    </div>
+  </div>
+  <ProductList headingLevel="h3" />
+</section>
+
+<style>
+  .portfolio__top { --tile-pad: clamp(var(--s-5), 4vw, var(--s-6)); }
+  .portfolio__intro { display: grid; gap: var(--s-2); }
+  .portfolio__title {
+    margin: 0;
+    max-inline-size: 24ch;
+    font-family: var(--font-display);
+    font-weight: var(--w-strong);
+    font-size: var(--t-headline);
+    line-height: var(--lh-display);
+    letter-spacing: var(--track-hero);
+  }
+  .portfolio__lead {
+    margin: 0;
+    max-inline-size: 38rem;
+    font-size: var(--t-md);
+    line-height: var(--leading-md);
+    color: var(--fg-muted);
+  }
+</style>

@@ -4,5 +4,7 @@ dist/
 tests/artifacts/
 test-results/
 playwright-report/
-# Copied from node_modules by scripts/copy-decoders.mjs on every dev/build.
-public/decoders/*.js
+# Pages Functions bundle and the sender Worker's dry-run output (rebuilt by npm run build:*).
+artefacts/
+workers/contact-sender/dist/
+.wrangler/

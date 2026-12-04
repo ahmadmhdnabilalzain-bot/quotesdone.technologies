@@ -1,0 +1,174 @@
+---
+/**
+ * Signature hero, "signal to product": disordered data streams cross one glass plane, leave it in
+ * order and end at three product logos floating free: no screens, frames or boxes (ledger #76), and
+ * never a screenshot of a product's website (ledger #69). The poster is the settled scene, pre-rendered from
+ * the same code, so first paint, no-JS, reduced motion, no-WebGL and phones all show the finished
+ * picture. The WebGL scene (src/hero/scene.ts) replaces it on desktop after first paint.
+ * All words are in this HTML.
+ */
+import hero from '../../content/en/home-v2/hero.json';
+import mubinflowScreen from '../../assets/hero/mubinflow.webp?url';
+import quotesdoneScreen from '../../assets/hero/quotesdone.webp?url';
+import sonoboltScreen from '../../assets/hero/sonobolt.webp?url';
+import { getProductLogo } from '../../lib/product-logos.ts';
+import { products } from '../../lib/products.ts';
+
+const POSTER_WIDE = '/hero/wide.webp';
+const POSTER_MID = '/hero/wide-1440.webp';
+const POSTER_TALL = '/hero/tall.webp';
+// Order follows hero.paths. Transparent logo textures: npm run hero:screens.
+const SCREENS: Record<string, string> = { sonobolt: sonoboltScreen, quotesdone: quotesdoneScreen, mubinflow: mubinflowScreen };
+const logos = hero.paths.map((name) => {
+  const product = products.find((entry) => entry.name === name);
+  const src = product && SCREENS[product.slug];
+  if (!product || !src) throw new Error(`[hero] no product or logo texture for "${name}" (hero.json paths)`);
+  return { src, href: product.corporatePath, fit: getProductLogo(product.slug).fit };
+});
+---
+
+<section
+  class="hero"
+  data-hero
+  data-paths="pending"
+  data-logos={JSON.stringify(logos)}
+  aria-labelledby="hero-title"
+>
+  <div class="hero__stage" data-hero-stage>
+    <picture>
+      <source media="(max-width: 47.99rem)" srcset={POSTER_TALL} width="780" height="1560" />
+      <img
+        class="hero__poster"
+        src={POSTER_WIDE}
+        srcset={`${POSTER_MID} 1440w, ${POSTER_WIDE} 2880w`}
+        sizes="100vw"
+        alt=""
+        width="2880"
+        height="1800"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </picture>
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="frame hero__inner">
+    <div class="hero__copy" data-hero-copy>
+      <p class="eyebrow hero__eyebrow">{hero.eyebrow}</p>
+      <h1 id="hero-title" class="type-hero hero__title">{hero.headline}</h1>
+      <p class="type-lead hero__lead">{hero.lead}</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
+        <a class="btn btn--ghost" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Header height (Header.astro sets it on :root); fallback when the header is absent. */
+  .hero {
+    --hero-top: var(--header-h, 4.8rem);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-block-size: 100svh;
+    margin-block-start: calc(-1 * var(--hero-top));
+    padding-block: calc(var(--hero-top) + 40svh) var(--s-6);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .hero__stage { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  /* The picture wrapper adds no box: the image is positioned against the stage. */
+  .hero__stage picture { display: contents; }
+  .hero__poster,
+  .hero__canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    max-inline-size: none;
+  }
+  .hero__canvas { opacity: 0; transition: opacity var(--dur-swap) var(--ease-hover); }
+  .hero[data-webgl="on"] .hero__canvas { opacity: 1; }
+  /* Live mode never shows the poster: the scene builds from empty, so there is nothing to replace. */
+  :global(.hero-live) .hero__poster { visibility: hidden; }
+
+  /* Live mode: the copy waits for its entrance (hero/mount.ts). If the script never runs, the
+     fail-safe shows it after a moment; it only ever makes things visible. */
+  :global(.hero-live) .hero__copy > * { opacity: 0; animation: hero-copy-failsafe 0s linear 3s forwards; }
+  @keyframes hero-copy-failsafe { to { opacity: 1; } }
+
+  /* Readability: a scrim from the ground on the text side, under the copy. */
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 42%, transparent 74%);
+  }
+
+  .hero__inner { position: relative; z-index: 2; }
+  .hero__copy { max-inline-size: 60rem; }
+  .hero__eyebrow { margin: 0 0 var(--s-3); color: color-mix(in srgb, var(--fg) 80%, var(--bg)); }
+  .hero__title {
+    font-size: clamp(2.5rem, 4.3vw, 4.75rem);
+    max-inline-size: 10.6em;
+    letter-spacing: var(--track-hero);
+    line-height: var(--lh-display);
+    text-wrap: balance;
+  }
+  .hero__lead {
+    margin-block-start: var(--s-4);
+    max-inline-size: 34rem;
+    color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-block-start: var(--s-5);
+  }
+
+  @media (min-width: 48rem) {
+    .hero { padding-block: calc(var(--hero-top) + var(--s-10)) var(--s-10); }
+    .hero__scrim {
+      background: linear-gradient(to right, color-mix(in srgb, var(--bg) 62%, transparent) 0%, color-mix(in srgb, var(--bg) 38%, transparent) 30%, transparent 48%);
+    }
+    :global(:dir(rtl)) .hero__scrim {
+      background: linear-gradient(to left, color-mix(in srgb, var(--bg) 62%, transparent) 0%, color-mix(in srgb, var(--bg) 38%, transparent) 30%, transparent 48%);
+    }
+  }
+
+
+  /* Very narrow phones (320 to 384px): a smaller headline and a one-line eyebrow, so the first
+     button stays above the fold at 320 x 700. */
+  @media (max-width: 24rem) {
+    .hero__title { font-size: 2.25rem; }
+    .hero__eyebrow { letter-spacing: 0.02em; }
+    .hero__lead { font-size: var(--t-base); line-height: var(--leading-base); margin-block-start: var(--s-3); }
+    .hero__actions { margin-block-start: var(--s-4); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__canvas { transition: none; }
+  }
+</style>
+
+<script>
+  import { mountHero } from '../../hero/mount.ts';
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  if (root) {
+    const logos = JSON.parse(root.dataset.logos ?? '[]') as { src: string; href: string; fit: number }[];
+    mountHero(root, {
+      screens: logos.map((logo) => logo.src),
+      fits: logos.map((logo) => logo.fit),
+      links: logos.map((logo) => logo.href),
+    });
+  }
+</script>

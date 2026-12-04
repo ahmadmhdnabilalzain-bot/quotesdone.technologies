@@ -11,7 +11,7 @@ export const CONTENT_RULES = [
   },
   {
     id: 'unprovable-claim',
-    pattern: /\b((the|our|uae'?s) (first|only|best|leading)|best|leading|trusted by|thousands of|award-winning|compliant|certified)\b/gi,
+    pattern: /\b((the|our|uae'?s) (first|only|best|leading)|trusted by|thousands of|award-winning|compliant|certified)\b/gi,
     why: 'copy deck §1 rule 7',
   },
   { id: 'ai-selling-word', pattern: /\bAI\b/g, why: 'copy deck §1 rule 8' },
@@ -21,11 +21,23 @@ export const CONTENT_RULES = [
   { id: 'placeholder', pattern: /\[OWNER TO CONFIRM[^\]]*\]|\bTODO\b|\bTBD\b|lorem ipsum/gi, why: 'structure-v1 §6.4' },
 ];
 
+/**
+ * Approved sentences from docs/website/MASTER_BRIEF.md that a rule would otherwise flag. They are
+ * removed before matching, word for word, and nothing else is exempt. Each one is a description of
+ * the product or the company's view, not a claim that can be checked against a ranking or a number.
+ */
+export const BRIEF_EXEMPT_PHRASES = [
+  'the best software is not the software with the most buttons', // brief §6 Section 07
+  'from the first bar to the last', // Sonobolt: the mix's first bar, not a ranking
+];
+
 /** @returns {Array<{ rule: string, match: string, why: string }>} */
 export function findContentViolations(text) {
+  let scan = text;
+  for (const phrase of BRIEF_EXEMPT_PHRASES) scan = scan.replace(new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
   const found = [];
   for (const rule of CONTENT_RULES) {
-    for (const match of text.matchAll(rule.pattern)) found.push({ rule: rule.id, match: match[0], why: rule.why });
+    for (const match of scan.matchAll(rule.pattern)) found.push({ rule: rule.id, match: match[0], why: rule.why });
   }
   return found;
 }

@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 logo/*.zip
 brand/logo/*.zip
+
+# Agent worktrees (local scratch checkouts)
+.claude/worktrees/

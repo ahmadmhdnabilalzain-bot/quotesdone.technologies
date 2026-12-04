@@ -1,0 +1,151 @@
+---
+/**
+ * Home: how we build. The one real sequence: Understand, Design and build, Refine. Numbers are
+ * allowed here only. One connected rail joins the three stages; with motion allowed it fills
+ * with the scroll (src/motion/home-motion.ts). Without JS the rail is simply full.
+ * Copy: src/content/en/home-v2/method.json.
+ */
+import copy from '../../content/en/home-v2/method.json';
+
+const { approach } = copy;
+---
+<section class="how" id="approach" data-surface="alloy" aria-labelledby="how-title">
+  <div class="how__inner">
+    <h2 id="how-title" class="how__title">{approach.heading}</h2>
+
+    <ol class="how__steps">
+      <span class="how__rail" aria-hidden="true"><span class="how__rail-fill"></span></span>
+      {approach.stages.map((stage) => (
+        <li class="how__step">
+          <span class="how__node" aria-hidden="true"></span>
+          <p class="how__index">{stage.index}</p>
+          <h3 class="how__stage">{stage.title}</h3>
+          <p class="how__body">{stage.body}</p>
+        </li>
+      ))}
+    </ol>
+
+    <p class="how__more">
+      <a class="link-arrow" href={approach.link.href}>{approach.link.label}</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .how {
+    background: var(--alloy, #eceae4);
+    color: var(--carbon, #0e1013);
+    padding-block: clamp(6rem, 12vw, 9rem);
+  }
+  .how__inner {
+    inline-size: min(100% - 2 * clamp(1rem, 4vw, 3rem), 90rem);
+    margin-inline: auto;
+  }
+  .how__title {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    max-inline-size: 22ch;
+    margin: 0 0 clamp(4rem, 8vw, 6rem);
+  }
+  .how__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 3rem;
+    position: relative;
+  }
+  .how__step {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    padding-block-start: 3rem;
+  }
+  /* The rail: a track, and a fill that the script scales with the scroll. */
+  .how__rail {
+    position: absolute;
+    inset-block-start: 0.4375rem;
+    inset-inline: 0;
+    block-size: 2px;
+    background: color-mix(in oklab, var(--carbon, #0e1013) 22%, transparent);
+    pointer-events: none;
+  }
+  .how__rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--carbon, #0e1013);
+    transform-origin: 0% 50%;
+  }
+  .how__node {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
+    border-radius: 50%;
+    background: var(--carbon, #0e1013);
+  }
+  .how__index {
+    margin: 0;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .how__stage {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .how__body {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.47;
+    max-inline-size: 26rem;
+    color: color-mix(in oklab, var(--carbon, #0e1013) 74%, transparent);
+  }
+  .how__more {
+    margin: clamp(3.5rem, 6vw, 5rem) 0 0;
+  }
+
+  @media (min-width: 48rem) {
+    .how__steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .how__steps {
+      padding-inline-start: 2rem;
+      gap: 2.5rem;
+    }
+    .how__step {
+      padding-block-start: 0;
+    }
+    .how__rail {
+      inset-block: 0.4375rem;
+      inset-inline-start: 0.4375rem;
+      inline-size: 2px;
+      block-size: auto;
+    }
+    .how__rail-fill {
+      transform-origin: 50% 0%;
+    }
+    .how__node {
+      inset-block-start: 0.6rem;
+      inset-inline-start: -2rem;
+    }
+  }
+</style>
+
+<script>
+  import { initApproachRail } from '../../motion/home-motion.ts';
+  initApproachRail();
+</script>

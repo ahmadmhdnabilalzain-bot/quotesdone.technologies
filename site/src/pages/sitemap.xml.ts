@@ -4,7 +4,7 @@ import { BUILT_LOCALES, SITE_ORIGIN } from '../lib/site.ts';
 import { alternates, canonicalUrl, localePath } from '../lib/seo.ts';
 import { products } from '../lib/products.ts';
 
-const STATIC_ROUTES = ['/', '/products', '/company', '/contact', '/legal', '/privacy', '/terms'];
+const STATIC_ROUTES = ['/', '/products', '/approach', '/company', '/contact', '/legal', '/privacy', '/terms', '/accessibility'];
 
 export const GET: APIRoute = () => {
   const routes = [...STATIC_ROUTES, ...products.map((p) => `/products/${p.slug}`)];

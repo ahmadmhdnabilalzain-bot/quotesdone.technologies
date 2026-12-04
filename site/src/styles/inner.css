@@ -45,15 +45,6 @@
 .page-list__title { font-size: var(--t-md); font-weight: 600; line-height: 1.25; }
 .page-list__body { margin-block-start: var(--s-1); max-inline-size: var(--measure); color: var(--fg-muted); }
 
-/* Status: a lit dot only for live (Rhodamine is status light), an outline for everything else. */
-.page-status { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--t-sm); }
-.page-status::before {
-  content: "";
-  inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%;
-  border: var(--hairline) solid var(--fg-muted);
-}
-.page-status[data-state="live"]::before, .page-status[data-state="available"]::before { background: var(--signal); border-color: var(--signal); }
-
 /* Buttons and text links. */
 .page-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .page-button {

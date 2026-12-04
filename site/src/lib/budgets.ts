@@ -15,6 +15,11 @@ export const TRANSFER_BUDGETS_KB = {
   perScene: 120,
   /** One HTML page. Not in §4.1; set here at M0 as a guard. Provisional. */
   html: 40,
+  /**
+   * Home page on a phone: HTML + CSS + JS before 3D + the phone poster. Phones never load the 3D
+   * runtime (no hero-live class below 768 px), so it is excluded. Measured 89.0 KB; budget 96.
+   */
+  phoneHomeFirstLoad: 96,
 } as const;
 
 /** How much over budget fails the build for the 3D chunk (§4.1: "fail on +10%"). */

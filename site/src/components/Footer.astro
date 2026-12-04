@@ -1,56 +1,49 @@
 ---
+/**
+ * Site footer (MASTER_BRIEF §6 Section 09). Every label and link comes from content/en/ui.json,
+ * so the footer never depends on lib/products.ts. Styles: the `.site-footer*` rules in base.css.
+ * Identity wording: copy deck §5. Sole Establishment, never "L.L.C.". Social links come from lib/social.ts.
+ */
+import wordmarkUrl from '../assets/logo/wordmark-dark.svg?url';
 import ui from '../content/en/ui.json';
-import pages from '../content/en/pages.json';
-import { products } from '../lib/products.ts';
-// Identity wording is copied verbatim from copy deck §5. Sole Establishment, never "L.L.C.".
-const f = pages.footer;
-const c = pages.common;
+import SocialLinks from './SocialLinks.astro';
+
+// The footer is always on the dark ground, so the light wordmark file is used as it is (an image, cached
+// across pages). The header keeps the inline cut: it is recoloured by CSS to follow the surface.
+const year = new Date().getFullYear();
+const f = ui.footer;
 ---
 <footer class="site-footer">
-  <div class="frame site-footer__grid">
-    <nav class="site-footer__col" aria-labelledby="footer-products">
-      <h2 id="footer-products" class="site-footer__heading">{f.productsLabel}</h2>
+  <div class="frame grid12 site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="site-footer__home" href="/" aria-label={ui.homeLinkLabel}>
+        <img class="site-footer__logo" src={wordmarkUrl} alt="" width="4367" height="797" decoding="async" />
+      </a>
+      <p class="site-footer__descriptor">{f.descriptor}</p>
+      <SocialLinks />
+    </div>
+    <nav class="site-footer__col site-footer__col--products" aria-labelledby="footer-products">
+      <h2 id="footer-products" class="eyebrow site-footer__heading">{f.productsLabel}</h2>
       <ul>
-        {products.map((p) => (
-          <li>
-            <a href={`/products/${p.slug}`}>{p.name}</a>
-            {p.status === 'in-development' && <span class="site-footer__note"> ({f.inDevelopment})</span>}
-          </li>
-        ))}
+        {f.products.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
       </ul>
     </nav>
-    <nav class="site-footer__col" aria-labelledby="footer-company">
-      <h2 id="footer-company" class="site-footer__heading">{f.companyLabel}</h2>
+    <nav class="site-footer__col site-footer__col--company" aria-labelledby="footer-company">
+      <h2 id="footer-company" class="eyebrow site-footer__heading">{f.companyLabel}</h2>
       <ul>
-        <li><a href="/company">{c.company}</a></li>
-        <li><a href="/contact">{c.contact}</a></li>
+        {f.company.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
       </ul>
     </nav>
-    <nav class="site-footer__col" aria-labelledby="footer-legal">
-      <h2 id="footer-legal" class="site-footer__heading">{f.legalLabel}</h2>
+    <nav class="site-footer__col site-footer__col--legal" aria-labelledby="footer-legal">
+      <h2 id="footer-legal" class="eyebrow site-footer__heading">{f.legalLabel}</h2>
       <ul>
-        <li><a href="/legal">{c.legal}</a></li>
-        <li><a href="/privacy">{c.privacy}</a></li>
-        <li><a href="/terms">{c.terms}</a></li>
+        {f.legal.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
       </ul>
     </nav>
     <div class="site-footer__fine">
-      <p class="site-footer__identity">{ui.footer.identity}</p>
-      <p>{ui.footer.copyright}</p>
+      <p class="site-footer__identity">{f.identity}</p>
+      <p>© {year} {f.copyrightHolder}</p>
+      <p>{f.signature}</p>
     </div>
   </div>
 </footer>
-
-<style>
-  .site-footer__grid { display: grid; gap: var(--s-4) var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-footer__col ul { margin: 0; padding: 0; list-style: none; }
-  .site-footer__col li { padding-block: 0.2rem; }
-  .site-footer__col a { color: var(--fg); text-decoration: none; display: inline-block; padding-block: 0.15rem; }
-  .site-footer__col a:hover { text-decoration: underline; text-decoration-color: var(--signal); }
-  .site-footer__heading { margin: 0 0 var(--s-1); font-size: var(--t-sm); font-weight: 400; color: var(--fg-muted); }
-  .site-footer__note { color: var(--fg-muted); }
-  .site-footer__fine { grid-column: 1 / -1; padding-block-start: var(--s-3); border-block-start: var(--hairline) solid var(--rule); }
-  @media (min-width: 48rem) {
-    .site-footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-</style>

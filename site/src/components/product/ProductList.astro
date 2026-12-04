@@ -1,0 +1,75 @@
+---
+/**
+ * The portfolio as full-width bands, one per product, each in that product's own brand ground. The
+ * hero's signal lines run in from the screen edge and end at the product's logo; what the product
+ * does sits beside it. The whole band opens the product's page on this site. Used by the home page
+ * and by /products.
+ */
+import ProductLogo from './ProductLogo.astro';
+import copy from '../../content/en/products-page.json';
+import { getProductLogo } from '../../lib/product-logos.ts';
+import { products, statusState } from '../../lib/products.ts';
+import './tile-fallback.css';
+
+interface Props { headingLevel: 'h2' | 'h3' }
+const { headingLevel: Heading } = Astro.props;
+---
+<ul class="plist" aria-label={copy.listLabel}>
+  {products.map((product) => (
+    <li class="tile pband" data-surface="carbon" style={`--bg: ${getProductLogo(product.slug).ground}`}>
+      <div class="tile__inner pband__inner">
+        <div class="pband__mark"><ProductLogo slug={product.slug} live={product.status === 'live'} /></div>
+        <div class="pband__text">
+          <p class="pband__category">{product.category}</p>
+          <Heading class="pband__name">{product.name}</Heading>
+          <p class="pband__headline">{product.headline}</p>
+          <p class="pband__body">{product.shortDescription}</p>
+          <div class="pband__meta">
+            <span class="status" data-state={statusState(product.status)}>{product.statusLabel}</span>
+            <a class="link-arrow pband__link" href={product.corporatePath}>{copy.aboutPrefix} {product.name}</a>
+          </div>
+        </div>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .plist { margin: 0; padding: 0; list-style: none; }
+  .pband {
+    /* Compact: the three products fit in about one screen on a laptop (ledger #79). */
+    --tile-pad: clamp(var(--s-4), 3vw, var(--s-5));
+    position: relative;
+    overflow-x: clip;
+  }
+  .pband__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  /* Phones: the logo starts a little in, so the lines have room to arrive. */
+  .pband__mark { padding-inline-start: 18%; }
+  .pband__text { display: grid; gap: var(--s-2); justify-items: start; min-inline-size: 0; }
+  .pband__category { margin: 0; font-size: var(--t-base); line-height: var(--leading-base); color: var(--fg-muted); }
+  .pband__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--w-strong);
+    font-size: var(--t-headline);
+    line-height: var(--lh-display);
+    letter-spacing: var(--track-display);
+  }
+  .pband__headline { margin: 0; font-size: var(--t-md); line-height: var(--lh-snug); letter-spacing: -0.01em; }
+  .pband__body { margin: 0; max-inline-size: 34rem; font-size: var(--t-body-lg); line-height: var(--lh-body-lg); color: var(--fg-muted); }
+  .pband__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
+  /* The whole band is the target; the link's own text stays the accessible name. */
+  .pband__link::before { content: ""; position: absolute; inset: 0; }
+  @media (hover: hover) {
+    .pband:hover .pband__link::after { transform: translateX(0.3em); }
+  }
+  @media (min-width: 48rem) {
+    .pband__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      align-items: center;
+    }
+    .pband__mark { grid-column: 3 / span 5; padding-inline-start: 0; }
+    .pband__text { grid-column: 8 / -1; }
+  }
+</style>

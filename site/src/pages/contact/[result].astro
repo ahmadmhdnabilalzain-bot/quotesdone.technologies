@@ -1,0 +1,26 @@
+---
+/**
+ * Result pages for a contact form posted without JavaScript: the Pages Function answers with a 303
+ * to /contact/<result>/. Each is noindex, so none of them is found in search.
+ */
+import Inner from '../../layouts/Inner.astro';
+import contact from '../../content/en/contact.json';
+import results from '../../content/en/contact-results.json';
+
+export function getStaticPaths() {
+  return Object.keys(results).map((result) => ({ params: { result } }));
+}
+
+const { result } = Astro.params;
+const copy = results[result as keyof typeof results];
+---
+<Inner
+  title={copy.title}
+  description={copy.description}
+  headline={copy.headline}
+  lede={copy.body}
+  crumbs={[{ name: contact.crumb, path: '/contact' }]}
+  noindex
+>
+  <p class="page-prose"><a href="/contact/">Back to the contact form</a></p>
+</Inner>

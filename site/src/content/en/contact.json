@@ -1,0 +1,45 @@
+{
+  "$source": "docs/website/MASTER_BRIEF.md section 9 (copy and fields). Product contacts from pages.json (verified 2026-11-26). Validation messages live in src/lib/contact-form.ts; the reply states in src/lib/contact-client.ts. Edit the brief first, then this file.",
+  "meta": {
+    "title": "Contact QuotesDone Technologies: tell us what you need",
+    "description": "Contact QuotesDone Technologies, a Sole Establishment in Dubai. For help with a product, write to that product directly: Sonobolt or QuotesDone."
+  },
+  "crumb": "Contact",
+  "headline": "Let's talk about what could work better.",
+  "body": "Tell us a little about your business, the process you want to improve or the product you would like to know more about. We will review your message and get back to you through the contact details you provide.",
+  "sidebar": {
+    "productsHeading": "For help with a product, contact the product directly",
+    "products": [
+      { "product": "Sonobolt", "label": "sonobolt.com", "href": "https://sonobolt.com" },
+      { "product": "QuotesDone", "label": "quotesdone.ae/contact", "href": "https://quotesdone.ae/contact" }
+    ],
+    "companyHeading": "The company",
+    "companyLines": ["QuotesDone Technologies", "Sole Establishment", "Dubai, United Arab Emirates"]
+  },
+  "form": {
+    "heading": "Send us a message",
+    "intro": "Fields marked required must be filled in.",
+    "fields": {
+      "name": { "label": "Name (required)" },
+      "email": { "label": "Work email (required)" },
+      "company": { "label": "Company (optional)" },
+      "topic": { "label": "What are you contacting us about? (required)", "placeholder": "Choose one" },
+      "message": { "label": "Message (required)", "hint": "At least 10 characters." },
+      "privacy": {
+        "before": "I agree that QuotesDone Technologies uses these details to answer my enquiry, including processing by its hosting and e-mail provider, which may take place outside the UAE, as described in the ",
+        "linkLabel": "privacy notice",
+        "href": "/privacy/",
+        "after": " (required)"
+      }
+    },
+    "submit": "Send message",
+    "submitting": "Sending…",
+    "summaryHeading": "Check the highlighted fields before sending.",
+    "errorPrefix": "Error:",
+    "sending": "Sending your message.",
+    "success": "Message sent. We will reply by e-mail.",
+    "failure": "Could not send. Please try again.",
+    "rateLimited": "Too many messages from your connection in a short time. Please wait a minute and try again.",
+    "timeout": "This is taking longer than usual. Your message may have been sent; please wait before trying again."
+  }
+}
