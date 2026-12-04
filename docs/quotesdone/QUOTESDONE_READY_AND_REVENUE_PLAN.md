@@ -29,7 +29,7 @@ Paste this whole file into the local session. It is self-contained.
 8. Arabic that changes is machine-reviewed (independent agent plus the Dualkit
    rules) and the review list is recorded by this local session.
 9. Rulings recorded in the `quotesdone` ledger stay in force unless this file
-   says otherwise. Three are changed here, on the owner's instruction of
+   says otherwise. Several are changed here, on the owner's instruction of
    4 December 2026 ("the plan must not depend on me; focus on making the app
    profitable, really soon"): see D1 to D3 in section 2. Log them as such.
 
@@ -75,9 +75,10 @@ registration. The plan connects them.
 
 Decisions taken by the lead under the owner's instruction (log each):
 
-- **D1. Focus market.** Three trades only until they work: HVAC, interior
-  fit-out, building materials (the three the platform's own CEO seat already
-  confirmed), all seven emirates. Everything else stays closed and unpromoted.
+- **D1. The December goal is supply: 10 verified suppliers per category by
+  31 December 2026** (owner, 4 December). Section 2A defines "category", the
+  arithmetic and the method. Until it is met, every seat's first duty is that
+  number. "Focus trades" below means the trades of the wave being worked.
 - **D2. A trade opens on demand, not at 10 suppliers.** Replace "closed until
   10 verified suppliers" in the three focus trades with: the request is
   accepted at once; the platform then sources quotes from the lead pool for
@@ -97,16 +98,174 @@ the first 1,000, the bounce brake and suppression rules, opt-in before any
 WhatsApp marketing message, no AI spending ceiling (owner, 4 December: abuse
 prevention instead, slice 3).
 
-Targets, measured weekly from the funnel view built in slice 2:
+Targets beyond December, measured weekly from the funnel view:
 
 | By | Target |
 |---|---|
-| Week 1 | Gateway failures under 2%; invitations flowing again; funnel view live |
-| Week 2 | 30 verified suppliers across the three focus trades; first real request quoted |
-| Week 3 | First paid reveal in live mode |
-| Week 6 | 100 verified suppliers; 20 requests a week; reveal rate measured |
+| 31 December | Section 2A: 10 verified suppliers in every wave 1 and wave 2 trade |
+| Mid January | First paid reveal in live mode; wave 3 trades at 10 |
+| End January | 20 requests a week; reveal rate measured; wave 4 sourced and opening |
 
 These are targets, not forecasts. Nothing here has been proven on real traffic.
+
+## 2A. The December supplier sprint: 10 verified suppliers per category by 31 December
+
+### What "category" can mean, and what is reachable
+
+Measured 4 December: the taxonomy has 223 trades in 12 groups. Leads exist for
+140 trades; 83 trades have no lead at all. 36 trades have a pool of 100 or
+more leads, 29 have 30 or more checked e-mail addresses. Three suppliers are
+verified today.
+
+| Reading of "10 per category" | Suppliers needed | Verdict |
+|---|---|---|
+| 12 groups | 120 | The floor. Must be met. |
+| The 36 trades with a real pool (waves 1 and 2) | 360 | The December target. Hard, reachable only if conversion rises from 1% to about 5% and all channels below run |
+| All 140 trades that have leads (wave 3) | 1,400 | Not reachable by 31 December with 27 days and one warmed sending domain; target mid January |
+| All 223 trades (wave 4) | 2,230 | 83 trades have nobody to invite yet; sourcing runs in December, opening follows in January |
+
+The lead will not promise 2,230 by 31 December: the arithmetic below does not
+allow it and saying otherwise would be false. The plan commits to the 12-group
+floor, aims at 360, and builds the machine so that waves 3 and 4 follow
+without new work.
+
+### The arithmetic the seats work to (shown daily in the funnel view)
+
+verified suppliers = companies reached x share who start x share who finish.
+Today: 201 delivered, 2 started, 2 finished: 1% and 100%. At 1%, 360 suppliers
+need 36,000 delivered messages; the pool of checked addresses is 2,951 and one
+young domain can safely send a few hundred a day. So volume alone cannot do
+it. Conversion and channels must change:
+
+| Lever | From | To | How |
+|---|---|---|---|
+| Start rate per company reached | 1% | 5% or more | Claim link, founding offer, three touches on two channels, a reason to act now |
+| Finish rate once started | high but slow | same, in 3 minutes | Three-step registration, verification without waiting for a person |
+| Companies reachable | 2,951 checked | 9,000 or more | Check the other 16,000 addresses with the platform's own checks; add phone and inbound channels |
+| Touches per company | 1 e-mail, 2 reminders | 3 e-mails plus 1 other channel | Sequence below |
+
+At 9,000 companies reached and 5%, the result is about 450: enough for 360
+only if they fall in the right trades, which is why allocation is by trade.
+
+### Waves
+
+- **Wave 1 (start day 1):** the trade with the largest ready pool in each of
+  the 12 groups. Meeting it meets the 12-group floor.
+- **Wave 2 (start day 4):** the remaining trades with a pool of 100 or more.
+- **Wave 3 (start when a wave 2 trade reaches 10, capacity freed):** every
+  other trade with leads.
+- **Wave 4:** the 83 trades without leads: sourcing only, in December.
+A trade leaves the active set the day it has 10 verified suppliers, and its
+sending capacity moves to the next trade. The CEO seat reallocates daily from
+the funnel view; no one asks the owner.
+
+### The method (built in this order; S1 to S6 are the first week of work)
+
+**S1. A claim link and a three-step registration (day 1 to 3).** Every lead
+gets a personal link (`claim_token` exists). Step 1: the link opens the
+company's own pre-filled listing (name, trades, emirate from the lead) and
+sends a code to the listed e-mail. Step 2: enter the code, accept the supplier
+agreement. Step 3: upload the trade licence from the phone camera or a file.
+Done. Mobile code, WhatsApp answer, company profile, catalogue and the
+detailed services confirmation move to after approval and are asked for one
+at a time later. Must work on a phone in under 3 minutes: test it with a
+stopwatch on a throttled connection.
+
+**S2. Verification with no waiting (day 2 to 4).** Approve at once when the
+licence is read with confidence, is in date, and its name matches the listing
+(the rule exists; auto-approval is on). On doubt: a second read, then a check
+against the public licence registry of the issuing authority where one is
+officially offered (check the UAE National Economic Register and each
+authority's own site and terms before using them; never scrape against
+terms). Still undecided: one automatic request for a clearer photo; never a
+silent "pending". Count and publish the share approved within 10 minutes;
+target 90%.
+
+**S3. A reason to act now: founding suppliers (day 1).** The first 10 verified
+suppliers in each trade are "Founding suppliers": a permanent badge on their
+anonymous profile and their revealed profile, first position in matching in
+that trade for 12 months, and no annual fee until 31 December 2028 (the
+platform already has `founding_rank`; today's offer is free for the first
+1,000 only). The invitation shows the live count: "7 of 10 founding places
+left in Flooring, Dubai". True scarcity, costs nothing today. Lead's decision
+on the owner's instruction; log it. The supplier agreement and the pricing
+page must say the same thing: reissue them as a new version through the
+proper flow.
+
+**S4. The message sequence (day 2 onward).** Per company, in its trades:
+1. Day 0, e-mail: what QuotesDone is in two lines, the founding offer with the
+   live count, the claim link, unsubscribe. Sent from the supplier mailbox,
+   10:00 Dubai time on working days.
+2. Day 2, e-mail to those who did not open or click: a different subject, the
+   same link, one line on what a request looks like in their trade.
+3. Day 5, e-mail: "places left" update; last message unless they act.
+4. Any reply is answered by the sales-engineer seat within the hour, on the
+   channel it came from. A reply with a licence attached starts the account.
+Wording is tested by the variant machinery, one change at a time. Subject
+lines carry no tricks; identity, purpose and unsubscribe are always present.
+
+**S5. More companies reachable (day 1 onward, runs all month).**
+- Check the 16,000 unchecked addresses with the platform's own checks (syntax,
+  domain mail records, the existing `lead_email_check`, role-address rules).
+  Send only to addresses that pass. No paid verifier.
+- Sending capacity: keep the brake exactly as it is; raise the daily cap by
+  the existing ramp only while bounces stay under it; add the second sending
+  lane (its own subdomain, already prepared) once its domain is verified, and
+  warm it by the same ramp. Never buy lists, never rotate domains to dodge
+  filters.
+- Lead sourcing for thin and empty trades: run the existing sourcing pipeline
+  only inside the daily budget the owner already configured
+  (`lead_sourcing_daily_serper_usd`); if that setting is zero or absent, use
+  free official sources only (free-zone and chamber member directories whose
+  terms allow it) and say so in the weekly page. No new spending.
+
+**S6. The second channel (day 3 onward).**
+- WhatsApp, started by the supplier: every e-mail and the claim page carry a
+  "message us on WhatsApp" link. A supplier who writes first has opened a
+  conversation; the seat answers there and sends the claim link. No
+  unsolicited WhatsApp marketing; the provider's policy and the opt-in rule
+  stay.
+- Phone, only if the rules allow: about 4,970 leads have a published business
+  number. Before any call, the session reads the current TDRA telemarketing
+  rules and the Do Not Call Registry requirements on the official pages and
+  writes down what a licensed company may do. If business-to-business calls to
+  published business numbers are permitted on those terms, build a short,
+  honest call through the existing telephony account: it says at once that it
+  is an automated call from QuotesDone, gives the founding offer in 20
+  seconds, and offers to send the link by SMS or e-mail; allowed hours only,
+  one attempt, registry checked, opt-out honoured for good. If the rules
+  require a licence or consent the company does not have, this channel stays
+  off and the weekly page says so. The lead has NOT verified these rules.
+- Inbound: a "Supply this trade" page for every wave 1 and 2 trade with the
+  live founding count and the same three-step flow; linked from every service
+  page, the sitemap, and the social accounts (three posts a week per group).
+- Referral: an approved supplier gets a personal link; each referred company
+  that is verified in a different trade moves the referrer up in matching for
+  a month. Costs nothing.
+
+**S7. Rescue everyone who starts (day 3).** Nudges at 1 hour, 1 day and 3 days
+for anyone who opened the link and did not finish, each naming the one step
+left. Any registration error opens a finding that the engineer loop must fix
+the same day.
+
+**S8. Keep them (from the first approval).** A verified supplier with no
+request loses interest. Each one gets, within a day: a welcome that says what
+happens next, their founding badge, and one question that improves matching
+(one a week after that). Slice 4 (requests sourced into quotes) and slice 5
+(demand) start as soon as the first trades reach 10, so founding suppliers see
+real requests in January.
+
+### Stop conditions and honesty
+
+- If bounces or complaints trip the brake, sending stops as it does today and
+  the sprint slows; the brake is never loosened to make the date.
+- The funnel view shows, per trade: reachable, sent, delivered, opened,
+  clicked, started, finished, verified, and "needed per day to reach 10 by
+  31 December". The weekly page to the owner states plainly which trades will
+  and will not make it.
+- Done when: every wave 1 trade has 10 verified suppliers (the 12-group
+  floor), and as many wave 2 trades as the arithmetic allowed, with the real
+  conversion figures recorded so January's plan rests on evidence.
 
 ## 3. Slices, in order
 
@@ -560,8 +719,10 @@ a row in the authority matrix, and no hard limit crossed.
 
 ## 6. Order of work in one line
 
-Slice 0 today. Slices 1, 2 and 7 in parallel this week, then slice 9, which
-carries the rest. Slice 3 before any
+Slice 0 today. Then the December sprint of section 2A (S1 to S8) with slice 2
+(the funnel view) beside it: nothing else competes with it for the first
+week. Slice 1.1, 1.2 and 1.11 (duties with work only, go-live rules) in the
+same week because the sprint needs them. Slice 9 next, which carries the rest. Slice 3 before any
 promotion. Slice 4 as soon as 0 to 2 are in. Slice 6.1 and 6.2 while 4 is
 built. Slice 5 once quotes flow. Slice 6.3 at the first quoted request.
 Slice 8 alongside, finished before any paid promotion.
