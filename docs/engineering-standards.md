@@ -56,6 +56,6 @@ Launches are UAE-first. Treat as launch requirements, verified against the offic
 - WPS SIF for payroll; TDRA consent rules for marketing and SMS; the correct financial licence (Central Bank / VARA / DIFC / ADGM) for anything touching payments or lending.
 
 ## 8. Shipping
-- Don't deploy to production on a Friday unless trivially reversible. Have a rollback plan and run it in staging.
+- Have a rollback plan and run it in staging.
 - Error tracking, uptime checks and alerts before launch. Separate dev, staging and production credentials.
 - Client-side code can always be read: keep secrets and business logic on the server. Obfuscation is a cost-raiser, not protection.
