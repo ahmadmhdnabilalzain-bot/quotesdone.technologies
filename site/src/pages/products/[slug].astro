@@ -1,89 +1,146 @@
 ---
-/** One template, three instances: driven by src/content/en/products/<slug>.json. */
-import Inner from '../../layouts/Inner.astro';
-import Section from '../../components/inner/Section.astro';
-import StatusBadge from '../../components/inner/StatusBadge.astro';
-import DevNote from '../../components/inner/DevNote.astro';
+/**
+ * /products/<slug>: one page per product, driven by src/content/en/products/<slug>.json through
+ * src/lib/products.ts. The head sits on the product's own brand ground with its logo in place of a name (ledger #69, #70); the page explains what
+ * it does and, when the product has its own website, links to it at the top and at the end.
+ */
+import Base from '../../layouts/Base.astro';
+import ProductHead from '../../components/product/ProductHead.astro';
+import ProductLogo from '../../components/product/ProductLogo.astro';
+import ProductSection from '../../components/product/ProductSection.astro';
+import ProductSteps from '../../components/product/ProductSteps.astro';
 import pages from '../../content/en/pages.json';
-import { COMPANY } from '../../lib/site.ts';
-import { products, nextProduct, productOrigin, type Product } from '../../lib/products.ts';
+import copy from '../../content/en/products-page.json';
+import { products, nextProduct, softwareApplicationJsonLd, statusState, type PortfolioProduct } from '../../lib/products.ts';
+import { getProductLogo } from '../../lib/product-logos.ts';
+import { breadcrumbJsonLd } from '../../lib/seo.ts';
+import '../../components/product/tile-fallback.css';
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
 }
-interface Props { product: Product }
+
+interface Props { product: PortfolioProduct }
 const { product } = Astro.props;
-const t = pages.product;
+const d = product.detail;
 const next = nextProduct(product.slug);
-const origin = productOrigin(product);
-const title = `${product.name}. ${COMPANY.name}`;
-const description = `${product.promise} ${t.descriptionSuffix}`;
-
-// SoftwareApplication only for live products, with facts that are in the product JSON.
-const jsonLd = product.status === 'live' && origin
-  ? [{
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: product.name,
-      url: origin,
-      description: product.promise,
-      publisher: { '@type': 'Organization', name: COMPANY.name },
-    }]
-  : [];
+const logo = getProductLogo(product.slug);
+const domain = product.externalUrl ? new URL(product.externalUrl).hostname : undefined;
+const crumbs = [
+  { name: pages.common.products, path: '/products' },
+  { name: product.name, path: product.corporatePath },
+];
+const trail = [{ name: pages.common.home, path: '/' }, ...crumbs];
+const jsonLd = [breadcrumbJsonLd(trail), softwareApplicationJsonLd(product)]
+  .filter((block): block is Record<string, unknown> => block !== null);
+const ctaExternal = /^https:\/\//.test(d.cta.href);
+// Sections alternate surfaces down the page, starting after the dark head.
+const sections = [
+  d.howItWorks.length > 0 && 'how',
+  d.goodToKnow && 'good',
+  d.coverage && 'coverage',
+  d.whereItStands && 'stands',
+].filter(Boolean) as string[];
+const surfaceFor = (name: string) => (sections.indexOf(name) % 2 === 0 ? 'alloy' : 'carbon') as 'alloy' | 'carbon';
+const ctaSurface = sections.length % 2 === 0 ? 'alloy' : 'carbon';
 ---
-<Inner
-  title={title}
-  description={description}
-  headline={product.headline}
-  lede={product.promise}
-  crumbs={[
-    { name: pages.common.products, path: '/products' },
-    { name: product.name, path: `/products/${product.slug}` },
-  ]}
-  jsonLd={jsonLd}
->
-  <Section heading={t.provesHeading} id="what-it-does">
-    <ul class="page-list">
-      {product.proof.map((point) => (
-        <li>
-          <h3 class="page-list__title">{point.title}</h3>
-          <p class="page-list__body">{point.body}</p>
-        </li>
-      ))}
-    </ul>
-  </Section>
-
-  <Section heading={t.statusHeading} id="status">
-    <p class="page-prose"><StatusBadge state={product.status} /></p>
-    <p class="page-prose">{product.statusLine}</p>
-    {product.family && (
-      <ul class="family" aria-label={t.familyLabel}>
-        {product.family.map((member) => (
-          <li class="family__row"><span>{member.name}</span><StatusBadge state={member.state} /></li>
-        ))}
-      </ul>
-    )}
-    {product.cta.length === 0 && <p class="page-prose">{t.noSiteYet}</p>}
-    {product.cta.length > 0 && (
-      <div class="page-actions">
-        {product.cta.map((action, i) => (
-          <a class={i === 0 ? 'page-button' : 'page-link'} href={action.href} rel="noopener">{action.label}</a>
-        ))}
+<Base title={d.seo.title} description={d.seo.description} jsonLd={jsonLd}>
+  <div class="product-story">
+    <div class="tile product-story__head" data-surface="carbon" style={`--bg: ${logo.ground}`}>
+      <div class="tile__inner">
+        <ProductHead
+          crumbs={crumbs}
+          eyebrow={product.category}
+          status={{ label: product.statusLabel, state: statusState(product.status) }}
+          title={d.opening}
+          lede={d.supporting}
+        >
+          <ProductLogo slot="mark" slug={product.slug} alt={product.name} lines="after" live={product.status === 'live'} eager />
+        </ProductHead>
+        {domain && product.externalUrl && (
+          <p class="product-story__site">
+            <a class="link-arrow link-arrow--out" href={product.externalUrl} rel="noopener">
+              {copy.visitPrefix} {domain}
+              <span class="visually-hidden"> (opens the product's own site)</span>
+            </a>
+          </p>
+        )}
       </div>
-    )}
-    <DevNote>{product.ownerToConfirm}</DevNote>
-  </Section>
+    </div>
 
-  <section class="page-section product-foot" aria-label={t.nextLabel}>
-    <p class="product-foot__of">{t.productOf}</p>
-    <p class="product-foot__next"><a href={`/products/${next.slug}`}>{t.nextLabel}: {next.name}</a></p>
-  </section>
-</Inner>
+    {d.howItWorks.length > 0 && (
+      <ProductSection id="how-it-works" heading={copy.labels.howItWorks} surface={surfaceFor('how')}>
+        <ProductSteps workflows={d.howItWorks} />
+      </ProductSection>
+    )}
+
+    {d.goodToKnow && (
+      <ProductSection id="good-to-know" heading={d.goodToKnow.heading} surface={surfaceFor('good')}>
+        <ul class="facts">
+          {d.goodToKnow.items.map((item) => <li>{item}</li>)}
+        </ul>
+        {d.note && <p class="story-note">{d.note}</p>}
+      </ProductSection>
+    )}
+
+    {d.coverage && (
+      <ProductSection id="coverage" heading={d.coverage.heading} surface={surfaceFor('coverage')}>
+        <p class="prose body-lg">{d.coverage.intro}</p>
+        <ul class="facts">
+          {d.coverage.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </ProductSection>
+    )}
+
+    {d.whereItStands && (
+      <ProductSection id="where-it-stands" heading={d.whereItStands.heading} surface={surfaceFor('stands')}>
+        <p class="body-lg story-stands">{d.whereItStands.body}</p>
+      </ProductSection>
+    )}
+
+    <section class="tile product-cta" data-surface={ctaSurface} aria-label={d.cta.label}>
+      <div class="tile__inner product-cta__inner">
+        {ctaExternal ? (
+          <a class="btn btn--primary" href={d.cta.href} rel="noopener">
+            {d.cta.label}
+            <span class="visually-hidden"> (opens the product's own site)</span>
+          </a>
+        ) : (
+          <a class="btn btn--primary" href={d.cta.href}>{d.cta.label}</a>
+        )}
+        <p class="product-cta__of">{copy.labels.productOf}</p>
+        <p class="product-cta__next">
+          <a class="link-arrow" href={next.corporatePath}>{copy.labels.nextProduct}: {next.name}</a>
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { initProductMotion } from '../../components/product/product-motion.ts';
+  initProductMotion();
+</script>
 
 <style>
-  .product-foot__of { color: var(--fg-muted); }
-  .product-foot__next a { font-size: var(--t-md); }
-  .product-foot { gap: var(--s-2); }
-  .family { margin: 0; padding: 0; list-style: none; max-inline-size: 36rem; }
-  .family__row { display: flex; justify-content: space-between; gap: var(--s-2); padding-block: var(--s-1); border-block-end: var(--hairline) solid var(--rule); }
+  .product-story { overflow-x: clip; }
+  .product-story__head { --tile-pad: var(--s-6); overflow-x: clip; }
+  .product-story__site { margin: 0; }
+  .facts { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+  .facts li { font-size: 1.0625rem; line-height: 1.47; max-inline-size: 40.8rem; padding-inline-start: var(--s-3); position: relative; }
+  .facts li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.7em;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: var(--fg-muted);
+  }
+  .story-note { margin: 0; color: var(--fg-muted); font-size: 1.0625rem; line-height: 1.47; max-inline-size: 40.8rem; }
+  .story-stands { max-inline-size: 40.8rem; }
+  .product-cta__inner { display: grid; gap: var(--s-4); justify-items: start; }
+  .product-cta__of { margin: 0; font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+  .product-cta__next { margin: 0; }
 </style>

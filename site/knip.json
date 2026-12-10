@@ -1,0 +1,27 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/check-*.mjs",
+    "scripts/lint-source.mjs",
+    "scripts/make-og.mjs",
+    "scripts/capture-hero-posters.mjs",
+    "functions/api/*.ts",
+    "workers/contact-sender/src/index.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,mjs,astro}",
+    "scripts/**/*.mjs",
+    "tests/**/*.ts",
+    "*.{ts,mjs}",
+    "functions/**/*.ts",
+    "workers/**/*.ts"
+  ],
+  "ignore": [
+    "tests/artifacts/**",
+    "public/**"
+  ],
+  "ignoreDependencies": [
+    "@fontsource-variable/archivo",
+    "@fontsource/fragment-mono"
+  ]
+}

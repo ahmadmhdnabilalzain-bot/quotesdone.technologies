@@ -1,0 +1,361 @@
+/*
+ * Shared UI classes (v3 foundation; docs/website/v3-design.md). Every page and component may use
+ * these; they are the only definitions. Tokens only: no colour, font, size or easing is typed here.
+ * Logical properties only (RTL-ready; scripts/lint-source.mjs). Loaded after base.css by Base.astro,
+ * so the header and footer rules below override the older rules in base.css.
+ */
+
+/* ---- Layout ---- */
+
+/* Vertical padding of one page section. */
+.section { padding-block: var(--section-gap); }
+.section--tight { padding-block: calc(var(--section-gap) / 2); }
+
+/*
+ * 12-column grid. Below 48rem it is 4 columns and its children default to full width.
+ * The child rule is wrapped in :where() so it has zero specificity: a child class that sets its
+ * own grid-column always wins. From 48rem the children go back to automatic placement.
+ */
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+:where(.grid12) > * { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  .grid12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  :where(.grid12) > * { grid-column: auto; }
+}
+
+/*
+ * Tile: one full-bleed band of a page, on one surface. Sections are separated by the change of
+ * surface (data-surface="carbon|alloy|slate"), never by a rule. Padding is the v3 tile rhythm:
+ * 64px on phone, 96px from 48rem. The tile itself is full width; its content is .tile__inner.
+ */
+.tile {
+  padding-block: var(--tile-pad);
+  background-color: var(--bg);
+  color: var(--fg);
+}
+.tile__inner {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--tile-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/*
+ * Retired divider utility. It renders nothing, so old markup that still carries it stays quiet.
+ * Separation comes from surfaces and spacing.
+ */
+.rule-top { border-block-start: 0; }
+
+/* ---- Type roles (v3). Same families as base.css; only the size, weight and leading change. ---- */
+
+/* Display: 40-80px, weight 500 (expanded optical size), tracking -0.03em, line-height 1.1. */
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--wdth-display);
+  font-size: var(--t-display);
+  font-weight: var(--w-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-hero);
+  text-wrap: balance;
+}
+
+/* Headline: 28-44px, weight 600 (the ceiling), tracking -0.02em, line-height 1.1. */
+.headline {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-stretch: var(--wdth-heading);
+  font-size: var(--t-headline);
+  font-weight: var(--w-strong);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+
+/* Body large: 16px on phone, 17px from 48rem, line-height 1.47, normal tracking. */
+.body-lg {
+  margin: 0;
+  font-size: var(--t-body-lg);
+  line-height: var(--lh-body-lg);
+  letter-spacing: var(--track-text);
+  text-wrap: pretty;
+}
+
+/* ---- Eyebrow: a small sentence-case label for product category or place. Not all caps. ---- */
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: var(--leading-sm);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg-muted);
+}
+
+/* ---- Buttons ----
+ * Primary: a filled block. Alloy on the dark grounds, Carbon on alloy: both come from the surface
+ * tokens, so it inverts by itself. Ghost: a 1px outline that fills on hover. Radius 6px.
+ * Every button is at least 44px tall (touch target). Press feedback is a 150ms scale, CSS only
+ * (no script writes transform on a button). Hover applies only where a pointer can hover. Focus: the 2px ring from base.css, drawn at the button's own radius.
+ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  box-sizing: border-box;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding-inline: var(--s-3);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-text);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: 1.2;
+  letter-spacing: var(--track-sm);
+  text-decoration-line: none;
+  /* Wraps inside its container only when the text cannot fit (reflow at 320 px with a doubled font). */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-seat),
+    background-color var(--dur-swap) var(--ease-hover),
+    color var(--dur-swap) var(--ease-hover),
+    border-color var(--dur-swap) var(--ease-hover);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-control);
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}
+.btn[aria-busy="true"] { cursor: progress; pointer-events: none; opacity: 0.7; }
+
+.btn--primary {
+  background-color: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+.btn--ghost {
+  background-color: transparent;
+  color: var(--fg);
+  border-color: var(--rule-strong);
+}
+/* A neutral step, never the accent: Rhodamine is light and status only. */
+@media (hover: hover) {
+  .btn--primary:hover {
+    background-color: color-mix(in srgb, var(--fg) 88%, var(--bg));
+    border-color: color-mix(in srgb, var(--fg) 88%, var(--bg));
+    color: var(--bg);
+  }
+  .btn--ghost:hover {
+    background-color: color-mix(in srgb, var(--fg) 10%, transparent);
+    border-color: var(--fg);
+  }
+}
+.btn--ghost:active { background-color: color-mix(in srgb, var(--fg) 16%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:active { transform: none; }
+}
+
+/* ---- Link with arrow ---- */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--hairline);
+  text-underline-offset: 0.3em;
+}
+.link-arrow::after {
+  content: "\2192"; /* → */
+  display: inline-block;
+  transition: transform var(--dur-micro) var(--ease-enter);
+}
+.link-arrow:hover::after { transform: translateX(0.3em); }
+/* External: a north-east arrow. Still a plain link; the arrow says the reader is leaving. */
+.link-arrow--out::after { content: "\2197"; /* ↗ */ }
+.link-arrow--out:hover::after { transform: translate(0.12em, -0.12em); }
+@media (prefers-reduced-motion: reduce) {
+  .link-arrow::after { transition: none; }
+  .link-arrow:hover::after { transform: none; }
+}
+
+/* ---- Status chip: meaning is in the text; the dot only repeats it. Sentence case. ----
+ * States: live (a filled Rhodamine dot, the one live signal), launching-soon and in-development
+ * (a hollow dot), private-preview (hollow). Rhodamine appears only as the dot, never as text. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-block-size: 28px;
+  padding-inline: var(--s-1);
+  border-radius: var(--radius-control);
+  background-color: color-mix(in srgb, var(--fg) 8%, transparent);
+  font-family: var(--font-text);
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: var(--leading-sm);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg);
+}
+.status::before {
+  content: "";
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.status[data-state="live"]::before { background-color: var(--signal); }
+.status[data-state="launching-soon"]::before,
+.status[data-state="in-development"]::before,
+.status[data-state="private-preview"]::before {
+  border: var(--hairline) solid currentColor;
+  background-color: transparent;
+}
+.status[data-state="launching-soon"],
+.status[data-state="in-development"],
+.status[data-state="private-preview"] {
+  /* Quieter than live, and still at least 4.5:1 on the chip's own tint on every surface. */
+  color: color-mix(in srgb, var(--fg) 78%, var(--bg));
+}
+
+/* ---- Header (components/Header.astro). Overrides base.css's header block. ----
+ * Top of the page: the carbon ground, the same as the page, so the bar is part of the page.
+ * After 8px of scroll: one surface step (slate), solid. No blur, no hairline. Sticky. */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-image: none;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+html.js .site-header:not([data-scrolled]) { background-image: none; }
+.site-header[data-scrolled] { background-color: var(--slate); }
+.site-header[data-menu="open"] { background-color: var(--bg); }
+
+.site-header__bar {
+  border-block-end: 0;
+  min-block-size: var(--header-h);
+}
+html.js .site-header:not([data-scrolled]) .site-header__bar { border-block-end-color: transparent; }
+
+.site-header__links a {
+  min-block-size: 44px;
+  color: var(--fg);
+}
+.site-header__links a { text-decoration-thickness: 1px; text-underline-offset: 0.4em; }
+@media (hover: hover) {
+  .site-header__links a:hover {
+    text-decoration-line: underline;
+    text-decoration-color: var(--fg-muted);
+  }
+}
+.site-header__menu:active { transform: scale(0.97); }
+.site-header__menu {
+  border-radius: var(--radius-control);
+  border-color: var(--rule-strong);
+}
+.site-header__menu:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+/* The sheet (phone, with JS): dividers become surface-neutral spacing. */
+html.js .site-header[data-menu="open"] .site-header__links li {
+  border-block-end: 0;
+}
+html.js .site-header[data-menu="open"] .site-header__cta {
+  border-radius: var(--radius-control);
+}
+
+/* ---- Footer (components/Footer.astro). Overrides base.css's footer block. ----
+ * The footer is the slate surface step, so it needs no rule above it. Column headings are
+ * labels, not dividers: no hairline anywhere in the footer. */
+.site-footer {
+  margin-block-start: 0;
+  border-block-start: 0;
+  padding-block: var(--tile-pad);
+  background-color: var(--slate);
+  color: var(--fg-muted);
+}
+.site-footer__heading,
+.site-footer__fine {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+.site-footer__fine {
+  padding-block-start: var(--s-4);
+}
+.site-footer__col a {
+  color: var(--fg);
+  font-size: var(--t-sm);
+}
+
+/* Touch targets (owner's 44 px bar, ledger #182): every link in the page content, the header and
+   the footer gets a hit area at least 44 px tall and wide. The padding is cancelled by a negative
+   margin, so the text and the layout stay where they are; nothing visible changes. Buttons (.btn)
+   keep their own box. */
+:is(main, .site-header) a:not(.btn) {
+  --hit-pad-block: 1rem;
+  --hit-pad-inline: 0.5em;
+  padding-block: var(--hit-pad-block);
+  margin-block: calc(var(--hit-pad-block) * -1);
+  padding-inline: var(--hit-pad-inline);
+  margin-inline: calc(var(--hit-pad-inline) * -1);
+}
+/* Footer links are stacked in columns: a vertical padding would cover the next link (the Privacy
+   hit area took the clicks meant for Legal). Their 44 px comes from the line box instead. */
+.site-footer a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 0.5em;
+  margin-inline: -0.5em;
+}
+@media (min-width: 48rem) {
+  .site-footer__heading { padding-block-start: 0; border-block-start: 0; }
+  .site-footer__fine { border-block-start: 0; }
+}
+
+/* ---- Page transitions (cross-document View Transitions; CSS only, no script needed) ----
+ * Browsers without support navigate normally. The header keeps its own name so it stays still. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(site-header),
+::view-transition-new(site-header) { animation: none; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-enter);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}
+
+/* ---- Focus for keyboard only, no ring for pointer. base.css provides :focus-visible. ---- */

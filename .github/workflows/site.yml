@@ -1,0 +1,56 @@
+# The gate of site/README.md, on every push and pull request that touches the site.
+name: site
+
+on:
+  push:
+    paths:
+      - "site/**"
+      - ".github/workflows/site.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - ".github/workflows/site.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: site gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      # Pinned to the commit SHA; the tag is kept in the comment.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22.23.5
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install (locked)
+        run: npm ci
+      - name: Lint (astro check, server types, source rules)
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Build-time checks on dist
+        run: npm run check
+      - name: Dead code (knip, against the baseline)
+        run: npm run check:dead
+      - name: Duplicates (jscpd, fails above 2%)
+        run: npm run check:dupes
+      - name: Browser for the end-to-end tests
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e -- --trace off

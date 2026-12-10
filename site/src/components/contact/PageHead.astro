@@ -1,0 +1,36 @@
+---
+/**
+ * Head for the editorial pages (approach, company, contact): breadcrumb, one h1 and an optional
+ * lede in the default slot. Used inside Base so the h1 sets the page scale.
+ */
+import pages from '../../content/en/pages.json';
+import '../../components/product/tile-fallback.css';
+
+interface Crumb { name: string; path: string }
+interface Props { title: string; crumbs: Crumb[] }
+const { title, crumbs } = Astro.props;
+const hasLede = Astro.slots.has('default');
+---
+<header class="inner-head tile__inner">
+  <nav class="inner-head__crumbs" aria-label={pages.common.breadcrumbLabel}>
+    <ol>
+      {crumbs.map((c, i) => (
+        <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+  <h1 class="inner-head__title display">{title}</h1>
+  {hasLede && <div class="inner-head__lede prose body-lg"><slot /></div>}
+</header>
+
+<style>
+  .inner-head { display: grid; gap: var(--s-4); padding-block: var(--s-6) var(--s-10); justify-items: start; }
+  @media (min-width: 48rem) { .inner-head { padding-block: var(--s-10) var(--s-12); } }
+  .inner-head__crumbs ol { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); margin: 0; padding: 0; list-style: none; font-size: var(--t-sm); line-height: var(--leading-sm); color: var(--fg-muted); }
+  .inner-head__crumbs li + li::before { content: "/"; margin-inline-end: var(--s-2); }
+  .inner-head__crumbs a { color: var(--fg-muted); }
+  .inner-head__crumbs a:hover { color: var(--fg); }
+  .inner-head__title { max-inline-size: 18em; font-size: var(--t-xl); }
+  @media (min-width: 48rem) { .inner-head__title { font-size: var(--t-2xl); } }
+  .inner-head__lede { color: var(--fg-muted); }
+</style>

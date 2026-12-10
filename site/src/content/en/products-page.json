@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "title": "Our three products: QuotesDone, Sonobolt and MubinFlow",
+    "description": "QuotesDone is live. Sonobolt is launching soon, and MubinFlow is available, delivered customised for each client. Each product has its own purpose."
+  },
+  "headline": "Products",
+  "lede": "Each product has its own purpose, audience and experience. What connects them is a belief that software should remove friction, not add another layer of it.",
+  "listLabel": "The products",
+  "ownSites": "Each product runs on its own site, with its own account, pricing and terms.",
+  "aboutPrefix": "About",
+  "visitPrefix": "Visit",
+  "labels": {
+    "howItWorks": "How it works",
+    "nextProduct": "Next product",
+    "productOf": "A product of QuotesDone Technologies."
+  }
+}

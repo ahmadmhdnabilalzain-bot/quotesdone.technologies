@@ -10,3 +10,7 @@ Core reminders (full text in the skill above): use installed skills/plugins; own
 gives business direction, Claude is the technical expert; never reply unless
 confident; checkpoint to `docs/HANDOVER.md`; log every owner instruction in
 `docs/LEDGER.md`; use multiple parallel agents when work is independent.
+
+Owner's standards (apply on every task; skills in `.claude/skills/my-*` so sub-sessions get them too):
+
+@docs/engineering-standards.md

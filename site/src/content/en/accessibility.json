@@ -1,0 +1,44 @@
+{
+  "$source": "Accessibility statement (ledger #182, #186). States only what the site does and what we check. Conformance is not claimed: we aim to meet WCAG 2.2 AA.",
+  "meta": {
+    "title": "Accessibility statement for QuotesDone Technologies",
+    "description": "How this site aims to meet WCAG 2.2 AA, what we check before release, the limits we know about, and how to report a barrier to us."
+  },
+  "crumb": "Accessibility",
+  "headline": "Accessibility statement",
+  "lede": "We aim to meet WCAG 2.2 AA across this site. This page says what we check, what we know does not work for everyone yet, and how to tell us when something gets in your way.",
+  "aimHeading": "What we aim for",
+  "aim": "Every page should work with a keyboard, a screen reader, a phone, a large text size and reduced motion. We do not claim full conformance: some parts of the site are still being improved, and they are listed below.",
+  "checkHeading": "What we check",
+  "checks": [
+    {
+      "title": "Keyboard",
+      "body": "Every link, button and form field can be reached and used from the keyboard, with a visible focus outline. The mobile menu keeps focus inside while it is open and closes on Escape."
+    },
+    {
+      "title": "Contrast",
+      "body": "Text and the colours of controls are checked against the WCAG 2.2 contrast ratios: at least 4.5 to 1 for text and 3 to 1 for parts of controls and focus outlines."
+    },
+    {
+      "title": "Reflow and text size",
+      "body": "Pages are checked at 320 CSS pixels wide with the root text size doubled. Content must not scroll sideways, and touch targets are at least 44 by 44 pixels."
+    },
+    {
+      "title": "Motion",
+      "body": "Animation follows the reduce-motion setting on your device. Motion is short, and the hero and the product lines stop moving when reduced motion is on."
+    },
+    {
+      "title": "Before each release",
+      "body": "We run an automated accessibility scan and check the main pages by hand with a keyboard and a phone-width screen. Automated scans find only part of the problems, so the manual check matters as much."
+    }
+  ],
+  "limitsHeading": "Known limits",
+  "limits": [
+    "The animated hero on the home page is decorative. It is replaced by a still picture when reduced motion is on, when JavaScript is off, and on phones. The same words are on the page either way.",
+    "The product logos and the line drawings beside them are decorative. The product names and descriptions next to them carry the meaning.",
+    "We have not yet tested every combination of screen reader, browser and device. Reports from people who use assistive technology are the best way to find what we have missed."
+  ],
+  "reportHeading": "Report a barrier",
+  "report": "If something on this site is hard or impossible to use, tell us through the contact form. Say which page you were on, what you were trying to do and what got in your way, and leave the e-mail address where we can answer you. Each report helps us order the fixes.",
+  "reviewed": "Last reviewed on 3 December 2026."
+}

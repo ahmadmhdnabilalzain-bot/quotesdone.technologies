@@ -1,0 +1,55 @@
+---
+/**
+ * The product's numbered sequence: one ordered list per workflow. The numbers are the real order of
+ * steps, nothing else on a product page is numbered. An empty workflow title gets no sub-heading.
+ */
+import type { ProductWorkflow } from '../../lib/products.ts';
+
+interface Props { workflows: ProductWorkflow[] }
+const { workflows } = Astro.props;
+const two = (n: number) => String(n).padStart(2, '0');
+---
+<div class="steps">
+  {workflows.map((workflow) => (
+    <div class="steps__group">
+      {workflow.title && <h3 class="steps__title">{workflow.title}</h3>}
+      <div class="steps__track" data-steps-list>
+        <span class="steps__rail" aria-hidden="true"></span>
+      <ol class="steps__list">
+        {workflow.steps.map((step, i) => (
+          <li class="steps__item">
+            <span class="steps__num" aria-hidden="true">{two(i + 1)}</span>
+            <span class="steps__text">{step}</span>
+          </li>
+        ))}
+      </ol>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .steps { display: grid; gap: var(--s-8); }
+  .steps__group { display: grid; gap: var(--s-4); }
+  .steps__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-stretch: var(--wdth-heading);
+    font-size: var(--t-md);
+    font-weight: var(--w-strong);
+    line-height: var(--lh-snug);
+  }
+  .steps__track { position: relative; }
+  .steps__list { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+  /* The rail draws down beside the numbers (product-motion.ts). Visible by default for no-JS readers. */
+  .steps__rail { position: absolute; inset-block: 0; inset-inline-start: 0.42rem; inline-size: 1px; background: var(--rule-strong); transform-origin: top center; }
+  .steps__item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-4); align-items: baseline; padding-inline-start: var(--s-3); }
+  .steps__num {
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    line-height: var(--leading-sm);
+    color: var(--fg-muted);
+    font-variant-numeric: var(--num-tabular);
+  }
+  .steps__text { font-size: 1.0625rem; line-height: 1.47; max-inline-size: 40.8rem; }
+</style>

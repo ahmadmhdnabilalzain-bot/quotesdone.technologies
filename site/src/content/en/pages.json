@@ -1,5 +1,5 @@
 {
-  "$source": "docs/website/copy-v1.md sections 2 (closing), 4 (status), 5 (contact, footer) and 6 (microcopy). Edit the deck first, then this file. Items marked [OWNER TO CONFIRM] in the deck are NOT here.",
+  "$source": "Privacy and terms: adapted from the MubinFlow website's notice and terms (ledger #184, #181), checked for this site's facts: one contact form, Cloudflare Pages Function and Worker, Email Routing, no database, no cookies, no analytics. Not reviewed by a lawyer: see docs/operations.md before launch.",
   "common": {
     "home": "Home",
     "products": "Products",
@@ -8,49 +8,7 @@
     "legal": "Legal",
     "privacy": "Privacy",
     "terms": "Terms",
-    "breadcrumbLabel": "Breadcrumb",
-    "externalNote": "Opens the product's own site"
-  },
-  "status": {
-    "live": "Live",
-    "in-development": "In development",
-    "available": "Available",
-    "coming soon": "Coming soon"
-  },
-  "products": {
-    "meta": {
-      "title": "Products. QuotesDone Technologies",
-      "description": "QuotesDone and Sonobolt are live on their own sites. MubinFlow is in development. Each product has its own name, site and rules."
-    },
-    "headline": "Two products live. One in development.",
-    "intro": "QuotesDone and Sonobolt are live on their own sites. MubinFlow is in development.",
-    "listLabel": "Products",
-    "viewProduct": "About",
-    "closing": "More is in development.",
-    "closingLabel": "More products"
-  },
-  "product": {
-    "descriptionSuffix": "A product of QuotesDone Technologies.",
-    "statusHeading": "Status",
-    "provesHeading": "What it does",
-    "productOf": "A product of QuotesDone Technologies.",
-    "nextLabel": "Next product",
-    "familyLabel": "Sonobolt products",
-    "noSiteYet": "No website yet."
-  },
-  "contact": {
-    "meta": {
-      "title": "Contact. QuotesDone Technologies",
-      "description": "Contact QuotesDone Technologies, a Sole Establishment in Dubai. For a product, write to the product: QuotesDone or Sonobolt."
-    },
-    "headline": "Write to us.",
-    "identityHeading": "The company",
-    "productsHeading": "For a product, write to the product",
-    "supportRows": [
-      { "product": "Sonobolt", "label": "support@sonobolt.com", "href": "mailto:support@sonobolt.com" },
-      { "product": "QuotesDone", "label": "quotesdone.com/contact", "href": "https://quotesdone.com/contact" }
-    ],
-    "devNote": "Company email and phone are [OWNER TO CONFIRM] in the copy deck (section 5), so they are not shown. Add them to this file when confirmed."
+    "breadcrumbLabel": "Breadcrumb"
   },
   "identity": {
     "name": "QuotesDone Technologies",
@@ -58,7 +16,9 @@
     "licence": "DET Dubai Trader License No. 1633275",
     "authority": "Dubai Department of Economy and Tourism",
     "address": "Dubai, United Arab Emirates",
+    "founder": "Ahmad Alzain",
     "labels": {
+      "founder": "Founder",
       "name": "Name",
       "form": "Legal form",
       "licence": "Licence",
@@ -66,13 +26,9 @@
       "address": "Address"
     }
   },
-  "companyPage": {
-    "productsHeading": "Products we run",
-    "identityHeading": "Legal identity"
-  },
   "legal": {
     "meta": {
-      "title": "Legal. QuotesDone Technologies",
+      "title": "Legal information and licence. QuotesDone Technologies",
       "description": "Who operates this site: QuotesDone Technologies, a Sole Establishment in Dubai, licensed by the Dubai Department of Economy and Tourism."
     },
     "headline": "Legal",
@@ -83,30 +39,181 @@
   },
   "privacy": {
     "meta": {
-      "title": "Privacy. QuotesDone Technologies",
-      "description": "This site has no accounts, forms, cookies or analytics. Each QuotesDone Technologies product has its own privacy policy, linked here."
+      "title": "Privacy: how the contact form uses your details. QuotesDone",
+      "description": "This site has no accounts, cookies or analytics. The contact form sends the details you enter to the company by e-mail. Each product has its own privacy policy."
     },
     "headline": "Privacy",
-    "intro": "This site has no accounts, forms, cookies or analytics.",
+    "intro": "This page explains what happens to the details you send through the contact form on this site. The site has no accounts, no cookies and no analytics.",
+    "updated": "Last updated 3 December 2026",
+    "sections": [
+      {
+        "id": "privacy-who",
+        "heading": "Who we are",
+        "paragraphs": [
+          "This site is run by QuotesDone Technologies, a Sole Establishment in Dubai, United Arab Emirates. We decide how the personal data described on this page is used, so we are the controller of that data."
+        ]
+      },
+      {
+        "id": "privacy-collect",
+        "heading": "What we collect",
+        "paragraphs": [
+          "When you send the contact form we collect only what you enter: your name, your work e-mail address, your company if you give it, the topic you choose and your message. A hidden field catches automated submissions. People never see it and leave it empty.",
+          "We use your connection's IP address for a short time, only to limit repeated requests: no more than five messages from one connection in a minute. It is used as the key for that count. It is not written into the message we receive, and our own logs do not record it.",
+          "This site sets no cookies, uses no analytics and loads no scripts, fonts or images from other companies. Cloudflare, which hosts the site, processes the technical data needed to deliver a page to you, such as your IP address."
+        ]
+      },
+      {
+        "id": "privacy-basis",
+        "heading": "Why we use it, and on what basis",
+        "paragraphs": [
+          "We use these details to answer your enquiry. We rely on your consent, given under Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data (the UAE data protection law). You give it by ticking the box before you send.",
+          "You can withdraw your consent at any time. Withdrawing it does not affect what was done before. We do not use your details for marketing, we do not sell them, and we do not make decisions about you by automated means."
+        ]
+      },
+      {
+        "id": "privacy-handling",
+        "heading": "Who handles it",
+        "paragraphs": [
+          "QuotesDone Technologies receives your message. Cloudflare, our hosting and e-mail delivery provider, passes the message to the company's management mailbox and processes the data on our behalf.",
+          "Cloudflare runs a global network, so this processing may take place outside the UAE. By ticking the box you agree to that transfer. We do not pass your details to anyone else."
+        ]
+      },
+      {
+        "id": "privacy-retention",
+        "heading": "How long we keep it",
+        "paragraphs": [
+          "We keep an enquiry and our replies for 12 months after the last message in that exchange. After that we delete them from the company mailbox. If you become a client, your agreement sets out what happens to your data from then on."
+        ]
+      },
+      {
+        "id": "privacy-protection",
+        "heading": "How we protect it",
+        "paragraphs": [
+          "The form is sent over an encrypted connection. Neither this website nor its form sender keeps a copy of your message: it is kept only in the company mailbox, which only the company's management can open.",
+          "If a breach puts your data at serious risk, we will tell you and the UAE Data Office, and say what we have done."
+        ]
+      },
+      {
+        "id": "privacy-rights",
+        "heading": "Your rights",
+        "paragraphs": [
+          "Under the same law you can ask what personal data of yours we process, why we process it, who receives it and how long we keep it (Article 13). You can also ask us to correct or erase it, to restrict how we use it, and to object to some uses of it. We do not charge for these requests.",
+          "To make a request or to withdraw your consent, choose 'Privacy request' in the 'What are you contacting us about?' list on the contact form and say what you want. We may ask you to confirm who you are before we act.",
+          "If you believe we have not handled your data as the law requires, you can complain to the UAE Data Office (Article 24)."
+        ]
+      },
+      {
+        "id": "privacy-other",
+        "heading": "Other points",
+        "paragraphs": [
+          "This website is for businesses and is not directed at children under 18.",
+          "We update this notice when what we do changes. The date at the top shows the current version."
+        ]
+      }
+    ],
     "productsHeading": "Product privacy policies",
-    "productsIntro": "Each product has its own privacy policy. Read the one for the product you use.",
-    "devNote": "LAWYER-WRITTEN TEXT REQUIRED before launch. The statement above describes what this build does; confirm it against the final hosting setup and any analytics decision."
+    "productsIntro": "Each product has its own privacy policy. Read the one for the product you use."
   },
   "terms": {
     "meta": {
-      "title": "Terms. QuotesDone Technologies",
+      "title": "Terms of use for this website. QuotesDone Technologies",
       "description": "This site describes QuotesDone Technologies and its products. Each product is offered under its own terms, linked from this page."
     },
     "headline": "Terms",
     "intro": "This site describes QuotesDone Technologies and its products. Each product is offered under its own terms.",
+    "updated": "Last updated 3 December 2026",
+    "sections": [
+      {
+        "id": "terms-website",
+        "heading": "This website",
+        "paragraphs": [
+          "This website is run by QuotesDone Technologies, a Sole Establishment in Dubai, United Arab Emirates. It describes the company and its products, and it has a contact form. The site and its form are for businesses, and for people aged 18 or over who write on behalf of one. By using the site you accept these terms."
+        ]
+      },
+      {
+        "id": "terms-information",
+        "heading": "Information, not an offer",
+        "paragraphs": [
+          "The site gives general information about the company and its products. It is not an offer and does not form a contract. Each product is offered under its own terms, and those terms apply to that product.",
+          "Nothing on this site promises a feature, module, integration, date or price. What a client receives is set out in a signed agreement."
+        ]
+      },
+      {
+        "id": "terms-advice",
+        "heading": "No advice",
+        "paragraphs": [
+          "The information on this site is not legal, tax, payroll or financial advice, and it is not a certification by any authority. Where the site describes rules that apply in the UAE, it describes what our products are built to do. Each company remains responsible for its own compliance."
+        ]
+      },
+      {
+        "id": "terms-ownership",
+        "heading": "Ownership",
+        "paragraphs": [
+          "The QuotesDone Technologies name, the product names, the logos, and the text and design of this site belong to QuotesDone Technologies. You may not copy them for commercial use without our written permission."
+        ]
+      },
+      {
+        "id": "terms-use",
+        "heading": "Using this site",
+        "paragraphs": [
+          "Do not misuse the site. Do not try to break it or overload it, do not send the form by automated means, and do not send unlawful or misleading content in a message."
+        ]
+      },
+      {
+        "id": "terms-liability",
+        "heading": "Liability",
+        "paragraphs": [
+          "We take care to keep this site accurate, but we provide it as it is. We do not promise that it is free of errors or always available, and you should not rely on it alone when making a decision. We do not control the other websites we link to.",
+          "Nothing in these terms limits a liability that the law does not allow to be limited."
+        ]
+      },
+      {
+        "id": "terms-changes",
+        "heading": "Changes",
+        "paragraphs": [
+          "We may update these terms. The date at the top shows the current version."
+        ]
+      },
+      {
+        "id": "terms-law",
+        "heading": "Law and courts",
+        "paragraphs": [
+          "These terms are governed by the federal laws of the United Arab Emirates as applied in the Emirate of Dubai, and the courts of the Emirate of Dubai have jurisdiction. These terms are in English."
+        ]
+      },
+      {
+        "id": "terms-contact",
+        "heading": "Contact",
+        "paragraphs": [
+          "To reach us about these terms, use the contact form on this site."
+        ]
+      }
+    ],
     "productsHeading": "Product terms",
-    "productsIntro": "Read the terms for the product you use.",
-    "devNote": "LAWYER-WRITTEN TEXT REQUIRED before launch (website terms of use, liability for the hub only)."
+    "productsIntro": "Read the terms for the product you use."
   },
   "productLegal": [
-    { "slug": "quotesdone", "name": "QuotesDone", "privacy": "https://quotesdone.com/privacy", "terms": "https://quotesdone.com/terms", "extra": { "label": "Cookie policy", "href": "https://quotesdone.com/cookie-policy" } },
-    { "slug": "sonobolt", "name": "Sonobolt", "privacy": "https://sonobolt.com/privacy/", "terms": "https://sonobolt.com/terms/" },
-    { "slug": "mubinflow", "name": "MubinFlow", "none": "In development. No website yet, so no legal pages yet." }
+    {
+      "slug": "quotesdone",
+      "name": "QuotesDone",
+      "privacy": "https://quotesdone.com/privacy",
+      "terms": "https://quotesdone.com/terms",
+      "extra": {
+        "label": "Cookie policy",
+        "href": "https://quotesdone.com/cookie-policy"
+      }
+    },
+    {
+      "slug": "sonobolt",
+      "name": "Sonobolt",
+      "privacy": "https://sonobolt.com/privacy/",
+      "terms": "https://sonobolt.com/terms/"
+    },
+    {
+      "slug": "mubinflow",
+      "name": "MubinFlow",
+      "none": "MubinFlow's own website, mubinflow.ae, carries its legal information."
+    }
   ],
   "legalLinkLabels": {
     "privacy": "Privacy",
@@ -120,12 +227,5 @@
     "headline": "Nothing here.",
     "body": "The page you asked for doesn't exist. The products do.",
     "cta": "See the products"
-  },
-  "footer": {
-    "navLabel": "Footer",
-    "productsLabel": "Products",
-    "companyLabel": "Company",
-    "legalLabel": "Legal",
-    "inDevelopment": "in development"
   }
 }

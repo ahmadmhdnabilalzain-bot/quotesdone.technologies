@@ -1,0 +1,26 @@
+{
+  "path": [
+    "src",
+    "scripts",
+    "tests"
+  ],
+  "format": [
+    "astro",
+    "css",
+    "javascript",
+    "typescript",
+    "markup"
+  ],
+  "ignore": [
+    "**/node_modules/**",
+    "**/tests/artifacts/**",
+    "**/*.d.ts"
+  ],
+  "minLines": 5,
+  "minTokens": 50,
+  "threshold": 2,
+  "gitignore": true,
+  "reporters": [
+    "console"
+  ]
+}

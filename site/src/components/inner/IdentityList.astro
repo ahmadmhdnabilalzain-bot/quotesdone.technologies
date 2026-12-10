@@ -1,9 +1,11 @@
 ---
 import pages from '../../content/en/pages.json';
-// The identity block from copy deck §5. Same wording on /company, /contact and /legal.
+// The company's identity (licence facts from the DET trade licence; founder name owner-confirmed,
+// ledger #65). No email or phone here by the owner's decision: enquiries go through the contact form.
 const id = pages.identity;
 const rows = [
   [id.labels.name, id.name],
+  [id.labels.founder, id.founder],
   [id.labels.form, id.form],
   [id.labels.licence, id.licence],
   [id.labels.authority, id.authority],

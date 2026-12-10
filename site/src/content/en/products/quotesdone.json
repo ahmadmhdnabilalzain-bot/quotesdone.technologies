@@ -1,32 +1,56 @@
 {
   "slug": "quotesdone",
   "name": "QuotesDone",
+  "category": "Smart procurement",
   "status": "live",
-  "headline": "Open one. Leave the rest sealed.",
-  "promise": "Describe a job once. Licence-checked UAE suppliers quote it without seeing who you are.",
-  "proof": [
-    {
-      "title": "Your name stays off the brief.",
-      "body": "Your name, number and company are removed before any supplier sees the job."
+  "statusLabel": "Live product",
+  "headline": "Better quotes. Less chasing.",
+  "shortDescription": "QuotesDone helps customers describe a job once, receive anonymous quotations from licence-checked UAE suppliers and compare their options before revealing the supplier they choose.",
+  "corporatePath": "/products/quotesdone",
+  "externalUrl": "https://quotesdone.com",
+  "primaryActionLabel": "Explore QuotesDone",
+  "primaryActionHref": "https://quotesdone.com",
+  "detail": {
+    "opening": "A clearer way to get the right quote.",
+    "supporting": "QuotesDone brings customers and UAE suppliers into a more structured quotation process. Describe the job once, compare anonymous offers and reveal only the supplier you choose.",
+    "howItWorks": [
+      {
+        "title": "For customers",
+        "steps": [
+          "Describe the job and provide the relevant documents or details.",
+          "The platform routes the request to relevant suppliers.",
+          "Compare the quotations in one place.",
+          "Reveal the supplier you choose."
+        ]
+      },
+      {
+        "title": "For suppliers",
+        "steps": [
+          "Complete your supplier profile. Your licence number, issuing authority and expiry are read from the licence itself.",
+          "Receive relevant requests for the trades you cover.",
+          "Submit quotations. Suppliers do not see the buyer's name until the buyer reveals their quote."
+        ]
+      }
+    ],
+    "goodToKnow": {
+      "heading": "Good to know",
+      "items": [
+        "Posting and comparing are free.",
+        "The 3% reveal fee applies only to the quotation you choose to open. You see the fee before you pay.",
+        "If the supplier you revealed does not respond within 5 working days and cannot be reached, the fee is refunded.",
+        "Trades across the UAE, except food and beverage.",
+        "Suppliers do not see your name until you reveal their quote.",
+        "An expired licence cannot quote."
+      ]
     },
-    {
-      "title": "Licence-checked suppliers only.",
-      "body": "Number, issuing authority and expiry are read from the licence itself. An expired licence cannot quote."
-    },
-    {
-      "title": "3% of the quote you choose.",
-      "body": "Posting and comparing are free. You pay only to reveal the supplier you pick, and the fee is shown before you pay. If that supplier does not respond within 5 working days, everything you paid is refunded."
-    }
-  ],
-  "statusLine": "Live at quotesdone.com, in English and Arabic. Every trade in the UAE except food and beverage, for now.",
-  "cta": [
-    {
-      "label": "Get quotes",
-      "href": "https://quotesdone.com/me"
-    },
-    {
-      "label": "Visit quotesdone.com",
+    "cta": {
+      "label": "Visit QuotesDone",
       "href": "https://quotesdone.com"
+    },
+    "applicationCategory": "BusinessApplication",
+    "seo": {
+      "title": "QuotesDone: Smart procurement. QuotesDone Technologies",
+      "description": "QuotesDone: describe a job once, compare anonymous quotes from licence-checked UAE suppliers, and reveal only the supplier you choose. Posting is free."
     }
-  ]
+  }
 }

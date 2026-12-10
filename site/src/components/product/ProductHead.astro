@@ -1,0 +1,87 @@
+---
+/**
+ * Head of a product page or the products index: breadcrumb, product name and status, the h1 (the
+ * promise) and an optional lede. The page's one h1 lives here.
+ */
+import pages from '../../content/en/pages.json';
+import '../../components/product/tile-fallback.css';
+
+interface Crumb { name: string; path: string }
+interface Props {
+  crumbs: Crumb[];
+  title: string;
+  lede?: string;
+  /** Product name shown above the promise, e.g. "Sonobolt". Omitted on the index. A `mark` slot (the product's logo) replaces it. */
+  name?: string;
+  /** Category, e.g. "Music technology". Shown as the eyebrow. */
+  eyebrow?: string;
+  status?: { label: string; state: 'live' | 'in-development' };
+}
+const { crumbs, title, lede, name, eyebrow, status } = Astro.props;
+const trail: Crumb[] = [{ name: pages.common.home, path: '/' }, ...crumbs];
+---
+<header class="product-head">
+  <nav class="product-head__crumbs" aria-label={pages.common.breadcrumbLabel}>
+    <ol>
+      {trail.map((crumb, i) => (
+        <li>{i < trail.length - 1 ? <a href={crumb.path}>{crumb.name}</a> : <span aria-current="page">{crumb.name}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+  {Astro.slots.has('mark') ? <div class="product-head__mark"><slot name="mark" /></div> : name && <p class="product-head__name">{name}</p>}
+  <h1 class="product-head__title display" data-reveal="lines">{title}</h1>
+  {(eyebrow || status) && (
+    <div class="product-head__meta">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {status && <span class="status" data-state={status.state}>{status.label}</span>}
+    </div>
+  )}
+  {lede && <p class="product-head__lede">{lede}</p>}
+</header>
+
+<style>
+  .product-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: clip;
+    gap: var(--s-3);
+    padding-block: var(--s-6) var(--s-8);
+    justify-items: start;
+  }
+  .product-head__crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-sm);
+    line-height: var(--leading-sm);
+    color: var(--fg-muted);
+  }
+  .product-head__crumbs li + li::before { content: "/"; margin-inline-end: var(--s-2); }
+  .product-head__crumbs a { color: var(--fg-muted); }
+  .product-head__crumbs a:hover { color: var(--fg); }
+  .product-head__name {
+    margin: var(--s-4) 0 0;
+    font-family: var(--font-heading);
+    font-stretch: var(--wdth-heading);
+    font-size: var(--t-md);
+    font-weight: var(--w-strong);
+    line-height: var(--lh-snug);
+  }
+  .product-head__mark { margin-block: var(--s-4) var(--s-2); }
+  .product-head__title { max-inline-size: 16em; }
+  .product-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+  .product-head__lede {
+    margin: 0;
+    max-inline-size: min(100%, 40.8rem);
+    font-size: var(--t-md);
+    line-height: var(--leading-md);
+    color: var(--fg-muted);
+  }
+  @media (min-width: 48rem) {
+    .product-head { padding-block: var(--s-2) var(--s-5); }
+    .product-head__title { font-size: var(--t-2xl); }
+  }
+</style>

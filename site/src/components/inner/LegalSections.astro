@@ -1,0 +1,23 @@
+---
+/** The sections of a legal page (privacy, terms), one Section per entry of the page's JSON. */
+import Section from './Section.astro';
+
+interface LegalSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+}
+interface Props {
+  sections: LegalSection[];
+}
+const { sections } = Astro.props;
+---
+{
+  sections.map((section) => (
+    <Section heading={section.heading} id={section.id}>
+      {section.paragraphs.map((text) => (
+        <p class="page-prose">{text}</p>
+      ))}
+    </Section>
+  ))
+}

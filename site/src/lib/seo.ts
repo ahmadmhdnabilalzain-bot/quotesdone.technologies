@@ -1,5 +1,6 @@
 /** SEO plumbing: canonical URLs, hreflang alternates, JSON-LD. Pure functions, unit-tested. */
 import { BUILT_LOCALES, COMPANY, SITE_ORIGIN, type Locale } from './site.ts';
+import { SOCIAL_LINKS } from './social.ts';
 
 /** '/company' and '/company/' both become '/company/'; the home stays '/'. */
 export function normalisePath(path: string): string {
@@ -39,6 +40,7 @@ export function organizationJsonLd(origin: string = SITE_ORIGIN): Record<string,
     description: COMPANY.description,
     address: { '@type': 'PostalAddress', addressLocality: COMPANY.locality, addressCountry: COMPANY.country },
     identifier: { '@type': 'PropertyValue', name: 'DET Dubai Trader License', value: COMPANY.licenceNumber },
+    sameAs: SOCIAL_LINKS.map((link) => link.url),
   };
 }
 

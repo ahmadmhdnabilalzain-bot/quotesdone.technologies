@@ -1,0 +1,22 @@
+{
+  "$source": "docs/website/MASTER_BRIEF.md section 6: Section 03 (point of view), Section 07 (philosophy), Section 08 (corporate CTA). Draft copy kept word for word; em dashes re-punctuated as full stops or commas.",
+  "pointOfView": {
+    "heading": "Better software starts with a better question.",
+    "questions": [
+      "Where is time being lost?",
+      "Which decisions are harder than they should be?",
+      "What still depends on manual work, disconnected tools or unnecessary back-and-forth?"
+    ],
+    "resolution": "We start there, then build a clearer way through it."
+  },
+  "philosophy": {
+    "heading": "Technology should make work feel lighter.",
+    "body": "We believe the best software is not the software with the most buttons. It is the software that makes the next step clear, removes unnecessary effort and gives people more room to focus on the work that matters."
+  },
+  "cta": {
+    "heading": "Have a process that could work better?",
+    "body": "Tell us what is slowing things down. We would like to understand the problem.",
+    "label": "Start a conversation",
+    "href": "/contact"
+  }
+}

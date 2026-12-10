@@ -1,0 +1,37 @@
+---
+/**
+ * One titled tile of a product page. Desktop: the heading in columns 1-4 and the body in 6-12.
+ * Mobile: heading, then body.
+ * Sections are separated by surface colour, never by rules.
+ */
+import '../../components/product/tile-fallback.css';
+
+interface Props {
+  id: string;
+  heading: string;
+  surface: 'carbon' | 'alloy';
+}
+const { id, heading, surface } = Astro.props;
+---
+<section class="tile product-section" data-surface={surface} aria-labelledby={id}>
+  <div class="tile__inner product-section__inner">
+    <h2 id={id} class="headline product-section__title">{heading}</h2>
+    <div class="product-section__body"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .product-section__inner { display: grid; gap: var(--s-6); }
+  .product-section__title { font-size: var(--t-lg); }
+  .product-section__body { min-inline-size: 0; display: grid; gap: var(--s-6); font-size: 1.0625rem; line-height: 1.47; }
+  @media (min-width: 48rem) {
+    .product-section__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      row-gap: var(--s-10);
+      align-items: start;
+    }
+    .product-section__title { grid-column: 1 / span 4; }
+    .product-section__body { grid-column: 6 / -1; }
+  }
+</style>
