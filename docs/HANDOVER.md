@@ -2,7 +2,12 @@
 
 Resume point for any account/session. Update at every milestone; newest checkpoint on top.
 
-## START HERE (2026-12-04, 12:20Z; ledger at #264)
+## START HERE (2026-12-10, 08:50Z; ledger at #265)
+- NOW: QuotesDone plan version 3 is DONE and with the owner as one file `QUOTESDONE_PLAN.md` (ledger #265). Never committed to any repository (#260). Pieces and assembler: this session's scratchpad `qd-plan/v3/` (front_a/b/c, 14 packs, rulings.md, fill.json) and `qd-plan/tools/assemble.py`; lost when the container ends; the owner holds the assembled file.
+- The owner's local session executes it: session 1 = WO-S1.9 (placement renewal, verdicts expire 10 Dec ~21:29Z) first, then WO-S0.0 and WO-S0.1, then pack S1 from WO-S1.1; in parallel session 2 = pack S8, WO-S8.1 to WO-S8.11. Prompts given in chat. Progress lives in the quotesdone repo at `.claude/memory/quotesdone-rebuild-progress.md` (ids only).
+- Lead's job now: review what the local sessions bring back (diffs, checks, read-backs) pack by pack; nothing in quotesdone has changed since ec8ac26.
+- Still owed later (unchanged): HS256 revoke prompt (now inside the plan as WO-S8.21), restricted Stripe key (S2A/S8), Search Console re-check; then the corporate site, Sonobolt, the MubinFlow application look.
+## Older START HERE (2026-12-04, 12:20Z; ledger at #264)
 - NOW: QuotesDone plan version 3 (ledger #263): ONE file merging plan v2 and both addenda, with file-level work orders a local session can apply directly. Same rule as #260: never committed to any repository (public repos; it lists weaknesses). Work in this session's scratchpad `qd-plan/v3/` (lost when the container ends; a backup zip was sent to the owner in chat on 4 Dec).
 - Pieces: `BRIEF.md` (writer brief), `VERIFY.md` (verifier brief), `front_a.md` (plan sections 0 to 4, corrected; five `{{...}}` placeholders wait on the S0 and S5A verifiers), `front_b.md` (5 sign-ins, 6 funding), 14 packs `S0`, `S1`, `S2A`, `S2B`, `S2C`, `S3A`, `S3B`, `S4`, `S4B`, `S5A`, `S5B`, `S6`, `S7`, `S8` (about 400 work orders). Verified in place by independent agents so far: S4, S4B, S7; verifiers running for the other eleven.
 - Next: write `front_c.md` (7 order of work in lanes, 8 who does what in outreach, 9 risks and unverified, 10 calendar, 11 pack table, `END OF PART 1`); assemble (normalise field formats, append "Lead's rulings" per pack, one creator per shared object, scrub private data, index, rename the register to Part 3 and fix its 36 numeric headings); run `tools/validate.py`; spot-check; send the one file; ledger #265 with agent count and token cost.
